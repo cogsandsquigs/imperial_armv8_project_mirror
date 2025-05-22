@@ -24,7 +24,7 @@ clean:
 test: test_asm test_emu
 
 format:
-	$(FMT) $(FFLAGS) -i $(shell find -name "*.c") $(shell find -name *.h)
+	$(FMT) $(FFLAGS) -i $(shell find . -name "*.c") $(shell find . -name *.h)
 
 lint: compiledb
 	# clang-tidy likes compiledb to exist
