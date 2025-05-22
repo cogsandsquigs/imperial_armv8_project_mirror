@@ -11,7 +11,7 @@ FFLAGS := --style=file
 COMPONENTS := assemble emulate
 COMPONENT_MKS := $(foreach component, $(COMPONENTS), $(SRC_DIR)/$(component)/$(component).mk)
 
-.PHONY: clean test build lint default
+.PHONY: clean test build lint default compiledb
 
 default: build
 
@@ -29,3 +29,6 @@ lint:
 	$(FMT) $(FFLAGS) --dry-run -Werror $(shell find -name "*.c") $(shell find -name "*.h")
 
 build: build_asm build_emu
+
+compiledb: clean
+	bear -- make
