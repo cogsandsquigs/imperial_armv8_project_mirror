@@ -3,29 +3,29 @@ stages:
   - test
   - lint
 
-#default:
-#  image: alpine:edge
+default:
+  image: alpine:edge
 
 build:
   stage: build
   script:
     - make build
-#  before_script:
-#    - apk add clang20 make
-#    - make clean
+  before_script:
+    - apk add clang20 make
+    - make clean
 
 test:
   stage: test
   needs: ["build"]
   script:
     - make test
-#  before_script:
-#    - apk add clang20 make
+  before_script:
+    - apk add clang20 make
 
 lint:
   stage: lint
   needs: []
   script:
     make lint
-#  before_script:
-#    - apk add clang20-extra-tools make
+  before_script:
+    - apk add clang20-extra-tools make
