@@ -28,8 +28,8 @@ format:
 
 lint: compiledb
 	# clang-tidy likes compiledb to exist
-	$(FMT) $(FFLAGS) --dry-run -Werror $(shell find -name "*.c") $(shell find -name "*.h")
-	$(LINT) $(shell find -name "*.c") $(shell find -name "*.h")
+	$(FMT) $(FFLAGS) --dry-run -Werror $(shell find . -name "*.c") $(shell find . -name "*.h")
+	$(LINT) $(shell find . -name "*.c") $(shell find . -name "*.h")
 
 build: build_asm build_emu
 
