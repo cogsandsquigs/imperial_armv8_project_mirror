@@ -5,7 +5,7 @@ CC := clang
 LD := clang
 FMT := clang-format
 DBG := lldb
-CFLAGS := -Wall -Wpedantic -Wextra -O0 -g -I$(SRC_DIR)/common/include
+CFLAGS := -Wall -Wpedantic -Wextra -Werror -O0 -g -I$(SRC_DIR)/common/include
 LFLAGS := $(CFLAGS)
 FFLAGS := --style=file
 COMPONENTS := assemble emulate
