@@ -1,9 +1,9 @@
-#ifndef __EMULATE_VM_H__
-#define __EMULATE_VM_H__
+#ifndef CPU_H
+#define CPU_H
 
 #include <stdint.h>
 
-typedef struct vm {
+typedef struct cpu {
     /// The integer registers for the CPU. As specified in the ARMv8-A spec, the
     /// whole register is referred to as `X<num>`, whereas the last 32 bits of
     /// the register are referred to as `W<num>`.
@@ -24,6 +24,6 @@ typedef struct vm {
 
     /// The program counter for the CPU. This is `PC` in ARMv8-A.
     uint64_t pc;
-} vm_t;
+} cpu_t;
 
-#endif //!___EMULATE_VM_H__
+#endif //! CPU_H
