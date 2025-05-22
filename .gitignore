@@ -15,8 +15,6 @@
 
 #ignore junk files from compiling C code
 *.o
-emulate
-assemble
 
 #ignore junk files from compiling Haskell code
 *.hi
@@ -33,3 +31,7 @@ assemble
 *.nav
 *.toc
 
+# add some custom stuff
+build
+compile_commands.json
+.cache

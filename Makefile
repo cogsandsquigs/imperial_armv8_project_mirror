@@ -1,0 +1,29 @@
+SRC_DIR := src
+BUILD_DIR := build
+OUT_DIR := build/debug
+CC := clang
+LD := clang
+FMT := clang-format
+DBG := lldb
+CFLAGS := -Wall -Wpedantic -Wextra -O0 -g -I$(SRC_DIR)/common/include
+LFLAGS := $(CFLAGS)
+FFLAGS := --style=file
+COMPONENTS := assemble emulate
+COMPONENT_MKS := $(foreach component, $(COMPONENTS), $(SRC_DIR)/$(component)/$(component).mk)
+
+include $(COMPONENT_MKS)
+
+.PHONY: clean test build lint
+
+clean:
+	rm -rf $(OUT_DIR) $(BUILD_DIR)
+
+test: test_asm test_emu
+
+format:
+	$(FMT) $(FFLAGS) -i $(shell find -name "*.c") $(shell find -name *.h)
+
+lint:
+	$(FMT) $(FFLAGS) --dry-run -Werror $(shell find -name "*.c") $(shell find -name "*.h")
+
+build: build_asm build_emu
