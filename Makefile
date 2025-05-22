@@ -23,10 +23,10 @@ clean:
 test: test_asm test_emu
 
 format:
-	$(FMT) $(FFLAGS) -i $(shell find -name "*.c") $(shell find -name *.h)
+	$(FMT) $(FFLAGS) -i $(shell find . -name "*.c") $(shell find . -name *.h)
 
 lint:
-	$(FMT) $(FFLAGS) --dry-run -Werror $(shell find -name "*.c") $(shell find -name "*.h")
+	$(FMT) $(FFLAGS) --dry-run -Werror $(shell find . -name "*.c") $(shell find . -name "*.h")
 
 build: build_asm build_emu
 
