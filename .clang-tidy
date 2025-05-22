@@ -1,0 +1,11 @@
+Checks:          'clang-diagnostic-*,clang-analyzer-*,-*,bugprone-*,cert-*,clang-analyzer-*,concurrency-*,cppcoreguidelines-*,hicpp-*,misc-*,modernize-*,performance-*,portability-*,readability-*'
+WarningsAsErrors: '*'
+HeaderFileExtensions:
+  - ''
+  - h
+ImplementationFileExtensions:
+  - c
+HeaderFilterRegex: '.*'
+ExcludeHeaderFilterRegex: ''
+FormatStyle:     'file'
+SystemHeaders:   false
