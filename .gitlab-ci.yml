@@ -28,4 +28,4 @@ lint:
   script:
     make lint
   before_script:
-    - apk add clang20-extra-tools make
+    - apk add clang20-extra-tools make bear
