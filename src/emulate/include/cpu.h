@@ -26,4 +26,4 @@ typedef struct cpu {
     uint64_t pc;
 } cpu_t;
 
-#endif //! CPU_H
+#endif // !CPU_H
