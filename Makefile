@@ -11,9 +11,11 @@ FFLAGS := --style=file
 COMPONENTS := assemble emulate
 COMPONENT_MKS := $(foreach component, $(COMPONENTS), $(SRC_DIR)/$(component)/$(component).mk)
 
-include $(COMPONENT_MKS)
+.PHONY: clean test build lint default
 
-.PHONY: clean test build lint
+default: build
+
+include $(COMPONENT_MKS)
 
 clean:
 	rm -rf $(OUT_DIR) $(BUILD_DIR)
