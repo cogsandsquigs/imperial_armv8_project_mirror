@@ -10,18 +10,19 @@ typedef struct map_node {
     map_node_t* right;
 } map_node_t;
 
-typedef map_node_t* map_t;
+typedef struct map {
+    map_node_t* root;
+    void (*deallocator)(void*);
+} map_t;
 
 /// Creates a new map.
-inline map_t new_map() {
-    return nullptr;
-}
+map_t new_map(void (*deallocator)(void*));
 
 /// Deallocates (frees) all keys and values of a given map
 void free_map(map_t map);
 
 /// Find a key's value in a map, or nullptr if it's not present.
-void* map_find(map_t node, const char* key);
+void* map_find(map_t map, const char* key);
 
 /// Insert a key/value pair into a map.
 ///

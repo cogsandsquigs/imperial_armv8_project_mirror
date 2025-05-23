@@ -3,6 +3,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+map_t new_map(void (*deallocator)(void*)) {
+    return (map_t){.root = nullptr, .deallocator = deallocator};
+}
+
 static map_node_t* allocate_map_node(char* const key, void* const value) {
     map_node_t* node = malloc(sizeof(map_node_t));
     node->key = key;
@@ -13,21 +17,25 @@ static map_node_t* allocate_map_node(char* const key, void* const value) {
     return node;
 }
 
-static void free_map_node(map_node_t* node) {
+static void free_map_node(map_node_t* node, void (*deallocator)(void*)) {
     free(node->key);
-    free(node->value);
+    if (deallocator) {
+        deallocator(node->value);
+    } else {
+        free(node->value);
+    }
     if (node->left != nullptr) {
-        free_map_node(node->left);
+        free_map_node(node->left, deallocator);
     }
     if (node->right != nullptr) {
-        free_map_node(node->right);
+        free_map_node(node->right, deallocator);
     }
     free(node);
 }
 
 void free_map(map_t map) {
-    if (map != nullptr) {
-        free_map_node(map);
+    if (map.root != nullptr) {
+        free_map_node(map.root, map.deallocator);
     }
 }
 
@@ -48,10 +56,10 @@ static map_node_t* map_insert_node(map_node_t* node, char* const key,
 }
 
 void map_insert(map_t* map, char* const key, void* const value) {
-    *map = map_insert_node(*map, key, value);
+    map->root = map_insert_node(map->root, key, value);
 }
 
-void* map_find(map_t node, const char* const key) {
+static void* map_find_node(map_node_t* node, const char* const key) {
     if (node == nullptr) {
         return nullptr;
     }
@@ -60,7 +68,11 @@ void* map_find(map_t node, const char* const key) {
         return node->value;
     }
     if (cmp_res < 0) {
-        return map_find(node->left, key);
+        return map_find_node(node->left, key);
     }
-    return map_find(node->right, key);
+    return map_find_node(node->right, key);
+}
+
+void* map_find(map_t map, const char* const key) {
+    return map_find_node(map.root, key);
 }
