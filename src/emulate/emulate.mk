@@ -14,10 +14,10 @@ $(OUT_DIR)/emulate: $(EMULATE_OBJ) $(COMMON_OBJ)
 build_emu: $(OUT_DIR)/emulate
 
 run_emu: $(OUT_DIR)/emulate
-	./$<
+	./$< $(ARGS)
 
 dbg_emu: $(OUT_DIR)/emulate
-	$(DBG) ./$<
+	$(DBG) ./$< -- $(ARGS)
 
 test_emu: $(OUT_DIR)/emulate
 	echo "all good here"

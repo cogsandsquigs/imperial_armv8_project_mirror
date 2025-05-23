@@ -1,0 +1,6 @@
+#ifndef ASSEMBLE_PARSE_H
+#define ASSEMBLE_PARSE_H
+
+enum { DEFAULT_MIN_LINE_LENGTH = 256 };
+
+#endif // !ASSEMBLE_PARSE_H

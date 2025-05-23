@@ -14,10 +14,10 @@ $(OUT_DIR)/assemble: $(ASSEMBLE_OBJ) $(COMMON_OBJ)
 build_asm: $(OUT_DIR)/assemble
 
 run_asm: $(OUT_DIR)/assemble
-	./$<
+	./$< $(ARGS)
 
 dbg_asm: $(OUT_DIR)/assemble
-	$(DBG) ./$<
+	$(DBG) ./$< -- $(ARGS)
 
 test_asm: $(OUT_DIR)/assemble
 	echo "looks good to me <3"

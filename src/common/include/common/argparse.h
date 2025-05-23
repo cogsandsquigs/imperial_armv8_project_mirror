@@ -6,6 +6,7 @@ typedef struct argparse {
     FILE* output;
 } argparse_t;
 
-int parse_arguments(int argc, const char** argv, argparse_t* output);
+int parse_arguments(int argc, const char** argv, const char* restrict inp_mode,
+                    const char* restrict out_mode, argparse_t* output);
 
 #endif // !COMMON_ARGPARSE_H
