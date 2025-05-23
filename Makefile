@@ -9,7 +9,7 @@ DBG ?= lldb
 CFLAGS := -Wall -Wpedantic -Wextra -Werror -O0 --std=c23 -g -I$(SRC_DIR)/common/include
 LFLAGS := $(CFLAGS)
 FFLAGS ?= --style=file
-COMPONENTS ?= assemble emulate
+COMPONENTS ?= common assemble emulate
 COMPONENT_MKS := $(foreach component, $(COMPONENTS), $(SRC_DIR)/$(component)/$(component).mk)
 
 .PHONY: clean test build lint default compiledb
