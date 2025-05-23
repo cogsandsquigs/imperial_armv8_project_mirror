@@ -1,11 +1,12 @@
 #ifndef INSTRUCTIONS_H
 #define INSTRUCTIONS_H
 
+#include <stdint.h>
+
 /// A data processing instruction, immediate.
 ///
 /// NOTE: bitpacked fields are little-endian from top to bottom, so first bit in
 /// first field is LSB.
-#include <stdint.h>
 typedef struct dp_immediate_instruction {
     uint32_t rd       : 5;  // Destination register
     uint32_t operand  : 18; // Operand
