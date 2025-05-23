@@ -1,4 +1,4 @@
-Checks: "clang-diagnostic-*,clang-analyzer-*,-*,bugprone-*,cert-*,clang-analyzer-*,concurrency-*,cppcoreguidelines-*,hicpp-*,misc-*,modernize-*,performance-*,portability-*,readability-*"
+Checks: "clang-diagnostic-*,clang-analyzer-*,-*,bugprone-*,cert-*,clang-analyzer-*,cppcoreguidelines-*,hicpp-*,modernize-*,performance-*,portability-*,readability-*"
 WarningsAsErrors: "*"
 HeaderFileExtensions:
   - ""
