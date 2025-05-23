@@ -3,7 +3,24 @@
 
 #include <stdint.h>
 
+typedef struct pstate {
+    bool n_flag; // Negative flag
+    bool z_flag; // Zero flag
+    bool c_flag; // Carry flag
+    bool v_flag; // Overflow flag
+} pstate_t;
+
+/// The CPU that we emulate ARMv8-A assembly on.
+///
+/// WARN: The ZR register is not included in the CPU struct. This is because it
+/// is just 0.
 typedef struct cpu {
+
+    /// The memory of the cpu, which will always be 2MB (or 2 * 2^20 bytes).
+    ///
+    /// NOLINTNEXTLINE: Yes it's a magic number, but overkill to specify var.
+    uint8_t mem[2097152];
+
     /// The integer registers for the CPU. As specified in the ARMv8-A spec, the
     /// whole register is referred to as `X<num>`, whereas the last 32 bits of
     /// the register are referred to as `W<num>`.
@@ -24,6 +41,10 @@ typedef struct cpu {
 
     /// The program counter for the CPU. This is `PC` in ARMv8-A.
     uint64_t pc;
+
+    /// The PSTATE register, which stores program state information. This is
+    /// used to store the condition flags and other state information.
+    pstate_t pstate;
 } cpu_t;
 
 #endif // !CPU_H
