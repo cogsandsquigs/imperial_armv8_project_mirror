@@ -1,13 +1,13 @@
 SRC_DIR ?= src
 BUILD_DIR ?= build
 OUT_DIR ?= build/debug
-CC ?= clang
-LD ?= clang
+CC := clang
+LD := clang
 FMT ?= clang-format
 LINT ?= clang-tidy
 DBG ?= lldb
-CFLAGS ?= -Wall -Wpedantic -Wextra -Werror -O0 --std=c23 -g -I$(SRC_DIR)/common/include
-LFLAGS ?= $(CFLAGS)
+CFLAGS := -Wall -Wpedantic -Wextra -Werror -O0 --std=c23 -g -I$(SRC_DIR)/common/include
+LFLAGS := $(CFLAGS)
 FFLAGS ?= --style=file
 COMPONENTS ?= assemble emulate
 COMPONENT_MKS := $(foreach component, $(COMPONENTS), $(SRC_DIR)/$(component)/$(component).mk)
