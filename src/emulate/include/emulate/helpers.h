@@ -10,7 +10,7 @@
 #include <stdint.h>
 
 /// Tries to read an instruction from binary.
-error_t read_instruction(FILE* input, instruction_t* instruction);
+int read_instruction(FILE* input, instruction_t* instruction);
 
 /// Gets a register from the CPU, based on the size flag.
 uint64_t get_register(cpu_t* cpu, unsigned int reg, bool is_64_bit);
@@ -34,8 +34,8 @@ void set_register(cpu_t* cpu, unsigned int reg, uint64_t value, bool is_64_bit,
 ///
 /// NOTE: `dest_reg` is the destination register, which is the register that
 /// will store the result.
-error_t do_arithmetic(cpu_t* cpu, uint64_t opcode, uint64_t dest_reg,
-                      uint64_t lhs, uint64_t rhs, bool is_64_bit);
+int do_arithmetic(cpu_t* cpu, uint64_t opcode, uint64_t dest_reg, uint64_t lhs,
+                  uint64_t rhs, bool is_64_bit);
 
 /// Check whether a data transfer instruction is a load or store.
 bool is_data_transfer_load(data_transfer_instruction_t instruction);
