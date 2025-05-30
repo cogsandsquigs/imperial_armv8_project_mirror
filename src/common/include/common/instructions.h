@@ -204,7 +204,7 @@ typedef struct data_transfer_sdt_instruction {
     /// Offset value. This is interpreted as a 12-bit memory offset from the PC
     /// when `is_unsigned_offset` is true. Otherwise, it's interpreted as either
     /// `sdt_pre_post_index_offset_t` or `sdt_register_offset_t` depending on
-    /// the
+    /// the high bit
     uint64_t offset : 12;
 
     /// Load flag. When 1/true, it's a load. When 0/false, it's a store.
