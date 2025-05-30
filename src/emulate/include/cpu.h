@@ -1,7 +1,10 @@
 #ifndef CPU_H
 #define CPU_H
 
+#include "common/instructions.h"
+
 #include <stdint.h>
+#include <stdio.h>
 
 typedef struct pstate {
     bool n_flag; // Negative flag
@@ -15,7 +18,6 @@ typedef struct pstate {
 /// WARN: The ZR register is not included in the CPU struct. This is because it
 /// is just 0.
 typedef struct cpu {
-
     /// The memory of the cpu, which will always be 2MB (or 2 * 2^20 bytes).
     ///
     /// NOLINTNEXTLINE: Yes it's a magic number, but overkill to specify var.
@@ -46,5 +48,22 @@ typedef struct cpu {
     /// used to store the condition flags and other state information.
     pstate_t pstate;
 } cpu_t;
+
+/// Performs an immediate data processing operation on the CPU.
+int perform_dp_immediate_op(cpu_t* cpu,
+                            const dp_imm_instruction_t* instruction);
+
+/// Performs a data processing register operation on the CPU.
+int perform_dp_register_op(cpu_t* cpu, const dp_reg_instruction_t* instruction);
+
+/// Performs a data transfer operation on the CPU.
+int perform_data_transfer_op(cpu_t* cpu,
+                             const data_transfer_instruction_t* instruction);
+
+/// Performs a branch operation on the CPU.
+int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction);
+
+/// Emulates a binary program from `input`. Will output result to `output`.
+int emulate(FILE* input, FILE* output);
 
 #endif // !CPU_H
