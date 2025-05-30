@@ -13,8 +13,9 @@ default: build
 build:
 	cmake --build build
 
-test: 
-	echo "No tests defined! TODO: Tests!"
+test: build
+	cmake -DTESTING=ON --build build
+	cd build && ctest --output-on-failure
 
 format: init-cmake
 	$(FMT) $(FMT_FLAGS) -i $(SOURCES)
@@ -37,3 +38,4 @@ compiledb: init-cmake
 
 init-cmake: 
 	cmake -S . -B build
+

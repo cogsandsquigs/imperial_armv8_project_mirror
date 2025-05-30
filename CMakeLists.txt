@@ -23,6 +23,7 @@ set(CMAKE_C_STANDARD 23) # C standard
 set(CMAKE_C_STANDARD_REQUIRED ON) # Force using the standard
 set(CMAKE_C_EXTENSIONS OFF) # No gnu extensions
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # Generate `compile_commands.json`
+set(CMAKE_EXECUTABLE_ENABLE_EXPORTS ON) # Allow exporting symbols from executables
 include_directories(SYSTEM path) # Include system directories
 
 ##############################
@@ -79,10 +80,6 @@ file(GLOB ASSEMBLE_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/src/assemble/include")
 add_library(common OBJECT ${COMMON_SOURCES})
 target_include_directories(common PUBLIC ${COMMON_INCLUDE_DIRS})
 
-## UNITY ## 
-
-# add_subdirectory(${PROJECT_SOURCE_DIR}/vendor/Unity)
-
 ############
 # BINARIES #
 ############
@@ -103,7 +100,14 @@ target_link_libraries(assemble PUBLIC common)
 # TESTS #
 #########
 
-## EMULATE ##
+include(CTest)
+
+# Add unity library
+add_subdirectory(${PROJECT_SOURCE_DIR}/vendor/Unity)
+
+# Add emulator tests
+enable_testing()
+add_subdirectory(${PROJECT_SOURCE_DIR}/test/emulate)
 
 #add_executable(emulate_tests ${EMULATE_TEST_SOURCES})
 #target_link_libraries(emulate_tests PUBLIC common emulate unity)
