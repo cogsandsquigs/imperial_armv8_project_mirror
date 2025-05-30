@@ -6,7 +6,7 @@ SOURCES := $(shell find . "(" -name "*.c" -o -name "*.h" ")" -a -not -path "./bu
 
 default: build
 
-.PHONY: clean build format format_test lint compiledb init_cmake test
+.PHONY: clean build format format-test lint compiledb init-cmake test
 
 #Make this all execute in a single shell so that we can carry over `cd build` for many cmds.
 .ONESHELL:
@@ -16,21 +16,24 @@ build:
 test: 
 	echo "No tests defined! TODO: Tests!"
 
-format: init_cmake
+format: init-cmake
 	$(FMT) $(FMT_FLAGS) -i $(SOURCES)
 
-format_test: init_cmake
+format-test: init-cmake
 	$(FMT) $(FMT_FLAGS) --dry-run -Werror $(SOURCES)
 
 lint: compiledb
 	$(LINT) $(SOURCES)
 
+fix: lint
+	$(LINT) --fix --fix-errors --fix-notes $(SOURCES)
+
 clean:
 	rm -rf .cache build
 	$(MAKE) $(MAKEFLAGS) compiledb 
 
-compiledb: init_cmake 
+compiledb: init-cmake 
 	cp build/compile_commands.json .
 
-init_cmake: 
+init-cmake: 
 	cmake -S . -B build
