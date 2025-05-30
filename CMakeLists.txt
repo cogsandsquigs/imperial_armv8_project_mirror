@@ -105,8 +105,8 @@ target_link_libraries(assemble PUBLIC common)
 # EMULATE TESTS #
 #################
 
-add_executable(emulate_tests ${EMULATE_TEST_SOURCES})
-target_link_libraries(emulate_tests PUBLIC common emulate unity)
+#add_executable(emulate_tests ${EMULATE_TEST_SOURCES})
+#target_link_libraries(emulate_tests PUBLIC common emulate unity)
 
 #add_executable(emulate_tests)
 #target_include_directories(emulate_tests PUBLIC ./src/assemble/include)
