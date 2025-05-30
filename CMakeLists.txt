@@ -18,14 +18,16 @@ project(
 )
 
 # Set standards and things
-set(CMAKE_C_STANDARD 23)
-set(CMAKE_C_STANDARD_REQUIRED True)
-set(CMAKE_EXPORT_COMPILE_COMMANDS True)
+# See: https://matgomes.com/setting-cpp-standard-cmake/
+set(CMAKE_C_STANDARD 23) # C standard
+set(CMAKE_C_STANDARD_REQUIRED ON) # Force using the standard
+set(CMAKE_C_EXTENSIONS OFF) # No gnu extensions
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # Generate `compile_commands.json`
+include_directories(SYSTEM path) # Include system directories
 
-# See: https://cliutils.gitlab.io/modern-cmake/chapters/testing.html#general-testing-information
-if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
-    include(CTest)
-endif()
+##
+# LINTING
+##
 
 ##############################
 # FILE DEFINITIONS/LOCATIONS #
@@ -72,39 +74,40 @@ file(
 
 file(GLOB ASSEMBLE_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/src/assemble/include")
 
-######################
-# EXTERNAL LIBRARIES #
-######################
+#############
+# LIBRARIES #
+#############
 
-# Unity testing library
-# add_subdirectory(${PROJECT_SOURCE_DIR}/vendor/Unity)
-
-##################
-# COMMON LIBRARY #
-##################
+## COMMON ##
 
 add_library(common OBJECT ${COMMON_SOURCES})
 target_include_directories(common PUBLIC ${COMMON_INCLUDE_DIRS})
 
-##################
-# EMULATE BINARY #
-##################
+## UNITY ## 
+
+# add_subdirectory(${PROJECT_SOURCE_DIR}/vendor/Unity)
+
+############
+# BINARIES #
+############
+
+## EMULATE ##
 
 add_executable(emulate ${EMULATE_SOURCES})
 target_include_directories(emulate PUBLIC ${EMULATE_INCLUDE_DIRS})
 target_link_libraries(emulate PUBLIC common)
 
-###################
-# ASSEMBLE BINARY #
-###################
+## ASSEMBLE ##
 
 add_executable(assemble ${ASSEMBLE_SOURCES})
 target_include_directories(assemble PUBLIC ${ASSEMBLE_INCLUDE_DIRS})
 target_link_libraries(assemble PUBLIC common)
 
-#################
-# EMULATE TESTS #
-#################
+#########
+# TESTS #
+#########
+
+## EMULATE ##
 
 #add_executable(emulate_tests ${EMULATE_TEST_SOURCES})
 #target_link_libraries(emulate_tests PUBLIC common emulate unity)

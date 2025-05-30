@@ -5,7 +5,6 @@
 #include "emulate/cpu.h"
 
 #include <limits.h>
-#include <stdckdint.h>
 #include <stddef.h>
 #include <stdint.h>
 

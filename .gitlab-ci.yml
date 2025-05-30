@@ -27,4 +27,4 @@ lint:
   needs: []
   script: make lint
   before_script:
-    - apk add clang20-extra-tools make cmake bear
+    - apk add clang20-extra-tools make cmake
