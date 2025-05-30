@@ -76,7 +76,7 @@ file(GLOB ASSEMBLE_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/src/assemble/include")
 ######################
 
 # Unity testing library
-add_subdirectory(${PROJECT_SOURCE_DIR}/vendor/Unity)
+# add_subdirectory(${PROJECT_SOURCE_DIR}/vendor/Unity)
 
 ##################
 # COMMON LIBRARY #
