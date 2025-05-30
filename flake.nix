@@ -24,6 +24,7 @@
                     llvmPackages_20.clang-tools
                     bear
                     git
+                    cmake
 
                     # Libraries
                     unity-test
