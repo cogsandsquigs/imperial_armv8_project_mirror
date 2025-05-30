@@ -6,6 +6,9 @@ stages:
 default:
   image: alpine:edge
 
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive # Fetch git submodules (libraries!)
+
 build:
   stage: build
   script:
