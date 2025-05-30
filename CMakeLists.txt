@@ -20,6 +20,7 @@ project(
 # Set standards and things
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED True)
+set(CMAKE_EXPORT_COMPILE_COMMANDS True)
 
 # See: https://cliutils.gitlab.io/modern-cmake/chapters/testing.html#general-testing-information
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)

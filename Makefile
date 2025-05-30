@@ -12,7 +12,7 @@ clean:
 
 #Make this all execute in a single shell so that we can carry over `cd build` for many cmds.
 .ONESHELL:
-build: 
+build:
 	cmake --build build
 
 format:
@@ -24,8 +24,8 @@ format_test:
 lint: format_test
 	$(LINT) $(shell find . -name "*.c") $(shell find . -name "*.h")
 
-compiledb: clean
-	bear -- $(MAKE) $(MAKEFLAGS)
+compiledb: clean build
+	cp build/compile_commands.json .
 
 test: 
 	echo "No tests defined! TODO: Tests!"
