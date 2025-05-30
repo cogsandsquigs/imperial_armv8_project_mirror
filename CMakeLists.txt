@@ -25,10 +25,6 @@ set(CMAKE_C_EXTENSIONS OFF) # No gnu extensions
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # Generate `compile_commands.json`
 include_directories(SYSTEM path) # Include system directories
 
-##
-# LINTING
-##
-
 ##############################
 # FILE DEFINITIONS/LOCATIONS #
 ##############################
