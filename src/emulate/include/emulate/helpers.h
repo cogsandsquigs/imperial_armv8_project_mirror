@@ -41,7 +41,7 @@ int do_arithmetic(cpu_t* cpu, uint64_t opcode, uint64_t dest_reg, uint64_t lhs,
 bool is_data_transfer_load(data_transfer_instruction_t instruction);
 
 /// Checke if an instruction is a register based instruction
-bool is_register_data_transfer(data_transfer_instruction_t instruction);
+bool is_data_transfer_register(data_transfer_instruction_t instruction);
 
 /// Check if we need to write back an address to a register.
 bool data_transfer_requires_write_back(data_transfer_instruction_t instruction);
