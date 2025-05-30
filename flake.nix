@@ -22,16 +22,9 @@
 
                     # Utilities
                     llvmPackages_20.clang-tools
-                    bear
                     git
-
-                    # Libraries
-                    unity-test
+                    cmake
                 ];
-
-                shellHook = ''
-                    export CPATH="${pkgs.unity-test}/include";
-                '';
             };
         });
 }

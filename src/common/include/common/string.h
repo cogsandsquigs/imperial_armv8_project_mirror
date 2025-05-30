@@ -1,8 +1,6 @@
 #ifndef COMMON_STRING_H
 #define COMMON_STRING_H
 
-#include <stdbool.h>
-
 // Is a character ASCII whitespace? (\n, \r, \t, or a space)
 int is_whitespace(char chr);
 

@@ -11,7 +11,7 @@ build:
   script:
     - make build
   before_script:
-    - apk add clang20 make
+    - apk add clang20 make cmake
     - make clean
 
 test:
@@ -20,12 +20,11 @@ test:
   script:
     - make test
   before_script:
-    - apk add clang20 make
+    - apk add clang20 make cmake
 
 lint:
   stage: lint
   needs: []
-  script:
-    make lint
+  script: make lint
   before_script:
-    - apk add clang20-extra-tools make bear
+    - apk add clang20-extra-tools make cmake
