@@ -17,7 +17,7 @@ COMPONENTS ?= common assemble emulate
 COMPONENT_MKS := $(foreach component, $(COMPONENTS), $(SRC_DIR)/$(component)/$(component).mk)
 TEST_MKS := $(foreach component, $(COMPONENTS), $(TEST_DIR)/$(component)/test_$(component).mk)
 
-LINK_LIBUNITY := $(shell sh -c "if [ -a /usr/lib/libunity.a ]; then echo /usr/lib/libunity.a; else echo -lunity; fi")
+# LINK_LIBUNITY := $(shell sh -c "if [ -a /usr/lib/libunity.a ]; then echo /usr/lib/libunity.a; else echo -lunity; fi")
 
 .PHONY: clean test build lint default compiledb
 
