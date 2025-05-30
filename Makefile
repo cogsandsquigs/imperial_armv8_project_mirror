@@ -4,7 +4,7 @@ LINT := clang-tidy
 
 default: build
 
-.PHONY: clean build format format_test lint compiledb init_cmake
+.PHONY: clean build format format_test lint compiledb init_cmake test
 
 clean:
 	rm -rf .cache build
@@ -12,7 +12,7 @@ clean:
 
 #Make this all execute in a single shell so that we can carry over `cd build` for many cmds.
 .ONESHELL:
-build: init_cmake
+build: 
 	cmake --build build
 
 format:
@@ -26,6 +26,9 @@ lint: format_test
 
 compiledb: clean
 	bear -- $(MAKE) $(MAKEFLAGS)
+
+test: 
+	echo "No tests defined! TODO: Tests!"
 
 init_cmake: 
 	cmake -S. -Bbuild
