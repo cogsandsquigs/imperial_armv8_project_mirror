@@ -19,5 +19,3 @@ run_emu: $(OUT_DIR)/emulate
 dbg_emu: $(OUT_DIR)/emulate
 	$(DBG) ./$< -- $(ARGS)
 
-test_emu: $(OUT_DIR)/emulate
-	echo "all good here"
