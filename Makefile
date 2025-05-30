@@ -1,16 +1,31 @@
+FMT := clang-format
+FFLAGS ?= --style=file
+LINT := clang-tidy
+
 default: build
 
-.PHONY: clean build
+.PHONY: clean build format format_test lint compiledb init_cmake
 
 clean:
-	rm -rf .cache build 
-	mkdir -p build
-	cd build && cmake ../
+	rm -rf .cache build
+	$(MAKE) $(MAKEFLAGS) init_cmake
 
-# Make this all execute in a single shell so that we can carry over `cd build` for many cmds.
+#Make this all execute in a single shell so that we can carry over `cd build` for many cmds.
 .ONESHELL:
-build:
-	mkdir -p build
-	cd build
-	cmake ../
-	cmake --build .
+build: init_cmake
+	cmake --build build
+
+format:
+	$(FMT) $(FFLAGS) -i $(shell find . -name "*.c") $(shell find . -name *.h)
+
+format_test:
+	$(FMT) $(FFLAGS) --dry-run -Werror $(shell find . -name "*.c") $(shell find . -name "*.h")
+
+lint: format_test
+	$(LINT) $(shell find . -name "*.c") $(shell find . -name "*.h")
+
+compiledb: clean
+	bear -- $(MAKE) $(MAKEFLAGS)
+
+init_cmake: 
+	cmake -S. -Bbuild
