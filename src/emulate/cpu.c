@@ -11,14 +11,18 @@
 int perform_dp_immediate_op(
     cpu_t* cpu,
     const dp_imm_instruction_t* instruction
-) {}
+) {
+    return -1;
+}
 
 /// Performs a data processing register operation on the CPU.
 // noah
 int perform_dp_register_op(
     cpu_t* cpu,
     const dp_reg_instruction_t* instruction
-) {}
+) {
+    return -1;
+}
 
 inline uint64_t* find_register_or_sp(cpu_t* cpu, uint5_t reg_idx) {
     if (reg_idx == 0b11111) {
@@ -26,9 +30,11 @@ inline uint64_t* find_register_or_sp(cpu_t* cpu, uint5_t reg_idx) {
     }
     return &(cpu->int_regs[reg_idx]);
 }
+
 inline uint64_t maybe_clean_to_32_bits(int clean, uint64_t value) {
     return clean ? (value & 0xffffffff) : value;
 }
+
 /// Performs a data transfer operation on the CPU.
 // abbas
 int perform_data_transfer_sdt(

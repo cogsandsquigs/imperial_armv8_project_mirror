@@ -27,8 +27,21 @@ set(CMAKE_C_STANDARD_REQUIRED ON) # Force using the standard
 set(CMAKE_C_EXTENSIONS OFF) # No gnu extensions
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # Generate `compile_commands.json`
 set(CMAKE_EXECUTABLE_ENABLE_EXPORTS ON) # Allow exports from executables
-set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-include_directories(SYSTEM path) # Include system directories
+
+# Compile flags
+# NOTE: We use generator expressions to set the flags depending on the
+# compiler. See:
+# https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html
+if(${CMAKE_C_COMPILER_ID} STREQUAL "Clang")
+    add_compile_options(
+        -Wall
+        -Wpedantic
+        -Wextra
+        -Werror
+        -O0
+        -g
+    )
+endif()
 
 ##############################
 # FILE DEFINITIONS/LOCATIONS #
