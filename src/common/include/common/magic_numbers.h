@@ -11,7 +11,19 @@ typedef enum arith_opc {
     ARITH_OPC_ADDS = 0b01, /// - 01: adds, rd := rn + imm12 and set flags
     ARITH_OPC_SUB  = 0b10, /// - 10: sub, rd := rn - imm12
     ARITH_OPC_SUBS = 0b11, /// - 11: subs, rd := rn - imm12 and set flags
-} __attribute__((packed)) arith_opc_t;
+} arith_opc_t;
+
+/************
+ * SHIFTING *
+ ************/
+
+/// The shift to do on the operand.
+typedef enum shift_type {
+    SHIFT_TYPE_LSL = 0b00, // Logical Shift Left
+    SHIFT_TYPE_LSR = 0b01, // Logical Shift Right
+    SHIFT_TYPE_ASR = 0b10, // Arithmetic Shift Right
+    SHIFT_TYPE_ROR = 0b11, // Rotate Right
+} shift_type_t;
 
 /***********************
  * BRANCH INSTRUCTIONS *

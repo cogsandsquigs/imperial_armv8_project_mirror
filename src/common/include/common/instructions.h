@@ -24,7 +24,7 @@
 /// The rules for N, C and V depend on the bit-width of the instruction
 typedef struct dp_imm_arith {
     /// The register that's the left-hand side of the operation.
-    uint64_t rn : 5;
+    uint5_t rn : 5;
 
     /// The immediate number/data to on the right-hand side of the operation.
     /// This is a 12-bit number.
@@ -75,22 +75,22 @@ typedef struct dp_imm_instruction {
     ///
     /// In the project spec, "You do not need to handle the case when rd is the
     /// stack pointer". However, it is useful to know this beforehand.
-    uint64_t rd : 5;
+    uint5_t rd : 5;
 
     /// Operand. Union between arithmetic and wide-move instructions.
     ///
     /// NOTE: To interpret what kind of operation is performed on it (and thus
     /// whether its `dp_imm_arith_t` or `dp_imm_wmove_t`), see `opi`.
-    uint64_t operand : 18;
+    uint18_t operand : 18;
 
     /// The operation type to perform. Detailed in dp_imm_opi_t.
-    uint64_t opi : 3;
+    uint3_t opi : 3;
 
     /// Padding, always is 0b100
-    uint64_t _padding : 3;
+    uint3_t _padding : 3;
 
     /// Opcode
-    uint64_t opc : 2;
+    uint2_t opc : 2;
 
     /// Size flag. 0 means we use 32-bit registers, i.e. `Wd`. 1 means we use
     /// 64-bit registers, i.e. `Xd`.
@@ -104,13 +104,13 @@ typedef struct dp_imm_instruction {
 
 /// A data-processing (register-based) operand for arithmetic/logic.
 typedef struct dp_reg_al {
-    uint64_t shift : 6;
+    uint6_t shift : 6;
 } __attribute__((packed)) dp_reg_al_t;
 
 /// A data-processing (register-based) operand for multiplication.
 typedef struct dp_reg_mul {
-    uint64_t ra : 5;
-    uint64_t x  : 1;
+    uint5_t ra : 5;
+    uint1_t x  : 1;
 } __attribute__((packed)) dp_reg_mul_t;
 
 /// A data processing instruction, register.
@@ -119,41 +119,41 @@ typedef struct dp_reg_mul {
 /// first field is LSB.
 typedef struct dp_reg_instruction {
     /// Destination register. If 0b11111, it encodes for `ZR` (zero register).
-    uint64_t rd : 5;
+    uint5_t rd : 5;
 
     /// Register that has the left-hand side value of the operation.
-    uint64_t rn : 5;
+    uint5_t rn : 5;
 
     /// Operand value.
-    uint64_t operand : 6;
+    uint6_t operand : 6;
 
     /// Register that has the right-hand side value of the operation.
     ///
     /// NOTE: If there is a shift specified, it is performed on this register.
-    uint64_t rm : 5;
+    uint5_t rm : 5;
 
     /// Whether or not the shifter should be bitwise negated (logical only).
-    uint64_t n : 1;
+    bool n : 1;
 
     /// The shift to do on the operand. Specifically:
     /// - 00: LSL (Logical Shift Left)
     /// - 01: LSR (Logical Shift Right)
     /// - 10: ASR (Arithmetic Shift Right)
     /// - 11: ROR (Rotate Right)
-    uint64_t shift : 2;
+    uint2_t shift : 2;
 
     /// Whether or not the operation is arithmetic. 1 if arithmetic, 0 if
     /// logical.
-    uint64_t is_arith : 1;
+    bool is_arith : 1;
 
     /// Padding, always is 0b101
-    uint64_t _padding : 3;
+    uint3_t _padding : 3;
 
     /// Whether or not the operation is multiplication.
-    uint64_t m : 1;
+    bool m : 1;
 
     /// Opcode type.
-    uint64_t opc : 2;
+    uint2_t opc : 2;
 
     /// Size flag. 0 means we use 32-bit registers, i.e. `Wd`. 1 means we use
     /// 64-bit registers, i.e. `Xd`.
@@ -166,17 +166,17 @@ typedef struct dp_reg_instruction {
 
 /// Pre/post index offsetting.
 typedef struct sdt_pre_post_index_offset {
-    uint64_t _padding1  : 1;
+    uint1_t _padding1   : 1;
     bool is_pre_indexed : 1;
-    uint64_t simm9      : 9;
-    uint64_t _padding2  : 1;
+    uint9_t simm9       : 9;
+    uint1_t _padding2   : 1;
 } __attribute__((packed)) sdt_pre_post_index_offset_t;
 
 /// Register index offsetting.
 typedef struct sdt_register_offset {
-    uint64_t _padding1 : 6;
-    uint64_t xm        : 5;
-    uint64_t _padding2 : 1;
+    uint6_t _padding1 : 6;
+    uint5_t xm        : 5;
+    uint1_t _padding2 : 1;
 } __attribute__((packed)) sdt_register_offset_t;
 
 /// The playload for a single data transfer (SDT) instruction.
@@ -184,36 +184,36 @@ typedef struct data_transfer_sdt_instruction {
     /// The target register. If 0b11111, it encodes for `SP` (stack pointer).
     ///
     /// NOTE: According to project spec, this is optional.
-    uint64_t rt : 5;
+    uint5_t rt : 5;
 
     /// The register we read the address from (plus something else depending on
     /// the instruction).
-    uint64_t xn : 5;
+    uint5_t xn : 5;
 
     /// Offset value. This is interpreted as a 12-bit memory offset from the PC
     /// when `is_unsigned_offset` is true. Otherwise, it's interpreted as either
     /// `sdt_pre_post_index_offset_t` or `sdt_register_offset_t` depending on
     /// the high bit
-    uint64_t offset : 12;
+    uint12_t offset : 12;
 
     /// Load flag. When 1/true, it's a load. When 0/false, it's a store.
     bool is_load : 1;
 
     /// Padding. Always 0b0.
-    uint64_t _padding1 : 1;
+    uint1_t _padding1 : 1;
 
     /// Whether or not we are in *unsigned offset* addressing mode.
     bool is_unsigned_offset : 1;
 
     /// Padding, always 0b11100
-    uint64_t _padding2 : 5;
+    uint5_t _padding2 : 5;
 
     /// The size flag. 0 means we use 32-bit registers, i.e. `Wd`. 1 means we
     /// use 64-bit registers, i.e. `Xd`.
     bool is_64_bit : 1;
 
     /// Always  0b1.
-    bool _padding3 : 1;
+    uint1_t _padding3 : 1;
 
 } __attribute__((packed)) data_transfer_sdt_instruction_t;
 
@@ -223,13 +223,13 @@ typedef struct data_transfer_load_literal_instruction_t {
     /// The target register. If 0b11111, it encodes for `SP` (stack pointer).
     ///
     /// NOTE: According to project spec, this is optional.
-    uint64_t rt : 5;
+    uint5_t rt : 5;
 
     /// The address (/4) of where we load the data from.
-    uint64_t simm19 : 19;
+    uint19_t simm19 : 19;
 
     /// Padding, always 0b01100
-    uint64_t _padding1 : 6;
+    uint6_t _padding1 : 6;
 
     /// The size flag. 0 means we use 32-bit registers, i.e. `Wd`. 1 means we
     /// use 64-bit registers, i.e. `Xd`.
@@ -251,10 +251,10 @@ typedef union data_transfer_instruction {
     /// Used for differentiating between the two types of data transfer
     struct {
         /// The target register.
-        uint64_t rt : 5;
+        uint5_t rt : 5;
 
         /// Padding
-        uint64_t _padding : 26;
+        uint26_t _padding : 26;
 
         /// 1 if single data transfer, 0 if load literal
         bool is_sdt : 1;

@@ -1,7 +1,9 @@
 #ifndef EMU_HELPERS_H
 #define EMU_HELPERS_H
 
+#include "common/bitints.h"
 #include "common/instructions.h"
+#include "common/magic_numbers.h"
 #include "emulate/cpu.h"
 
 #include <limits.h>
@@ -12,15 +14,18 @@
 int read_instruction(FILE* input, instruction_t* instruction);
 
 /// Gets a register from the CPU, based on the size flag.
-uint64_t get_register(cpu_t* cpu, unsigned int reg, bool is_64_bit);
+uint64_t get_register(cpu_t* cpu, uint5_t reg, bool is_64_bit);
 
 /// Sets a register in the CPU, based on the size flag.
 ///
 /// NOTE: If `set_nz` is set, then we set the n and z flags. HOWEVER, this does
 /// NOT set the c and v flags.
-void set_register(cpu_t* cpu, unsigned int reg, uint64_t value, bool is_64_bit,
-                  bool set_nz
-
+void set_register(
+    cpu_t* cpu,
+    uint5_t reg,
+    uint64_t value,
+    bool is_64_bit,
+    bool set_nz
 );
 
 /// Run arithmetic operations on CPU
@@ -33,8 +38,14 @@ void set_register(cpu_t* cpu, unsigned int reg, uint64_t value, bool is_64_bit,
 ///
 /// NOTE: `dest_reg` is the destination register, which is the register that
 /// will store the result.
-int do_arithmetic(cpu_t* cpu, uint64_t opcode, uint64_t dest_reg, uint64_t lhs,
-                  uint64_t rhs, bool is_64_bit);
+int do_arithmetic(
+    cpu_t* cpu,
+    arith_opc_t opcode,
+    uint5_t dest_reg,
+    uint64_t lhs,
+    uint64_t rhs,
+    bool is_64_bit
+);
 
 /// Check whether a data transfer instruction is a load or store.
 bool is_data_transfer_load(data_transfer_instruction_t instruction);
@@ -46,7 +57,9 @@ bool is_data_transfer_register(data_transfer_instruction_t instruction);
 bool data_transfer_requires_write_back(data_transfer_instruction_t instruction);
 
 /// Get address from a data transfer instruction.
-uint64_t get_mem_address_data_transfer(cpu_t* cpu,
-                                       data_transfer_instruction_t instruction);
+uint64_t get_mem_address_data_transfer(
+    cpu_t* cpu,
+    data_transfer_instruction_t instruction
+);
 
 #endif // !EMU_HELPERS_H

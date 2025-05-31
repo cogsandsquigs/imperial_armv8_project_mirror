@@ -8,13 +8,17 @@
 
 /// Performs an immediate data processing operation on the CPU.
 // aurelia
-int perform_dp_immediate_op(cpu_t* cpu,
-                            const dp_imm_instruction_t* instruction) {}
+int perform_dp_immediate_op(
+    cpu_t* cpu,
+    const dp_imm_instruction_t* instruction
+) {}
 
 /// Performs a data processing register operation on the CPU.
 // noah
-int perform_dp_register_op(cpu_t* cpu,
-                           const dp_reg_instruction_t* instruction) {}
+int perform_dp_register_op(
+    cpu_t* cpu,
+    const dp_reg_instruction_t* instruction
+) {}
 
 inline uint64_t* find_register_or_sp(cpu_t* cpu, uint5_t reg_idx) {
     if (reg_idx == 0b11111) {
@@ -28,8 +32,10 @@ inline uint64_t maybe_clean_to_32_bits(int clean, uint64_t value) {
 /// Performs a data transfer operation on the CPU.
 // abbas
 int perform_data_transfer_sdt(
-    cpu_t* cpu, const data_transfer_sdt_instruction_t* instruction) {
-    uint64_t addr = get_register(cpu, instruction->xn, instruction->is_64_bit);
+    cpu_t* cpu,
+    const data_transfer_sdt_instruction_t* instruction
+) {
+    uint64_t addr  = get_register(cpu, instruction->xn, instruction->is_64_bit);
     uint5_t new_xm = addr;
     int12_t offset_value = instruction->offset;
     if (instruction->is_unsigned_offset) {
@@ -50,29 +56,36 @@ int perform_data_transfer_sdt(
             }
         }
     }
-    set_register(cpu, instruction->rt, *(uint64_t*)(&cpu->mem[addr]),
-                 instruction->is_64_bit, false);
+    set_register(
+        cpu, instruction->rt, *(uint64_t*)(&cpu->mem[addr]),
+        instruction->is_64_bit, false
+    );
     if (new_xm != addr) {
-        set_register(cpu, instruction->xn, new_xm, instruction->is_64_bit,
-                     false);
+        set_register(
+            cpu, instruction->xn, new_xm, instruction->is_64_bit, false
+        );
     }
     return 0;
 }
 
 int perform_data_transfer_literal(
-    cpu_t* cpu, const data_transfer_load_literal_instruction_t* instruction) {
+    cpu_t* cpu,
+    const data_transfer_load_literal_instruction_t* instruction
+) {
     // sign-extension is automatic for ints
-    int21_t simm_value = instruction->simm19 * 4;
+    int21_t simm_value     = instruction->simm19 * 4;
     int64_t simm_ext_value = simm_value;
-    uint64_t addr = cpu->pc + simm_ext_value;
-    uint64_t value = *(uint64_t*)&(cpu->mem[addr]);
+    uint64_t addr          = cpu->pc + simm_ext_value;
+    uint64_t value         = *(uint64_t*)&(cpu->mem[addr]);
     set_register(cpu, instruction->rt, value, instruction->is_64_bit, false);
 
     return 0;
 }
 
-int perform_data_transfer_op(cpu_t* cpu,
-                             const data_transfer_instruction_t* instruction) {
+int perform_data_transfer_op(
+    cpu_t* cpu,
+    const data_transfer_instruction_t* instruction
+) {
     if (instruction->distinguish.is_sdt) {
         return perform_data_transfer_sdt(cpu, &(instruction->sdt));
     }
@@ -92,9 +105,10 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
         }
 
         case 0b11: { // Unconditional branch, register
-            cpu->pc =
-                get_register(cpu, instruction->reg.xn,
-                             true); // Set PC to the value in the register.
+            cpu->pc = get_register(
+                cpu, instruction->reg.xn,
+                true
+            ); // Set PC to the value in the register.
 
             break;
         }
@@ -135,9 +149,10 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
                 }
 
                 case BRANCH_CONDITION_LE: { // LE (Signed less than or equal)
-                    do_branch =
-                        (bool)!(!cpu->pstate.z_flag &&
-                                cpu->pstate.n_flag == cpu->pstate.v_flag);
+                    do_branch = (bool)!(
+                        !cpu->pstate.z_flag &&
+                        cpu->pstate.n_flag == cpu->pstate.v_flag
+                    );
                     break;
                 }
 
