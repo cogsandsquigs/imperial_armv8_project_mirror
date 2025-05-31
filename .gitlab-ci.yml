@@ -6,31 +6,27 @@ stages:
 default:
   image: alpine:edge
 
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive # Fetch git submodules (libraries!)
+
+before_script:
+  - apk add clang20 clang20-extra-tools make cmake libc linux-headers
+  - make init-cmake
+
 build:
   stage: build
-  variables:
-    GIT_SUBMODULE_STRATEGY: recursive # Fetch git submodules (libraries!)
   script:
     - make build
-  before_script:
-    - apk add clang20 make cmake
-    - make clean
 
 test:
   stage: test
   needs: ["build"]
-  variables:
-    GIT_SUBMODULE_STRATEGY: recursive # Fetch git submodules (libraries!)
   script:
     - make test
-  before_script:
-    - apk add clang20 make cmake
 
 lint:
   stage: lint
   needs: []
-  variables:
-    GIT_SUBMODULE_STRATEGY: recursive # Fetch git submodules (libraries!)
-  script: make lint
-  before_script:
-    - apk add clang20-extra-tools make cmake
+  script:
+    - make compiledb
+    - make lint
