@@ -1,5 +1,6 @@
 #include "common/bitints.h"
 #include "common/instructions.h"
+#include "common/magic_numbers.h"
 #include "emulate/cpu.h"
 #include "emulate/helpers.h"
 #include <stddef.h>
@@ -106,42 +107,42 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
 
             switch (instruction->cond.cond) {
 
-                case 0b0000: { // EQ (Equal)
+                case BRANCH_CONDITION_EQ: { // EQ (Equal)
                     do_branch = cpu->pstate.z_flag;
                     break;
                 }
 
-                case 0b0001: { // NE (Not Equal)
+                case BRANCH_CONDITION_NE: { // NE (Not Equal)
                     do_branch = (bool)(!cpu->pstate.z_flag);
                     break;
                 }
 
-                case 0b1010: { // GE (Sgined greater or equal)
+                case BRANCH_CONDITION_GE: { // GE (Sgined greater or equal)
                     do_branch = cpu->pstate.n_flag == cpu->pstate.v_flag;
                     break;
                 }
 
-                case 0b1011: { // LT (Signed less than)
+                case BRANCH_CONDITION_LT: { // LT (Signed less than)
                     do_branch = cpu->pstate.n_flag != cpu->pstate.v_flag;
                     break;
                 }
 
-                case 0b1100: { // GT (Signed greater than)
+                case BRANCH_CONDITION_GT: { // GT (Signed greater than)
                     do_branch =
                         (bool)(!cpu->pstate.z_flag &&
                                cpu->pstate.n_flag == cpu->pstate.v_flag);
                     break;
                 }
 
-                case 0b1101: { // LE (Signed less than or equal)
+                case BRANCH_CONDITION_LE: { // LE (Signed less than or equal)
                     do_branch =
                         (bool)!(!cpu->pstate.z_flag &&
                                 cpu->pstate.n_flag == cpu->pstate.v_flag);
                     break;
                 }
 
-                case 0b1110: {        // AL (Always)
-                    do_branch = true; // Always branch.
+                case BRANCH_CONDITION_AL: { // AL (Always)
+                    do_branch = true;       // Always branch.
                     break;
                 }
 

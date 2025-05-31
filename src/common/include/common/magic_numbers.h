@@ -1,0 +1,16 @@
+#ifndef MAGIC_NUMBERS_H
+#define MAGIC_NUMBERS_H
+
+/***********************
+ * BRANCH INSTRUCTIONS *
+ ***********************/
+
+#define BRANCH_CONDITION_EQ (0b0000)
+#define BRANCH_CONDITION_NE (0b0001)
+#define BRANCH_CONDITION_GE (0b1010)
+#define BRANCH_CONDITION_LT (0b1011)
+#define BRANCH_CONDITION_GT (0b1100)
+#define BRANCH_CONDITION_LE (0b1101)
+#define BRANCH_CONDITION_AL (0b1110)
+
+#endif // !MAGIC_NUMBERS_H
