@@ -14,7 +14,6 @@ build:
 	cmake --build build
 
 test: build
-	cmake -DTESTING=ON --build build
 	cd build && ctest --output-on-failure
 
 format: init-cmake

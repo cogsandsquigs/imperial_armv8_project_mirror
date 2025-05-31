@@ -98,10 +98,12 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
         }
 
         case 0b01: { // Conditional branch, immediate
+
+            // Since the operation we do is the same, but conditional, we
+            // just set a flag here to say if we branch.
+            bool do_branch = false;
+
             switch (instruction->cond.cond) {
-                // Since the operation we do is the same, but conditional, we
-                // just set a flag here to say if we branch.
-                bool do_branch = false;
 
                 case 0b0000: { // EQ (Equal)
                     do_branch = cpu->pstate.z_flag;

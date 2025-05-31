@@ -39,38 +39,38 @@ include_directories(SYSTEM path) # Include system directories
 file(
     GLOB_RECURSE COMMON_SOURCES
     CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/common/include/common/*.h"
-    "${CMAKE_SOURCE_DIR}/src/common/*.c"
+    "${PROJECT_SOURCE_DIR}/src/common/include/common/*.h"
+    "${PROJECT_SOURCE_DIR}/src/common/*.c"
 )
 
-file(GLOB COMMON_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/src/common/include")
+file(GLOB COMMON_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/src/common/include")
 
 ## BINARIES ##
 
 file(
     GLOB_RECURSE EMULATE_SOURCES
     CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/emulate/include/emulate/*.h"
-    "${CMAKE_SOURCE_DIR}/src/emulate/*.c"
+    "${PROJECT_SOURCE_DIR}/src/emulate/include/emulate/*.h"
+    "${PROJECT_SOURCE_DIR}/src/emulate/*.c"
 )
 
-file(GLOB EMULATE_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/src/emulate/include")
+file(GLOB EMULATE_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/src/emulate/include")
 
 file(
     GLOB_RECURSE ASSEMBLE_SOURCES
     CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/assemble/include/assemble/*.h"
-    "${CMAKE_SOURCE_DIR}/src/assemble/*.c"
+    "${PROJECT_SOURCE_DIR}/src/assemble/include/assemble/*.h"
+    "${PROJECT_SOURCE_DIR}/src/assemble/*.c"
 )
 
-file(GLOB ASSEMBLE_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/src/assemble/include")
+file(GLOB ASSEMBLE_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/src/assemble/include")
 
 ## TESTS ##
 
 file(
     GLOB_RECURSE EMULATE_TEST_SOURCES
     CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/test/emulate/*.c"
+    "${PROJECT_SOURCE_DIR}/test/emulate/*.c"
 )
 
 #############
@@ -105,11 +105,11 @@ target_link_libraries(assemble PUBLIC common)
 include(CTest)
 
 # Add unity library
-add_subdirectory(${CMAKE_SOURCE_DIR}/vendor/Unity)
+add_subdirectory(${PROJECT_SOURCE_DIR}/vendor/Unity)
 
 # Add emulator tests
 enable_testing()
-add_subdirectory(${CMAKE_SOURCE_DIR}/test/emulate)
+add_subdirectory(${PROJECT_SOURCE_DIR}/test/emulate)
 
 #add_executable(emulate_tests ${EMULATE_TEST_SOURCES})
 #target_link_libraries(emulate_tests PUBLIC common emulate unity)
