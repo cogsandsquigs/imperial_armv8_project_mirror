@@ -46,7 +46,7 @@ file(GLOB COMMON_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/src/common/include")
 file(
     GLOB_RECURSE EMULATE_SOURCES
     CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/emulate/include/common/*.h"
+    "${CMAKE_SOURCE_DIR}/src/emulate/include/emulate/*.h"
     "${CMAKE_SOURCE_DIR}/src/emulate/*.c"
 )
 
@@ -55,7 +55,7 @@ file(GLOB EMULATE_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/src/emulate/include")
 file(
     GLOB_RECURSE ASSEMBLE_SOURCES
     CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/assemble/include/common/*.h"
+    "${CMAKE_SOURCE_DIR}/src/assemble/include/assemble/*.h"
     "${CMAKE_SOURCE_DIR}/src/assemble/*.c"
 )
 
@@ -68,8 +68,6 @@ file(
     CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/test/emulate/*.c"
 )
-
-file(GLOB ASSEMBLE_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/src/assemble/include")
 
 #############
 # LIBRARIES #
