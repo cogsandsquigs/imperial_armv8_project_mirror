@@ -13,6 +13,5 @@ foreach(test_file ${EMULATE_TEST_SOURCES})
 
     add_executable(${test_name} ${test_file})
     target_link_libraries(${test_name} emulate common unity)
-    target_link_directories(${test_name} PUBLIC ${EMULATE_INCLUDE_DIRS})
     add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()

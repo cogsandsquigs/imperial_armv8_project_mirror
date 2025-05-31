@@ -7,6 +7,9 @@
 # However, with CONFIGURE_DEPENDS it's sort-of possible to use globbing without worrying
 # about rerunning cmake. See:
 # https://stackoverflow.com/a/3201211
+#
+# NOTE: Don't use CMAKE_SOURCE_DIR, use PROJECT_SOURCE_DIR instead. See:
+# https://lesleylai.info/en/cmake_src_directory/
 
 cmake_minimum_required(VERSION 3.25...4.0)
 
@@ -110,10 +113,3 @@ add_subdirectory(${PROJECT_SOURCE_DIR}/vendor/Unity)
 # Add emulator tests
 enable_testing()
 add_subdirectory(${PROJECT_SOURCE_DIR}/test/emulate)
-
-#add_executable(emulate_tests ${EMULATE_TEST_SOURCES})
-#target_link_libraries(emulate_tests PUBLIC common emulate unity)
-
-#add_executable(emulate_tests)
-#target_include_directories(emulate_tests PUBLIC ./src/assemble/include)
-#target_link_libraries(emulate_tests PUBLIC common)
