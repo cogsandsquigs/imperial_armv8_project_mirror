@@ -1,4 +1,5 @@
 #include "common/instructions.h"
+#include "common/magic_numbers.h"
 #include "emulate/cpu.h"
 #include "emulate/helpers.h"
 #include <stdckdint.h>
@@ -19,7 +20,7 @@ int read_instruction(FILE* input, instruction_t* instruction) {
 }
 
 /// Gets a register from the CPU, based on the size flag.
-uint64_t get_register(cpu_t* cpu, unsigned int reg, bool is_64_bit) {
+uint64_t get_register(cpu_t* cpu, uint5_t reg, bool is_64_bit) {
     uint64_t value = 0;
 
     // If the register is 0b11111, it encodes for the zero register (ZR), so we
@@ -46,8 +47,12 @@ uint64_t get_register(cpu_t* cpu, unsigned int reg, bool is_64_bit) {
 ///
 /// NOTE: If `set_nz` is set, then we set the n and z flags. HOWEVER, this does
 /// NOT set the c and v flags.
-void set_register(cpu_t* cpu, unsigned int reg, uint64_t value, bool is_64_bit,
-                  bool set_nz
+void set_register(
+    cpu_t* cpu,
+    uint5_t reg,
+    uint64_t value,
+    bool is_64_bit,
+    bool set_nz
 
 ) {
     // If the register is 0b11111, it encodes for the zero register (ZR), and
@@ -93,8 +98,14 @@ void set_register(cpu_t* cpu, unsigned int reg, uint64_t value, bool is_64_bit,
 ///
 /// NOTE: `dest_reg` is the destination register, which is the register that
 /// will store the result.
-int do_arithmetic(cpu_t* cpu, uint64_t opcode, uint64_t dest_reg, uint64_t lhs,
-                  uint64_t rhs, bool is_64_bit) {
+int do_arithmetic(
+    cpu_t* cpu,
+    arith_opc_t opcode,
+    uint5_t dest_reg,
+    uint64_t lhs,
+    uint64_t rhs,
+    bool is_64_bit
+) {
     // Instruction is arithmetic.
     if (opcode == 0b00) {
         // ADD operation.
@@ -162,7 +173,8 @@ bool is_register_data_transfer(data_transfer_instruction_t instruction) {
 
 /// Check if we need to write back an address to a register.
 bool data_transfer_requires_write_back(
-    data_transfer_instruction_t instruction) {
+    data_transfer_instruction_t instruction
+) {
     if (instruction.distinguish.is_sdt) {
         // Single data transfer instruction.
         // If it's an unsigned offset, then we don't write back.
@@ -179,9 +191,10 @@ bool data_transfer_requires_write_back(
 }
 
 /// Get address from a data transfer instruction.
-uint64_t
-get_mem_address_data_transfer(cpu_t* cpu,
-                              data_transfer_instruction_t instruction) {
+uint64_t get_mem_address_data_transfer(
+    cpu_t* cpu,
+    data_transfer_instruction_t instruction
+) {
     if (instruction.distinguish.is_sdt) {
         // Single data transfer instruction.
 
@@ -199,8 +212,9 @@ get_mem_address_data_transfer(cpu_t* cpu,
             }
 
             // Unsigned offset addressing mode.
-            return get_register(cpu, instruction.sdt.xn,
-                                instruction.sdt.is_64_bit) +
+            return get_register(
+                       cpu, instruction.sdt.xn, instruction.sdt.is_64_bit
+                   ) +
                    uoffset;
         }
 
@@ -211,7 +225,7 @@ get_mem_address_data_transfer(cpu_t* cpu,
 
         if (is_register_data_transfer(instruction)) {
             // Cast the payload.
-            uint64_t offset = instruction.sdt.offset;
+            uint64_t offset               = instruction.sdt.offset;
             sdt_register_offset_t payload = *(sdt_register_offset_t*)&offset;
 
             // If this is the case, then it's the value in Xn + the value in
@@ -230,8 +244,9 @@ get_mem_address_data_transfer(cpu_t* cpu,
         if (payload.is_pre_indexed) {
             // Pre-indexed addressing mode.
 
-            return get_register(cpu, instruction.sdt.xn,
-                                instruction.sdt.is_64_bit) +
+            return get_register(
+                       cpu, instruction.sdt.xn, instruction.sdt.is_64_bit
+                   ) +
                    payload.simm9;
         }
 
