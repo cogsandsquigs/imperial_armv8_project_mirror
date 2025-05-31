@@ -45,7 +45,6 @@ void branch_register() {
 
     perform_branch_op(&cpu, (branch_instruction_t*)&instruction1);
 
-    // Print bits of instruction1 (32 bit)
     printf("Instruction1: %08x\n", *(uint32_t*)&instruction1);
 
     TEST_ASSERT_EQUAL(9, cpu.pc);

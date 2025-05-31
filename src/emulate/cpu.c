@@ -91,11 +91,10 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
         }
 
         case 0b11: { // Unconditional branch, register
+            cpu->pc =
+                get_register(cpu, instruction->reg.xn,
+                             true); // Set PC to the value in the register.
 
-            // Get value in register.
-            uint64_t branch_address =
-                get_register(cpu, instruction->reg.xn, true);
-            cpu->pc = branch_address; // Set PC to the value in the register.
             break;
         }
 
@@ -153,12 +152,9 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
 
             // If we branch, then branch!
             if (do_branch) {
-                // Get the immediate value to branch to.
-                int64_t branch_address =
+                cpu->pc +=
                     (int64_t)(instruction->cond.imm19 * 4); // Multiply by 4
                                                             // to get address.
-                cpu->pc +=
-                    branch_address; // Set PC to the value in the register.
             }
 
             break;

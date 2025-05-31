@@ -18,7 +18,7 @@ typedef enum arith_opc {
     arith_opc_adds = 0b01,
     arith_opc_sub = 0b10,
     arith_opc_subs = 0b11,
-} arith_opc_t;
+} __attribute__((packed)) arith_opc_t;
 
 /// An arithmetic instruction, immediate.
 ///
@@ -46,7 +46,7 @@ typedef struct dp_imm_arith {
     /// not.
     uint64_t sh : 1;
 
-} dp_imm_arith_t;
+} __attribute__((packed)) dp_imm_arith_t;
 
 /// A wide-move instruction, immediate.
 ///
@@ -66,7 +66,7 @@ typedef struct dp_imm_wmove {
     /// left-shift by.
     uint64_t hw : 2;
 
-} dp_imm_wmove_t;
+} __attribute__((packed)) dp_imm_wmove_t;
 
 /// The operation type a dp_imm_instruction_t performs.
 /// 0b010 is arithmetic (see dp_imm_arith_t), and 0b101 is wide-move (see
@@ -74,7 +74,7 @@ typedef struct dp_imm_wmove {
 typedef enum dp_imm_opi {
     imm_opi_arithmetic = 0b010,
     imm_opi_widemove = 0b101,
-} dp_imm_opi_t;
+} __attribute__((packed)) dp_imm_opi_t;
 
 /// A data processing instruction, immediate.
 ///
@@ -182,14 +182,14 @@ typedef struct sdt_pre_post_index_offset {
     bool is_pre_indexed : 1;
     uint64_t simm9      : 9;
     uint64_t _padding2  : 1;
-} sdt_pre_post_index_offset_t;
+} __attribute__((packed)) sdt_pre_post_index_offset_t;
 
 /// Register index offsetting.
 typedef struct sdt_register_offset {
     uint64_t _padding1 : 6;
     uint64_t xm        : 5;
     uint64_t _padding2 : 1;
-} sdt_register_offset_t;
+} __attribute__((packed)) sdt_register_offset_t;
 
 /// The playload for a single data transfer (SDT) instruction.
 typedef struct data_transfer_sdt_instruction {
@@ -285,7 +285,7 @@ typedef struct branch_unconditional_imm {
     /// Padding, always 0b000101
     BITFIELD_UNSIGNED(_padding1, 6);
 
-} branch_unconditional_imm_t;
+} __attribute__((packed)) branch_unconditional_imm_t;
 
 /// An unconditional branch instruction, register.
 typedef struct branch_unconditional_reg {
@@ -297,7 +297,7 @@ typedef struct branch_unconditional_reg {
 
     /// Padding, always 0b1101011000011111000000
     BITFIELD_UNSIGNED(_padding2, 22);
-} branch_unconditional_reg_t;
+} __attribute__((packed)) branch_unconditional_reg_t;
 
 /// A conditional branch instruction, immediate.
 typedef struct branch_conditional_imm {
@@ -314,7 +314,7 @@ typedef struct branch_conditional_imm {
     /// Padding, always 0b01010100
     BITFIELD_UNSIGNED(_padding2, 8);
 
-} branch_conditional_imm_t;
+} __attribute__((packed)) branch_conditional_imm_t;
 
 /// A jump/branch instruction.
 typedef union branch_instruction {
@@ -338,7 +338,7 @@ typedef union branch_instruction {
         //  - 0b01: Conditional branch (immediate)
         uint2_t op0 : 2;
     } __attribute__((packed)) distinguish;
-} branch_instruction_t;
+} __attribute__((packed)) branch_instruction_t;
 
 /***************************
  * GENERALIZED INSTRUCTION *
@@ -379,7 +379,7 @@ typedef union instruction {
         uint3_t _padding_2 : 3;
 
     } distinguish;
-} instruction_t;
+} __attribute__((packed)) instruction_t;
 
 /// Determines if we are a data processing instruction, immediate.
 inline bool is_dp_imm_instruction(const instruction_t* instruction);
