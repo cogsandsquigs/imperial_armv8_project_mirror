@@ -11,7 +11,7 @@ variables:
 
 before_script:
   - apk add clang20 clang20-extra-tools make cmake
-  - make init-cmake
+  - make init
 
 build:
   stage: build
