@@ -30,6 +30,10 @@ include_directories(SYSTEM path) # Include system directories
 # FILE DEFINITIONS/LOCATIONS #
 ##############################
 
+# NOTE: We use `CONFIGURE_DEPENDS` to ensure that CMake will re-build the
+# build-system if the files change. See:
+# https://cmake.org/cmake/help/latest/command/file.html#filesystem
+
 ## LIBRARIES ##
 
 file(
