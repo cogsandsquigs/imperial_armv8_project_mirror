@@ -8,18 +8,6 @@
  * DATA PROCESSING INSTRUCTION, IMMEDIATE *
  ******************************************/
 
-/// The interpretation of `opc` is as follows:
-/// - 00: add, rd := rn + imm12
-/// - 01: adds, rd := rn + imm12 and set flags
-/// - 10: sub, rd := rn - imm12
-/// - 11: subs, rd := rn - imm12 and set flags
-typedef enum arith_opc {
-    arith_opc_add = 0b00,
-    arith_opc_adds = 0b01,
-    arith_opc_sub = 0b10,
-    arith_opc_subs = 0b11,
-} __attribute__((packed)) arith_opc_t;
-
 /// An arithmetic instruction, immediate.
 ///
 /// NOTE: The interpretation of `opc` is detailed in the
@@ -73,7 +61,7 @@ typedef struct dp_imm_wmove {
 /// dp_imm_wmove_t).
 typedef enum dp_imm_opi {
     imm_opi_arithmetic = 0b010,
-    imm_opi_widemove = 0b101,
+    imm_opi_widemove   = 0b101,
 } __attribute__((packed)) dp_imm_opi_t;
 
 /// A data processing instruction, immediate.

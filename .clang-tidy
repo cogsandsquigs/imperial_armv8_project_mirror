@@ -5,7 +5,7 @@ HeaderFileExtensions:
   - h
 ImplementationFileExtensions:
   - c
-HeaderFilterRegex: ".*"
-ExcludeHeaderFilterRegex: ""
+HeaderFilterRegex: "src|test"
+ExcludeHeaderFilterRegex: "vendor"
 FormatStyle: "file"
 SystemHeaders: false
