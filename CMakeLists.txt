@@ -4,8 +4,8 @@
 # Also it was tempting to just glob things, but that is not recommended. See:
 # https://stackoverflow.com/a/65191951
 #
-# However, with CONFIGURE_DEPENDS it's sort-of possible to use globbing without worrying
-# about rerunning cmake. See:
+# However, with CONFIGURE_DEPENDS it's sort-of possible to use globbing without
+# worrying about rerunning cmake. See:
 # https://stackoverflow.com/a/3201211
 #
 # NOTE: Don't use CMAKE_SOURCE_DIR, use PROJECT_SOURCE_DIR instead. See:
@@ -26,7 +26,8 @@ set(CMAKE_C_STANDARD 23) # C standard
 set(CMAKE_C_STANDARD_REQUIRED ON) # Force using the standard
 set(CMAKE_C_EXTENSIONS OFF) # No gnu extensions
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # Generate `compile_commands.json`
-set(CMAKE_EXECUTABLE_ENABLE_EXPORTS ON) # Allow exporting symbols from executables
+set(CMAKE_EXECUTABLE_ENABLE_EXPORTS ON) # Allow exports from executables
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include_directories(SYSTEM path) # Include system directories
 
 ##############################
@@ -85,6 +86,18 @@ file(
 add_library(common OBJECT ${COMMON_SOURCES})
 target_include_directories(common PUBLIC ${COMMON_INCLUDE_DIRS})
 
+## EMULATE (for testing) ##
+
+add_library(emulate_lib ${EMULATE_SOURCES})
+target_include_directories(emulate_lib PUBLIC ${EMULATE_INCLUDE_DIRS})
+target_link_libraries(emulate_lib PUBLIC common)
+
+## ASSEMBLE (for testing) ##
+
+add_executable(assemble_lib ${ASSEMBLE_SOURCES})
+target_include_directories(assemble_lib PUBLIC ${ASSEMBLE_INCLUDE_DIRS})
+target_link_libraries(assemble_lib PUBLIC common)
+
 ############
 # BINARIES #
 ############
@@ -105,11 +118,14 @@ target_link_libraries(assemble PUBLIC common)
 # TESTS #
 #########
 
+# Enable testing
 include(CTest)
+enable_testing()
 
 # Add unity library
 add_subdirectory(${PROJECT_SOURCE_DIR}/vendor/Unity)
 
-# Add emulator tests
-enable_testing()
+# Add tests
 add_subdirectory(${PROJECT_SOURCE_DIR}/test/emulate)
+add_subdirectory(${PROJECT_SOURCE_DIR}/test/assemble)
+add_subdirectory(${PROJECT_SOURCE_DIR}/test/common)
