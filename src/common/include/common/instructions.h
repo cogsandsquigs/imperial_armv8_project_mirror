@@ -1,6 +1,7 @@
 #ifndef INSTRUCTIONS_H
 #define INSTRUCTIONS_H
 
+#include <common/bitints.h>
 #include <stdint.h>
 
 /******************************************
@@ -279,40 +280,39 @@ typedef union data_transfer_instruction {
 /// An unconditional branch instruction, immediate.
 typedef struct branch_unconditional_imm {
     /// The immediate value to branch to, in 26 bits.
-    uint64_t imm26 : 26;
+    BITFIELD_SIGNED(imm26, 26);
 
     /// Padding, always 0b000101
-    uint64_t _padding : 6;
+    BITFIELD_UNSIGNED(_padding1, 6);
 
 } branch_unconditional_imm_t;
 
 /// An unconditional branch instruction, register.
 typedef struct branch_unconditional_reg {
     /// Padding
-    uint64_t _padding1 : 5;
+    BITFIELD_UNSIGNED(_padding1, 5);
 
     /// The register we store the branching value to.
-    uint64_t xn : 5;
+    BITFIELD_UNSIGNED(xn, 5);
 
     /// Padding
-    uint64_t _padding2 : 22;
-
+    BITFIELD_UNSIGNED(_padding2, 22);
 } branch_unconditional_reg_t;
 
 /// A conditional branch instruction, immediate.
 typedef struct branch_conditional_imm {
 
     /// The condition code to branch on.
-    uint64_t cond : 4;
+    BITFIELD_UNSIGNED(cond, 4);
 
     /// Padding
-    uint64_t _padding1 : 1;
+    BITFIELD_UNSIGNED(_padding1, 1);
 
     /// The immediate value to branch to, in 19 bits.
-    uint64_t imm19 : 19;
+    BITFIELD_UNSIGNED(imm19, 19);
 
     /// Padding, always 0b01010100
-    uint64_t _padding2 : 8;
+    BITFIELD_UNSIGNED(_padding2, 8);
 
 } branch_conditional_imm_t;
 
@@ -329,14 +329,14 @@ typedef union branch_instruction {
 
     struct {
         // Padding.
-        uint64_t _padding : 30;
+        BITFIELD_UNSIGNED(_padding, 30);
 
         // Distinguinging bits.
         // If:
         //  - 0b00: Unconditional branch (immediate)
         //  - 0b11: Unconditional Register branch
         //  - 0b01: Conditional branch (immediate)
-        uint64_t op0 : 2;
+        uint2_t op0 : 2;
     } __attribute__((packed)) distinguish;
 } branch_instruction_t;
 
@@ -365,7 +365,7 @@ typedef union instruction {
     /// of instructions. See `op0` for the different kinds of instructions.
     struct distinguishing_instruction {
         /// Padding.
-        uint64_t _padding_1 : 25;
+        uint25_t _padding_1 : 25;
 
         /// The distinguishing opcode. To tell the types of instructions, we use
         /// this table:
@@ -373,10 +373,10 @@ typedef union instruction {
         /// - 0bx101: Data Processing (Register)
         /// - 0bx1x0: Loads and Stores
         /// - 0b101x: Branches
-        uint64_t op0 : 4;
+        uint4_t op0 : 4;
 
         /// Padding.
-        uint64_t _padding_2 : 3;
+        uint3_t _padding_2 : 3;
 
     } distinguish;
 } instruction_t;
