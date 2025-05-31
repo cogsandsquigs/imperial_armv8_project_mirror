@@ -10,7 +10,7 @@ variables:
   GIT_SUBMODULE_STRATEGY: recursive # Fetch git submodules (libraries!)
 
 before_script:
-  - apk add clang20 clang20-extra-tools make cmake libc linux-headers
+  - apk add clang20 clang20-extra-tools make cmake libc-dev linux-headers
   - make init-cmake
 
 build:
