@@ -81,6 +81,7 @@ int perform_data_transfer_op(cpu_t* cpu,
 /// Performs a branch operation on the CPU.
 // ian
 int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
+
     // First, we need to check what type of branching operation it is.
     switch (instruction->distinguish.op0) {
         case 0b00: { // Unconditional branch, immediate
@@ -90,6 +91,7 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
         }
 
         case 0b11: { // Unconditional branch, register
+
             // Get value in register.
             uint64_t branch_address =
                 get_register(cpu, instruction->reg.xn, true);

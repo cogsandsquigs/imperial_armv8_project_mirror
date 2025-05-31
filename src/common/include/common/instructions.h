@@ -289,13 +289,13 @@ typedef struct branch_unconditional_imm {
 
 /// An unconditional branch instruction, register.
 typedef struct branch_unconditional_reg {
-    /// Padding
+    /// Padding, always 0b00000
     BITFIELD_UNSIGNED(_padding1, 5);
 
     /// The register we store the branching value to.
     BITFIELD_UNSIGNED(xn, 5);
 
-    /// Padding
+    /// Padding, always 0b1101011000011111000000
     BITFIELD_UNSIGNED(_padding2, 22);
 } branch_unconditional_reg_t;
 
