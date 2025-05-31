@@ -309,7 +309,7 @@ typedef struct branch_conditional_imm {
     BITFIELD_UNSIGNED(_padding1, 1);
 
     /// The immediate value to branch to, in 19 bits.
-    BITFIELD_UNSIGNED(imm19, 19);
+    BITFIELD_SIGNED(imm19, 19);
 
     /// Padding, always 0b01010100
     BITFIELD_UNSIGNED(_padding2, 8);

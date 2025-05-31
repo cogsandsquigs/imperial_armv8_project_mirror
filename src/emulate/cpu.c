@@ -117,26 +117,26 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
                 }
 
                 case 0b1010: { // GE (Sgined greater or equal)
-                    do_branch = cpu->pstate.z_flag == cpu->pstate.v_flag;
+                    do_branch = cpu->pstate.n_flag == cpu->pstate.v_flag;
                     break;
                 }
 
                 case 0b1011: { // LT (Signed less than)
-                    do_branch = cpu->pstate.z_flag != cpu->pstate.v_flag;
+                    do_branch = cpu->pstate.n_flag != cpu->pstate.v_flag;
                     break;
                 }
 
                 case 0b1100: { // GT (Signed greater than)
                     do_branch =
                         (bool)(!cpu->pstate.z_flag &&
-                               cpu->pstate.z_flag == cpu->pstate.v_flag);
+                               cpu->pstate.n_flag == cpu->pstate.v_flag);
                     break;
                 }
 
                 case 0b1101: { // LE (Signed less than or equal)
                     do_branch =
                         (bool)!(!cpu->pstate.z_flag &&
-                                cpu->pstate.z_flag == cpu->pstate.v_flag);
+                                cpu->pstate.n_flag == cpu->pstate.v_flag);
                     break;
                 }
 

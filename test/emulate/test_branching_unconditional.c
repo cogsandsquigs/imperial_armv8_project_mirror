@@ -1,6 +1,5 @@
 #include "common/instructions.h"
 #include "emulate/cpu.h"
-#include "emulate/helpers.h"
 #include "unity.h"
 
 void setUp(void) {}
