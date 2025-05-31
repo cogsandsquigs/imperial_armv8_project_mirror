@@ -1,7 +1,8 @@
-#include "emulate/cpu.h"
 #include "common/bitints.h"
 #include "common/instructions.h"
+#include "emulate/cpu.h"
 #include "emulate/helpers.h"
+#include <stddef.h>
 #include <stdint.h>
 
 /// Performs an immediate data processing operation on the CPU.
@@ -79,4 +80,91 @@ int perform_data_transfer_op(cpu_t* cpu,
 
 /// Performs a branch operation on the CPU.
 // ian
-int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {}
+int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
+    // First, we need to check what type of branching operation it is.
+    switch (instruction->distinguish.op0) {
+        case 0b00: { // Unconditional branch, immediate
+            cpu->pc += (int64_t)(instruction->imm.imm26 * 4); // Multiply by 4
+                                                              // to get address.
+            break;
+        }
+
+        case 0b11: { // Unconditional branch, register
+            // Get value in register.
+            uint64_t branch_address =
+                get_register(cpu, instruction->reg.xn, true);
+            cpu->pc = branch_address; // Set PC to the value in the register.
+            break;
+        }
+
+        case 0b01: { // Conditional branch, immediate
+            switch (instruction->cond.cond) {
+                // Since the operation we do is the same, but conditional, we
+                // just set a flag here to say if we branch.
+                bool do_branch = false;
+
+                case 0b0000: { // EQ (Equal)
+                    do_branch = cpu->pstate.z_flag;
+                    break;
+                }
+
+                case 0b0001: { // NE (Not Equal)
+                    do_branch = (bool)(!cpu->pstate.z_flag);
+                    break;
+                }
+
+                case 0b1010: { // GE (Sgined greater or equal)
+                    do_branch = cpu->pstate.z_flag == cpu->pstate.v_flag;
+                    break;
+                }
+
+                case 0b1011: { // LT (Signed less than)
+                    do_branch = cpu->pstate.z_flag != cpu->pstate.v_flag;
+                    break;
+                }
+
+                case 0b1100: { // GT (Signed greater than)
+                    do_branch =
+                        (bool)(!cpu->pstate.z_flag &&
+                               cpu->pstate.z_flag == cpu->pstate.v_flag);
+                    break;
+                }
+
+                case 0b1101: { // LE (Signed less than or equal)
+                    do_branch =
+                        (bool)!(!cpu->pstate.z_flag &&
+                                cpu->pstate.z_flag == cpu->pstate.v_flag);
+                    break;
+                }
+
+                case 0b1110: {        // AL (Always)
+                    do_branch = true; // Always branch.
+                    break;
+                }
+
+                default: {
+                    do_branch = false; // Don't branch.
+                }
+            }
+
+            // If we branch, then branch!
+            if (do_branch) {
+                // Get the immediate value to branch to.
+                int64_t branch_address =
+                    (int64_t)(instruction->cond.imm19 * 4); // Multiply by 4
+                                                            // to get address.
+                cpu->pc +=
+                    branch_address; // Set PC to the value in the register.
+            }
+
+            break;
+        }
+
+        default: {
+            return -1; // Error: unknown branch operation.
+            break;
+        }
+    }
+
+    return 0;
+}
