@@ -254,7 +254,7 @@ typedef union data_transfer_instruction {
         uint5_t rt : 5;
 
         /// Padding
-        uint26_t _padding : 26;
+        uint64_t _padding : 26;
 
         /// 1 if single data transfer, 0 if load literal
         bool is_sdt : 1;
@@ -370,15 +370,15 @@ typedef union instruction {
 } __attribute__((packed)) instruction_t;
 
 /// Determines if we are a data processing instruction, immediate.
-inline bool is_dp_imm_instruction(const instruction_t* instruction);
+bool is_dp_imm_instruction(const instruction_t* instruction);
 
 /// Determines if we are a data processing instruction, register.
-inline bool is_dp_reg_instruction(const instruction_t* instruction);
+bool is_dp_reg_instruction(const instruction_t* instruction);
 
 /// Determines if we are a load/store instruction.
-inline bool is_load_store_instruction(const instruction_t* instruction);
+bool is_load_store_instruction(const instruction_t* instruction);
 
 /// Determines if we are a branch instruction.
-inline bool is_branch_instruction(const instruction_t* instruction);
+bool is_branch_instruction(const instruction_t* instruction);
 
 #endif // !INSTRUCTIONS_H
