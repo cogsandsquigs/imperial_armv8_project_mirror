@@ -12,11 +12,20 @@ int perform_dp_immediate_op(
     cpu_t* cpu,
     const dp_imm_instruction_t* instruction
 ) {
-    switch ((*instruction).opi) {
+    switch ((dp_imm_opi_t) (*instruction).opi) {
 
         // arithmetic operation
         case 0b010:
-        break;
+        uint12_t temp = instruction->operand;
+        dp_imm_arith_t operand = *(dp_imm_arith_t*)&temp;
+        return do_arithmetic(
+            cpu, 
+            instruction->opc, 
+            instruction->rd, 
+            cpu->int_regs[operand.rn], 
+            operand.imm12,
+            instruction->is_64_bit
+        );
 
         // wide move
         case 0b101:
