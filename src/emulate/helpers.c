@@ -110,6 +110,7 @@ int do_arithmetic(
     if (opcode == 0b00) {
         // ADD operation.
         set_register(cpu, dest_reg, lhs + rhs, is_64_bit, false);
+        return 0;
 
     } else if (opcode == 0b01) {
 
@@ -128,10 +129,12 @@ int do_arithmetic(
         }
 
         set_register(cpu, dest_reg, sum_value, is_64_bit, true);
+        return 0;
 
     } else if (opcode == 0b10) {
         // SUB operation.
         set_register(cpu, dest_reg, lhs - rhs, is_64_bit, false);
+        return 0;
 
     } else if (opcode == 0b11) {
         // SUB and set flags operation.
@@ -149,7 +152,9 @@ int do_arithmetic(
         }
 
         set_register(cpu, dest_reg, sub_value, is_64_bit, true);
+        return 0;
     }
+    return -1;
 }
 
 /// Check whether a data transfer instruction is a load or store.
