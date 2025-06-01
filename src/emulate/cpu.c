@@ -31,7 +31,99 @@ int perform_dp_register_op(
     cpu_t* cpu,
     const dp_reg_instruction_t* instruction
 ) {
-    return -1;
+    bool is_64_bit = instruction->is_64_bit;
+    uint64_t rn = get_register(cpu, instruction->rn, is_64_bit);
+    uint64_t rm = get_register(cpu, instruction->rm, is_64_bit);
+    if(instruction->m) {
+        // Multiplication
+        uint6_t tmp = instruction->operand;
+        dp_reg_mul_t operand = *(dp_reg_mul_t*)&tmp;
+        uint64_t ra = get_register(cpu, operand.ra, is_64_bit);
+        uint64_t product = rn * rm;
+        if(operand.x) {
+            product = -product;
+        }
+        set_register(cpu, instruction->rd, ra + product, is_64_bit, false);
+        return 0;
+    }
+    // Creating op2 by shifting rm
+    uint64_t op2=0;
+    uint6_t oper = instruction->operand;
+    if(is_64_bit){
+        switch(instruction->shift)
+
+            case 0b00:
+            op2 = rm << oper;
+            break;
+
+            case 0b01:
+            op2 = rm >> oper;
+            break;
+
+            case 0b10:
+            int64_t temp = rm;
+            op2 = temp >> oper;
+            break;
+
+            case 0b11:
+            op2 = (rm >> oper) | (rm << (64 - oper);
+            break;
+
+    } else {
+        switch(instruction->shift)
+
+            case 0b00:
+            uint32_t temp = rm;
+            op2 = temp << oper;
+            break;
+
+            case 0b01:
+            uint32_t temp = rm;
+            op2 = temp >> oper;
+            break;
+
+            case 0b10:
+            int32_t temp = rm;
+            op2 = temp >> oper;
+            break;
+
+            case 0b11:
+            int32_t temp = rm;
+            op2 = (temp >> oper) | (temp << (64 - oper);
+            break;
+    }
+    if(instruction->is_arith){
+        // Arithmetic
+        do_arithmetic(cpu, instruction->opc, instruction->rd, rn, op2, false);
+        return 0;
+    } else {
+        // Logic
+        uint64_t product = 0;
+        bool update_flags = false;
+        if(instruction->n){
+            op2 = ~op2;
+        }
+        switch(instruction->opc)
+
+        case 0b00:
+        product = rn & op2;
+        break;
+
+        case 0b01:
+        product = rn | op2;
+        break;
+
+        case 0b10:
+        product = rn ^ op2;
+        break;
+
+        case 0b11:
+        product = rn & op2;
+        update_flags = true;
+        break;
+        set_register(cpu, instruction->rd, product, is_64_bit, update_flags);
+        return 0;
+    }
 }
 
 inline uint64_t* find_register_or_sp(cpu_t* cpu, uint5_t reg_idx) {
