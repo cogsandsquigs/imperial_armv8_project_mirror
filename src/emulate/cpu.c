@@ -79,17 +79,6 @@ int perform_dp_register_op(
     return -1;
 }
 
-inline uint64_t* find_register_or_sp(cpu_t* cpu, uint5_t reg_idx) {
-    if (reg_idx == 0b11111) {
-        return &(cpu->sp);
-    }
-    return &(cpu->int_regs[reg_idx]);
-}
-
-inline uint64_t maybe_clean_to_32_bits(int clean, uint64_t value) {
-    return clean ? (value & 0xffffffff) : value;
-}
-
 /// Performs a data transfer operation on the CPU.
 // abbas
 int perform_data_transfer_sdt(
@@ -100,7 +89,7 @@ int perform_data_transfer_sdt(
     uint5_t new_xm = addr;
     int12_t offset_value = instruction->offset;
     if (instruction->is_unsigned_offset) {
-        addr += offset_value;
+        addr += (int64_t)offset_value * (instruction->is_64_bit ? 8 : 4);
     } else {
         if ((instruction->offset & (0b1 << 11)) != 0) {
             // register offset
