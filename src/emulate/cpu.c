@@ -12,17 +12,62 @@ int perform_dp_immediate_op(
     cpu_t* cpu,
     const dp_imm_instruction_t* instruction
 ) {
-    switch ((*instruction).opi) {
+    switch ((dp_imm_opi_t) instruction->opi) {
+        
+        uint12_t temp = instruction->operand;
 
         // arithmetic operation
         case 0b010:
-        break;
+        dp_imm_arith_t operand = *(dp_imm_arith_t*)&temp;
+        return do_arithmetic(
+            cpu, 
+            instruction->opc, 
+            instruction->rd, 
+            cpu->int_regs[operand.rn], 
+            operand.imm12,
+            instruction->is_64_bit
+        );
 
         // wide move
         case 0b101:
-        break;
+        dp_imm_wmove_t operand2 = *(dp_imm_wmove_t*)&temp;        
+        uint64_t value = (operand2.imm16) << (uint64_t) (operand2.hw * 16); // value of operand
+        // movn
+        if (instruction->opc == 0b00) {
+            return set_register(
+                cpu,
+                instruction->rd,
+                value ^ (uint64_t) 0xFFFFFFFFFFFFFFFF,
+                instruction->is_64_bit,
+                false
+            );
+        }
+        // movz
+        if (instruction->opc == 0b10) {
+            return set_register(
+                cpu,
+                instruction->rd,
+                value,
+                instruction->is_64_bit,
+                false
+            );
+        }
+        // movk
+        if (instruction->opc == 0b11) {
+            uint64_t newval = get_register(cpu, instruction->rd, true);
+            newval = newval | ((uint64_t) 0xFFFF << (operand2.hw * 16));
+            newval = newval ^ ((uint64_t) 0xFFFF << (operand2.hw * 16));
+            newval = newval | ((uint64_t) operand2.imm16 << (operand2.hw * 16));
+            return set_register(
+                cpu,
+                instruction->rd,
+                newval,
+                instruction->is_64_bit,
+                false
+            );
+        }
+        return -1;
     }
-    return -1;
 }
 
 /// Performs a data processing register operation on the CPU.
