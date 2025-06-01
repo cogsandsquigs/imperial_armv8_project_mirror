@@ -35,8 +35,8 @@ set(CMAKE_EXECUTABLE_ENABLE_EXPORTS ON) # Allow exports from executables
 # of `STREQUAL` to check for both `Clang` and `AppleClang`.
 if(${CMAKE_C_COMPILER_ID} MATCHES "Clang")
     #If Clang is too old, we error.
-    if(CMAKE_C_COMPILER_VERSION VERSION_LESS 14.0)
-        message(FATAL_ERROR "Clang version 14.0 or higher is required.")
+    if(CMAKE_C_COMPILER_VERSION VERSION_LESS 16.0)
+        message(FATAL_ERROR "Clang version 16.0 or higher is required.")
     endif()
 
     add_compile_options(
