@@ -37,4 +37,5 @@ compiledb: init
 
 init: 
 	cmake -S . -B build
+	git submodule update --init --recursive
 
