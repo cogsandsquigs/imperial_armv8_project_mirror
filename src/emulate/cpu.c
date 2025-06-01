@@ -12,17 +12,62 @@ int perform_dp_immediate_op(
     cpu_t* cpu,
     const dp_imm_instruction_t* instruction
 ) {
-    switch ((*instruction).opi) {
+    switch ((dp_imm_opi_t) instruction->opi) {
+        
+        uint12_t temp = instruction->operand;
 
         // arithmetic operation
         case 0b010:
-        break;
+        dp_imm_arith_t operand = *(dp_imm_arith_t*)&temp;
+        return do_arithmetic(
+            cpu, 
+            instruction->opc, 
+            instruction->rd, 
+            cpu->int_regs[operand.rn], 
+            operand.imm12,
+            instruction->is_64_bit
+        );
 
         // wide move
         case 0b101:
-        break;
+        dp_imm_wmove_t operand2 = *(dp_imm_wmove_t*)&temp;        
+        uint64_t value = (operand2.imm16) << (uint64_t) (operand2.hw * 16); // value of operand
+        // movn
+        if (instruction->opc == 0b00) {
+            return set_register(
+                cpu,
+                instruction->rd,
+                value ^ (uint64_t) 0xFFFFFFFFFFFFFFFF,
+                instruction->is_64_bit,
+                false
+            );
+        }
+        // movz
+        if (instruction->opc == 0b10) {
+            return set_register(
+                cpu,
+                instruction->rd,
+                value,
+                instruction->is_64_bit,
+                false
+            );
+        }
+        // movk
+        if (instruction->opc == 0b11) {
+            uint64_t newval = get_register(cpu, instruction->rd, true);
+            newval = newval | ((uint64_t) 0xFFFF << (operand2.hw * 16));
+            newval = newval ^ ((uint64_t) 0xFFFF << (operand2.hw * 16));
+            newval = newval | ((uint64_t) operand2.imm16 << (operand2.hw * 16));
+            return set_register(
+                cpu,
+                instruction->rd,
+                newval,
+                instruction->is_64_bit,
+                false
+            );
+        }
+        return -1;
     }
-    return -1;
 }
 
 /// Performs a data processing register operation on the CPU.
@@ -126,17 +171,6 @@ int perform_dp_register_op(
     }
 }
 
-inline uint64_t* find_register_or_sp(cpu_t* cpu, uint5_t reg_idx) {
-    if (reg_idx == 0b11111) {
-        return &(cpu->sp);
-    }
-    return &(cpu->int_regs[reg_idx]);
-}
-
-inline uint64_t maybe_clean_to_32_bits(int clean, uint64_t value) {
-    return clean ? (value & 0xffffffff) : value;
-}
-
 /// Performs a data transfer operation on the CPU.
 // abbas
 int perform_data_transfer_sdt(
@@ -147,7 +181,7 @@ int perform_data_transfer_sdt(
     uint5_t new_xm = addr;
     int12_t offset_value = instruction->offset;
     if (instruction->is_unsigned_offset) {
-        addr += offset_value;
+        addr += (int64_t)offset_value * (instruction->is_64_bit ? 8 : 4);
     } else {
         if ((instruction->offset & (0b1 << 11)) != 0) {
             // register offset

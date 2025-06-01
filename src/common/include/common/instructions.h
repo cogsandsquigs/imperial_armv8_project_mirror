@@ -179,7 +179,7 @@ typedef struct sdt_register_offset {
     uint1_t _padding2 : 1;
 } __attribute__((packed)) sdt_register_offset_t;
 
-/// The playload for a single data transfer (SDT) instruction.
+/// The payload for a single data transfer (SDT) instruction.
 typedef struct data_transfer_sdt_instruction {
     /// The target register. If 0b11111, it encodes for `SP` (stack pointer).
     ///

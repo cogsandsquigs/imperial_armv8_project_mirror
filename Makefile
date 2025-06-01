@@ -36,6 +36,6 @@ compiledb: init
 	cp build/compile_commands.json .
 
 init: 
-	cmake -S . -B build
 	git submodule update --init --recursive
+	cmake -S . -B build
 

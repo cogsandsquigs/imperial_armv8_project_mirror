@@ -20,7 +20,7 @@ uint64_t get_register(cpu_t* cpu, uint5_t reg, bool is_64_bit);
 ///
 /// NOTE: If `set_nz` is set, then we set the n and z flags. HOWEVER, this does
 /// NOT set the c and v flags.
-void set_register(
+int set_register(
     cpu_t* cpu,
     uint5_t reg,
     uint64_t value,

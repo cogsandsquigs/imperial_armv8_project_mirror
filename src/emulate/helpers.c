@@ -47,7 +47,7 @@ uint64_t get_register(cpu_t* cpu, uint5_t reg, bool is_64_bit) {
 ///
 /// NOTE: If `set_nz` is set, then we set the n and z flags. HOWEVER, this does
 /// NOT set the c and v flags.
-void set_register(
+int set_register(
     cpu_t* cpu,
     uint5_t reg,
     uint64_t value,
@@ -61,7 +61,7 @@ void set_register(
     // WARN: Technically, if flags have been set, then we need to set/get the
     // SP register. However, the spec says we can ignore this.
     if (reg == 0b11111) {
-        return; // ZR cannot be set, it is always 0.
+        return 0; // ZR cannot be set, it is always 0.
     }
 
     uint64_t prev_val = get_register(cpu, reg, is_64_bit);
@@ -86,6 +86,7 @@ void set_register(
         cpu->pstate.n_flag = (cpu->int_regs[reg] & sign_mask) != 0;
         cpu->pstate.z_flag = cpu->int_regs[reg] == 0;
     }
+    return 0;
 }
 
 /// Run arithmetic operations on CPU

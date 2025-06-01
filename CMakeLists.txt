@@ -28,11 +28,16 @@ set(CMAKE_C_EXTENSIONS OFF) # No gnu extensions
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # Generate `compile_commands.json`
 set(CMAKE_EXECUTABLE_ENABLE_EXPORTS ON) # Allow exports from executables
 
-# Compile flags
+# Compiler settings/flags
 # NOTE: We use generator expressions to set the flags depending on the
 # compiler. See:
 # https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html
 if(${CMAKE_C_COMPILER_ID} STREQUAL "Clang")
+    #If Clang is too old, we error.
+    if(CMAKE_C_COMPILER_VERSION VERSION_LESS 14.0)
+        message(FATAL_ERROR "Clang version 14.0 or higher is required.")
+    endif()
+
     add_compile_options(
         -Wall
         -Wpedantic
@@ -40,6 +45,26 @@ if(${CMAKE_C_COMPILER_ID} STREQUAL "Clang")
         # -Werror
         -O0
         -g
+    )
+elseif(${CMAKE_C_COMPILER_ID} STREQUAL "GNU")
+    # If GCC is too old, we error.
+    if(CMAKE_C_COMPILER_VERSION VERSION_LESS 14.0)
+        message(FATAL_ERROR "GCC version 14.0 or higher is required.")
+    endif()
+
+    add_compile_options(
+        -Wall
+        -Wpedantic
+        -Wextra
+        # -Werror
+        -O0
+        -g
+    )
+else()
+    message(
+        FATAL_ERROR
+        "Unsupported compiler: ${CMAKE_C_COMPILER_ID}. Only
+    Clang and GCC are supported."
     )
 endif()
 
