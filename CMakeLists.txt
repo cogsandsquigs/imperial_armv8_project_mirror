@@ -29,10 +29,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # Generate `compile_commands.json`
 set(CMAKE_EXECUTABLE_ENABLE_EXPORTS ON) # Allow exports from executables
 
 # Compiler settings/flags
-# NOTE: We use generator expressions to set the flags depending on the
-# compiler. See:
-# https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html
-if(${CMAKE_C_COMPILER_ID} STREQUAL "Clang")
+#
+# NOTE: Since `AppleClang` is apple's clang, but is essentially the same as
+# `Clang`, we can use the same flags for both. So, we use `MATCHES` instead
+# of `STREQUAL` to check for both `Clang` and `AppleClang`.
+if(${CMAKE_C_COMPILER_ID} MATCHES "Clang")
     #If Clang is too old, we error.
     if(CMAKE_C_COMPILER_VERSION VERSION_LESS 14.0)
         message(FATAL_ERROR "Clang version 14.0 or higher is required.")
