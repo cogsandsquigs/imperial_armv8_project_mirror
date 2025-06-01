@@ -61,7 +61,7 @@ int set_register(
     // WARN: Technically, if flags have been set, then we need to set/get the
     // SP register. However, the spec says we can ignore this.
     if (reg == 0b11111) {
-        return; // ZR cannot be set, it is always 0.
+        return 0; // ZR cannot be set, it is always 0.
     }
 
     uint64_t prev_val = get_register(cpu, reg, is_64_bit);
