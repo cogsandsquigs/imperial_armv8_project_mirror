@@ -12,6 +12,16 @@ int perform_dp_immediate_op(
     cpu_t* cpu,
     const dp_imm_instruction_t* instruction
 ) {
+    switch ((*instruction).opi) {
+
+        // arithmetic operation
+        case 0b010:
+        break;
+
+        // wide move
+        case 0b101:
+        break;
+    }
     return -1;
 }
 
