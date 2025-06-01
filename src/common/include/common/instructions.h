@@ -27,7 +27,7 @@ typedef struct dp_imm_arith {
     uint5_t rn : 5;
 
     /// The immediate number/data to on the right-hand side of the operation.
-    /// This is a 12-bit number.
+    /// This is a 12-bit *unsigned* number.
     uint64_t imm12 : 12;
 
     /// Whether or not to left-shift the operand by 12 bits. 1 if shift, 0 if
@@ -47,7 +47,7 @@ typedef struct dp_imm_arith {
 ///     = hw * 16)
 typedef struct dp_imm_wmove {
 
-    /// The immediate number/data to move into/out of a register.
+    /// The immediate data to move into/out of a register.
     uint64_t imm16 : 16;
 
     /// The "left-shift" multiplier, i.e. how many multiples of 16 bits to
