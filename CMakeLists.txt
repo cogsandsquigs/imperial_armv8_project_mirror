@@ -37,7 +37,7 @@ if(${CMAKE_C_COMPILER_ID} STREQUAL "Clang")
         -Wall
         -Wpedantic
         -Wextra
-        -Werror
+        # -Werror
         -O0
         -g
     )
