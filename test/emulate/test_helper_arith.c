@@ -47,7 +47,7 @@ void can_add_flags_overflow() {
     uint64_t rhs = UINT64_MAX - 3;
     uint5_t reg  = 0;
 
-    do_arithmetic(&cpu, ARITH_OPC_ADD, reg, lhs, rhs, true);
+    do_arithmetic(&cpu, ARITH_OPC_ADDS, reg, lhs, rhs, true);
 
     TEST_ASSERT_EQUAL(0, cpu.int_regs[0]);
     TEST_ASSERT_TRUE(cpu.pstate.v_flag);

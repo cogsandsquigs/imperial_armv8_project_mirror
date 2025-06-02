@@ -1,5 +1,5 @@
-#include "emulate/cpu.h"
 #include "common/instructions.h"
+#include "emulate/cpu.h"
 #include "unity.h"
 
 void setUp() {}
@@ -16,11 +16,11 @@ void cpu_load_literal() {
         ._padding1 = 0b01100,
         ._padding2 = 0b0,
         .is_64_bit = 0,
-        .rt = 0,
-        .simm19 = -16,
+        .rt        = 0,
+        .simm19    = -16,
     };
     // start executing at 64 (16 bytes up)
-    cpu.pc = 64;
+    cpu.pc          = 64;
     cpu.int_regs[0] = 0;
     perform_data_transfer_op(&cpu, (data_transfer_instruction_t*)&instruction);
 
@@ -37,23 +37,23 @@ void cpu_unsigned_offset() {
     cpu.int_regs[1] = 0xDEADC0DEF0CACC1A;
     // put x1 into memory
     data_transfer_sdt_instruction_t instruction = {
-        .rt = 1,
-        .xn = 0,
-        .offset = 0xBEE / 8,
-        .is_load = 0,
-        ._padding1 = 0,
+        .rt                 = 1,
+        .xn                 = 0,
+        .offset             = 0xBEE / 8,
+        .is_load            = 0,
+        ._padding1          = 0,
         .is_unsigned_offset = 1,
-        ._padding2 = 0b11100,
-        .is_64_bit = 1,
-        ._padding3 = 0b1,
+        ._padding2          = 0b11100,
+        .is_64_bit          = 1,
+        ._padding3          = 0b1,
     };
     perform_data_transfer_op(&cpu, (data_transfer_instruction_t*)&instruction);
     TEST_ASSERT_EQUAL(0xDEADC0DEF0CACC1A, *(uint64_t*)(cpu.mem + 0xEEE));
     // make it now load into x2
-    instruction.is_load = 1;
-    instruction.rt = 2;
+    instruction.is_load   = 1;
+    instruction.rt        = 2;
     instruction.is_64_bit = 0;
-    instruction.offset = 0xBEE / 4;
+    instruction.offset    = 0xBEE / 4;
     perform_data_transfer_op(&cpu, (data_transfer_instruction_t*)&instruction);
     TEST_ASSERT_EQUAL(0xF0CACC1A, cpu.int_regs[2]);
 }
@@ -64,6 +64,7 @@ int main() {
     UNITY_BEGIN();
 
     RUN_TEST(cpu_load_literal);
+    RUN_TEST(cpu_unsigned_offset);
 
     UNITY_END();
 }
