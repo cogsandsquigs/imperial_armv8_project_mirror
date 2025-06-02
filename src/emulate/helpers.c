@@ -107,55 +107,44 @@ int do_arithmetic(
     uint64_t rhs,
     bool is_64_bit
 ) {
-    // Instruction is arithmetic.
-    if (opcode == 0b00) {
+
+    // NOTE: Since rd could equal rn, and we need to check orig.
+    // value of rn for checking carry and overflow, we store rn in a
+    // temporary variable.
+    uint64_t arith_value = 0;
+    bool is_setting_flags =
+        (bool)(opcode == ARITH_OPC_ADDS || opcode == ARITH_OPC_SUBS);
+
+    if (opcode == ARITH_OPC_ADD || opcode == ARITH_OPC_ADDS) {
         // ADD operation.
-        set_register(cpu, dest_reg, lhs + rhs, is_64_bit, false);
-        return 0;
 
-    } else if (opcode == 0b01) {
-
-        // ADD and set flags operation.
-        // NOTE: Since rd could equal rn, and we need to check orig.
-        // value of rn for checking carry and overflow, we store rn in a
-        // temporary variable.
-        uint64_t sum_value = 0;
-
-        // Now, we need to set cv flags.
-        // Fortunately, with C23 the <stdckdint.h> library provides
-        // checking add and subtract functions, so we can use those.
-        if (ckd_add(&sum_value, lhs, rhs)) {
-            cpu->pstate.c_flag = true;
-            cpu->pstate.v_flag = true;
+        if (is_64_bit) {
+            arith_value = lhs + rhs;
+        } else {
+            arith_value = (uint32_t)(lhs) + (uint32_t)(rhs);
         }
-
-        set_register(cpu, dest_reg, sum_value, is_64_bit, true);
-        return 0;
-
-    } else if (opcode == 0b10) {
+    } else if (opcode == ARITH_OPC_SUB || opcode == ARITH_OPC_SUBS) {
         // SUB operation.
-        set_register(cpu, dest_reg, lhs - rhs, is_64_bit, false);
-        return 0;
 
-    } else if (opcode == 0b11) {
-        // SUB and set flags operation.
-        // NOTE: Since rd could equal rn, and we need to check orig.
-        // value of rn for checking carry and overflow, we store rn in a
-        // temporary variable.
-        uint64_t sub_value = 0;
-
-        // Now, we need to set cv flags.
-        // Fortunately, with C23 the <stdckdint.h> library provides
-        // checking add and subtract functions, so we can use those.
-        if (ckd_sub(&sub_value, lhs, rhs)) {
-            cpu->pstate.c_flag = true;
-            cpu->pstate.v_flag = true;
+        if (is_64_bit) {
+            arith_value = lhs - rhs;
+        } else {
+            arith_value = (uint32_t)(lhs) - (uint32_t)(rhs);
         }
-
-        set_register(cpu, dest_reg, sub_value, is_64_bit, true);
-        return 0;
     }
-    return -1;
+
+    set_register(cpu, dest_reg, arith_value, is_64_bit, is_setting_flags);
+
+    // Now, we need to set cv flags.
+    // Fortunately, with C23 the <stdckdint.h> library provides
+    // checking add and subtract functions, so we can use those.
+    if ((opcode == ARITH_OPC_ADDS && ckd_add(&arith_value, lhs, rhs)) ||
+        (opcode == ARITH_OPC_SUBS && ckd_sub(&arith_value, lhs, rhs))) {
+        cpu->pstate.c_flag = true;
+        cpu->pstate.v_flag = true;
+    }
+
+    return 0;
 }
 
 /// Check whether a data transfer instruction is a load or store.
