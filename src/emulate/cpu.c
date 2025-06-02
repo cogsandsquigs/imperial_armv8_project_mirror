@@ -95,47 +95,48 @@ int perform_dp_register_op(
     uint64_t op2=0;
     uint6_t oper = instruction->operand;
     if(is_64_bit){
-        switch(instruction->shift)
-
-            case 0b00:
-            op2 = rm << oper;
-            break;
-
-            case 0b01:
-            op2 = rm >> oper;
-            break;
-
-            case 0b10:
-            int64_t temp = rm;
-            op2 = temp >> oper;
-            break;
-
-            case 0b11:
-            op2 = (rm >> oper) | (rm << (64 - oper);
-            break;
-
+        switch(instruction->shift) {
+            case 0b00: {
+            	op2 = rm << oper;
+            	break;
+			}
+            case 0b01: {
+            	op2 = rm >> oper;
+            	break;
+			}
+            case 0b10: {
+            	int64_t temp = rm;
+            	op2 = temp >> oper;
+            	break;
+			}
+            case 0b11: {
+            	op2 = (rm >> oper) | (rm << (64 - oper));
+            	break;
+			}
+		}
     } else {
-        switch(instruction->shift)
-
-            case 0b00:
-            uint32_t temp = rm;
-            op2 = temp << oper;
-            break;
-
-            case 0b01:
-            uint32_t temp = rm;
-            op2 = temp >> oper;
-            break;
-
-            case 0b10:
-            int32_t temp = rm;
-            op2 = temp >> oper;
-            break;
-
-            case 0b11:
-            int32_t temp = rm;
-            op2 = (temp >> oper) | (temp << (64 - oper);
-            break;
+        switch(instruction->shift) {
+            case 0b00: {
+            	uint32_t temp = rm;
+            	op2 = temp << oper;
+            	break;
+			}
+            case 0b01: {
+            	uint32_t temp = rm;
+            	op2 = temp >> oper;
+            	break;
+			}
+            case 0b10: {
+            	int32_t temp = rm;
+            	op2 = temp >> oper;
+            	break;
+			}
+            case 0b11: {
+            	int32_t temp = rm;
+            	op2 = (temp >> oper) | (temp << (32 - oper));
+            	break;
+			}
+		}
     }
     if(instruction->is_arith){
         // Arithmetic
@@ -148,26 +149,27 @@ int perform_dp_register_op(
         if(instruction->n){
             op2 = ~op2;
         }
-        switch(instruction->opc)
-
-        case 0b00:
-        product = rn & op2;
-        break;
-
-        case 0b01:
-        product = rn | op2;
-        break;
-
-        case 0b10:
-        product = rn ^ op2;
-        break;
-
-        case 0b11:
-        product = rn & op2;
-        update_flags = true;
-        break;
-        set_register(cpu, instruction->rd, product, is_64_bit, update_flags);
-        return 0;
+        switch(instruction->opc) {
+        	case 0b00: {
+        		product = rn & op2;
+        		break;
+			}
+        	case 0b01: {
+        		product = rn | op2;
+        		break;
+			}
+        	case 0b10: {
+        		product = rn ^ op2;
+        		break;
+			}
+        	case 0b11: {
+        		product = rn & op2;
+        		update_flags = true;
+        		break;
+			}
+        	set_register(cpu, instruction->rd, product, is_64_bit, update_flags);
+        	return 0;
+		}
     }
 }
 
