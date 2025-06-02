@@ -45,7 +45,6 @@ if(${CMAKE_C_COMPILER_ID} MATCHES "Clang")
         -Wextra
         # -Werror
         -O0
-        -g
     )
 elseif(${CMAKE_C_COMPILER_ID} STREQUAL "GNU")
     # If GCC is too old, we error.
@@ -59,7 +58,6 @@ elseif(${CMAKE_C_COMPILER_ID} STREQUAL "GNU")
         -Wextra
         # -Werror
         -O0
-        -g
     )
 else()
     message(
