@@ -1,23 +1,7 @@
 #ifndef TOKENS_H
 #define TOKENS_H
 
-#include <stdint.h>
-
-/// The location of a token in the source code.
-typedef struct location {
-    /// The starting index of the token's first character, inclusive.
-    uint32_t start;
-
-    /// The endinndex of the token, exclusive. So if the token has an end
-    /// character at `n`, then this will be `n + 1`.
-    uint32_t end;
-
-    /// Column number of the token's first character in the source code.
-    uint32_t column;
-
-    /// The line number of the token's first character in the source code.
-    uint32_t line;
-} location_t;
+#include "assemble/location.h"
 
 /// The type of a token.
 typedef enum token_type {
