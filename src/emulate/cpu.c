@@ -13,11 +13,10 @@ int perform_dp_immediate_op(
     const dp_imm_instruction_t* instruction
 ) {
     switch ((dp_imm_opi_t) instruction->opi) {
-        
-        uint12_t temp = instruction->operand;
 
         // arithmetic operation
         case 0b010:
+        uint18_t temp = (instruction->operand);
         dp_imm_arith_t operand = *(dp_imm_arith_t*)&temp;
         return do_arithmetic(
             cpu, 
@@ -30,8 +29,10 @@ int perform_dp_immediate_op(
 
         // wide move
         case 0b101:
+        temp = (instruction->operand);
         dp_imm_wmove_t operand2 = *(dp_imm_wmove_t*)&temp;        
-        uint64_t value = (operand2.imm16) << (uint64_t) (operand2.hw * 16); // value of operand
+        uint64_t value = operand2.imm16; 
+        value = value << (uint64_t) (operand2.hw * 16); // value of operand
         // movn
         if (instruction->opc == 0b00) {
             return set_register(

@@ -8,6 +8,22 @@ void tearDown() {}
 
 // NOLINTBEGIN: cppcoreguidelines-avoid-magic-numbers
 
+void test_arith_add() {
+    cpu_t cpu = {};
+    cpu.int_regs[2] = 0xF2EE;
+    dp_imm_instruction_t instruction = {
+        .rd = 3,
+        .operand = 0x0FEA2,
+        .opi = 0b010,
+        ._padding = 0b100,
+        .opc = 0b00,
+        .is_64_bit = true
+    };
+    perform_dp_immediate_op(&cpu, &instruction);
+
+    TEST_ASSERT_EQUAL(0x102D88, cpu.int_regs[3]);
+}
+
 void test_widemove_z() {
     cpu_t cpu = {};
     dp_imm_instruction_t instruction = {
@@ -35,7 +51,7 @@ void test_widemove_n() {
     };
     perform_dp_immediate_op(&cpu, &instruction);
 
-    TEST_ASSERT_EQUAL(0x3ffeffffffff, cpu.int_regs[3]);
+    TEST_ASSERT_EQUAL(0xffff3ffeffffffff, cpu.int_regs[3]);
 }
 
 void test_widemove_k() {
@@ -63,5 +79,5 @@ int main() {
     RUN_TEST(test_widemove_n);
     RUN_TEST(test_widemove_k);
 
-    UNITY_END();
+    return UNITY_END();
 }
