@@ -92,6 +92,6 @@ typedef struct token {
 } token_t;
 
 /// Checks if a given token is equal to a given string.
-bool token_streq(const token_type_t* token, const char* str);
+bool token_streq(const token_t* token, const char* str);
 
 #endif // !TOKENS_H
