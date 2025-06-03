@@ -138,10 +138,21 @@ int do_arithmetic(
     // Now, we need to set cv flags.
     // Fortunately, with C23 the <stdckdint.h> library provides
     // checking add and subtract functions, so we can use those.
-    if ((opcode == ARITH_OPC_ADDS && ckd_add(&arith_value, lhs, rhs)) ||
-        (opcode == ARITH_OPC_SUBS && ckd_sub(&arith_value, lhs, rhs))) {
-        cpu->pstate.c_flag = true;
-        cpu->pstate.v_flag = true;
+
+    if (is_64_bit) {
+        if ((opcode == ARITH_OPC_ADDS && ckd_add(&arith_value, lhs, rhs)) ||
+            (opcode == ARITH_OPC_SUBS && ckd_sub(&arith_value, lhs, rhs))) {
+            cpu->pstate.c_flag = true;
+            cpu->pstate.v_flag = true;
+        }
+    } else {
+        if ((opcode == ARITH_OPC_ADDS &&
+             ckd_add((uint32_t*)&arith_value, (uint32_t)lhs, (uint32_t)rhs)) ||
+            (opcode == ARITH_OPC_SUBS &&
+             ckd_sub((uint32_t*)&arith_value, (uint32_t)lhs, (uint32_t)rhs))) {
+            cpu->pstate.c_flag = true;
+            cpu->pstate.v_flag = true;
+        }
     }
 
     return 0;
