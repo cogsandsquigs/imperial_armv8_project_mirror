@@ -22,7 +22,7 @@ int perform_dp_immediate_op(
             cpu, 
             instruction->opc, 
             instruction->rd, 
-            cpu->int_regs[operand.rn], 
+            get_register(cpu, operand.rn, instruction->is_64_bit), 
             operand.imm12,
             instruction->is_64_bit
         );
