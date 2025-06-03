@@ -59,7 +59,7 @@ char peek_char(lexer_t* lexer) {
     return (char)ch;
 }
 
-char skip_whitespace(lexer_t* lexer) {
+int skip_whitespace(lexer_t* lexer, lex_error_t* error) {
     char ch = peek_char(lexer);
 
     while (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r') {
@@ -67,7 +67,7 @@ char skip_whitespace(lexer_t* lexer) {
         ch = peek_char(lexer); // Peek the next character
     }
 
-    return ch; // Return the next non-whitespace character or EOF
+    return 0; // Return the next non-whitespace character or EOF
 }
 
 int expect_literal(token_t* ret, lexer_t* lexer, lex_error_t* error) {

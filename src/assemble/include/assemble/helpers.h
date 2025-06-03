@@ -19,8 +19,6 @@ char peek_char(lexer_t* lexer);
 /// Skips whitespace characters in the lexer. If you call `next_char` or
 /// `peek_char` after this, it will return the next non-whitespace character or
 /// EOF if there aren't any.
-///
-/// Returns the next non-whitespace character or EOF if there aren't any.
 int skip_whitespace(lexer_t* lexer, lex_error_t* error);
 
 /// Expect a literal token, and return its value.
