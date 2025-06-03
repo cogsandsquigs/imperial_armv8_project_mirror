@@ -28,6 +28,26 @@ void test_arith_add() {
     TEST_ASSERT_FALSE(cpu.pstate.c_flag);
 }
 
+void test_arith_add_shift() {
+    cpu_t cpu = {};
+    cpu.int_regs[2] = 0x3;
+    dp_imm_instruction_t instruction = {
+        .rd = 3,
+        .operand = 0x22222, // sh = 1, imm12 = 273 = 0x111, rn = 2
+        .opi = 0b010,
+        ._padding = 0b100,
+        .opc = 0b00,
+        .is_64_bit = true
+    };
+    perform_dp_immediate_op(&cpu, &instruction);
+
+    TEST_ASSERT_EQUAL(0x111003, cpu.int_regs[3]);
+    TEST_ASSERT_FALSE(cpu.pstate.z_flag);
+    TEST_ASSERT_FALSE(cpu.pstate.n_flag);
+    TEST_ASSERT_FALSE(cpu.pstate.v_flag);
+    TEST_ASSERT_FALSE(cpu.pstate.c_flag);
+}
+
 void test_arith_adds() {
     cpu_t cpu = {};
     cpu.int_regs[2] = 9;
@@ -82,6 +102,26 @@ void test_arith_sub() {
     perform_dp_immediate_op(&cpu, &instruction);
 
     TEST_ASSERT_EQUAL(1, cpu.int_regs[3]);
+    TEST_ASSERT_FALSE(cpu.pstate.z_flag);
+    TEST_ASSERT_FALSE(cpu.pstate.n_flag);
+    TEST_ASSERT_FALSE(cpu.pstate.v_flag);
+    TEST_ASSERT_FALSE(cpu.pstate.c_flag);
+}
+
+void test_arith_sub_shift() {
+    cpu_t cpu = {};
+    cpu.int_regs[2] = 0xFFFFFFFFFFFFFFFF;
+    dp_imm_instruction_t instruction = {
+        .rd = 3,
+        .operand = 0x22222, // sh = 1, imm12 = 273 = 0x111, rn = 2
+        .opi = 0b010,
+        ._padding = 0b100,
+        .opc = 0b10,
+        .is_64_bit = true
+    };
+    perform_dp_immediate_op(&cpu, &instruction);
+
+    TEST_ASSERT_EQUAL(0xFFFFFFFFFFEEEFFF, cpu.int_regs[3]);
     TEST_ASSERT_FALSE(cpu.pstate.z_flag);
     TEST_ASSERT_FALSE(cpu.pstate.n_flag);
     TEST_ASSERT_FALSE(cpu.pstate.v_flag);
@@ -180,9 +220,11 @@ int main() {
     UNITY_BEGIN();
 
     RUN_TEST(test_arith_add);
+    RUN_TEST(test_arith_add_shift);
     RUN_TEST(test_arith_adds);
     RUN_TEST(test_arith_adds_flags);
     RUN_TEST(test_arith_sub);
+    RUN_TEST(test_arith_sub_shift);
     RUN_TEST(test_arith_subs);
     RUN_TEST(test_arith_subs_flags);
     RUN_TEST(test_widemove_z);
