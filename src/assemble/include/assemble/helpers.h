@@ -21,9 +21,24 @@ char peek_char(lexer_t* lexer);
 /// EOF if there aren't any.
 ///
 /// Returns the next non-whitespace character or EOF if there aren't any.
-char skip_whitespace(lexer_t* lexer);
+int skip_whitespace(lexer_t* lexer, lex_error_t* error);
 
 /// Expect a literal token, and return its value.
 int expect_literal(token_t* ret, lexer_t* lexer, lex_error_t* error);
+
+/// Expect a label token, and return its value.
+int expect_label(token_t* ret, lexer_t* lexer, lex_error_t* error);
+
+/// Expect a mnemonic token, and return its value.
+int expect_mnemonic(token_t* ret, lexer_t* lexer, lex_error_t* error);
+
+/// Expect a comma token, and return its value.
+int expect_comma(token_t* ret, lexer_t* lexer, lex_error_t* error);
+
+/// Expect a newline token, and return its value.
+int expect_newline(token_t* ret, lexer_t* lexer, lex_error_t* error);
+
+/// Expect a comment token, and return its value.
+int expect_comment(token_t* ret, lexer_t* lexer, lex_error_t* error);
 
 #endif // !ASM_HELPERS_H
