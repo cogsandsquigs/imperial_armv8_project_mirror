@@ -117,7 +117,7 @@ void test_arith_adds_32bits_flags() {
         .opi = 0b010,
         ._padding = 0b100,
         .opc = 0b01,
-        .is_64_bit = true
+        .is_64_bit = false
     };
     perform_dp_immediate_op(&cpu, &instruction);
 

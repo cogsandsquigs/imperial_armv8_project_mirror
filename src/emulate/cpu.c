@@ -344,6 +344,17 @@ int emulate(FILE* input, FILE* output) {
     // Cleanup!
     free(cpu.instructions);
 
+    printf("Registers:\n");
+    for (int i = 0; i < 31; i++) { // Magic number 31 = num registers
+        printf("X%i", i);
+        printf("%8s", "= ");
+        printf("%i\n", get_register(&cpu, i, true));
+    }
+    printf("\nPC%8s%lld\n", "= ", cpu.pc);
+    printf("PSTATE : N = %i\n%9s%i\n%9s%i\n%9s%i",
+        cpu.pstate.n_flag, "Z = ", cpu.pstate.z_flag, "C = ", cpu.pstate.c_flag,
+        "V = ", cpu.pstate.v_flag);
+
     if (fclose(input)) {
         return -1;
     }
