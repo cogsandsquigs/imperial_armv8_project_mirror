@@ -122,8 +122,8 @@ int perform_dp_register_op(
                 break;
             }
             case 0b11: {
-                int32_t temp = rm;
-                op2          = (temp >> oper) | (temp << (32 - oper));
+                uint32_t temp = rm;
+                op2           = (temp >> oper) | (temp << (32 - oper));
                 break;
             }
         }
@@ -157,11 +157,9 @@ int perform_dp_register_op(
                 update_flags = true;
                 break;
             }
-                set_register(
-                    cpu, instruction->rd, product, is_64_bit, update_flags
-                );
-                return 0;
         }
+        set_register(cpu, instruction->rd, product, is_64_bit, update_flags);
+        return 0;
     }
 }
 
