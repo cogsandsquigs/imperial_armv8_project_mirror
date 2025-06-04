@@ -108,6 +108,26 @@ void test_arith_adds_flags() {
     TEST_ASSERT_TRUE(cpu.pstate.c_flag);
 }
 
+void test_arith_adds_32bits_flags() {
+    cpu_t cpu = {};
+    cpu.int_regs[2] = 0xFFFFFFF6;
+    dp_imm_instruction_t instruction = {
+        .rd = 3,
+        .operand = 0x142, // imm12 = 10 = 0xA, rn = 2
+        .opi = 0b010,
+        ._padding = 0b100,
+        .opc = 0b01,
+        .is_64_bit = true
+    };
+    perform_dp_immediate_op(&cpu, &instruction);
+
+    TEST_ASSERT_EQUAL(0, cpu.int_regs[3]);
+    TEST_ASSERT_TRUE(cpu.pstate.z_flag);
+    TEST_ASSERT_FALSE(cpu.pstate.n_flag);
+    TEST_ASSERT_TRUE(cpu.pstate.v_flag);
+    TEST_ASSERT_TRUE(cpu.pstate.c_flag);
+}
+
 void test_arith_sub() {
     cpu_t cpu = {};
     cpu.int_regs[2] = 10;
@@ -264,6 +284,7 @@ int main() {
     RUN_TEST(test_arith_add_32bits);
     RUN_TEST(test_arith_adds);
     RUN_TEST(test_arith_adds_flags);
+    RUN_TEST(test_arith_adds_32bits_flags);
     RUN_TEST(test_arith_sub);
     RUN_TEST(test_arith_sub_32bits);
     RUN_TEST(test_arith_sub_shift);
