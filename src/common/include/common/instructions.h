@@ -381,4 +381,7 @@ bool is_load_store_instruction(const instruction_t* instruction);
 /// Determines if we are a branch instruction.
 bool is_branch_instruction(const instruction_t* instruction);
 
+/// Determinse if this is a stop instruction.
+bool is_stop_instruction(const instruction_t* instruction);
+
 #endif // !INSTRUCTIONS_H

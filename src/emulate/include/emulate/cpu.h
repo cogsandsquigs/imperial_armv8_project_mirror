@@ -23,6 +23,9 @@ typedef struct cpu {
     /// NOLINTNEXTLINE: Yes it's a magic number, but overkill to specify var.
     uint8_t mem[2097152];
 
+    /// The instructions in the CPU, that we are running.
+    instruction_t* instructions;
+
     /// The integer registers for the CPU. As specified in the ARMv8-A spec, the
     /// whole register is referred to as `X<num>`, whereas the last 32 bits of
     /// the register are referred to as `W<num>`.
@@ -50,15 +53,19 @@ typedef struct cpu {
 } cpu_t;
 
 /// Performs an immediate data processing operation on the CPU.
-int perform_dp_immediate_op(cpu_t* cpu,
-                            const dp_imm_instruction_t* instruction);
+int perform_dp_immediate_op(
+    cpu_t* cpu,
+    const dp_imm_instruction_t* instruction
+);
 
 /// Performs a data processing register operation on the CPU.
 int perform_dp_register_op(cpu_t* cpu, const dp_reg_instruction_t* instruction);
 
 /// Performs a data transfer operation on the CPU.
-int perform_data_transfer_op(cpu_t* cpu,
-                             const data_transfer_instruction_t* instruction);
+int perform_data_transfer_op(
+    cpu_t* cpu,
+    const data_transfer_instruction_t* instruction
+);
 
 /// Performs a branch operation on the CPU.
 int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction);

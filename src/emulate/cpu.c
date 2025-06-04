@@ -5,6 +5,7 @@
 #include "emulate/helpers.h"
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 /// Performs an immediate data processing operation on the CPU.
 // aurelia
@@ -12,62 +13,50 @@ int perform_dp_immediate_op(
     cpu_t* cpu,
     const dp_imm_instruction_t* instruction
 ) {
-    switch ((dp_imm_opi_t) instruction->opi) {
+    switch ((dp_imm_opi_t)instruction->opi) {
 
         // arithmetic operation
         case 0b010:
-        uint18_t temp = (instruction->operand);
-        dp_imm_arith_t operand = *(dp_imm_arith_t*)&temp;
-        return do_arithmetic(
-            cpu, 
-            instruction->opc, 
-            instruction->rd, 
-            get_register(cpu, operand.rn, instruction->is_64_bit), 
-            operand.imm12 << (uint64_t) (operand.sh * 12),
-            instruction->is_64_bit
-        );
+            uint18_t temp          = (instruction->operand);
+            dp_imm_arith_t operand = *(dp_imm_arith_t*)&temp;
+            return do_arithmetic(
+                cpu, instruction->opc, instruction->rd,
+                get_register(cpu, operand.rn, instruction->is_64_bit),
+                operand.imm12 << (uint64_t)(operand.sh * 12),
+                instruction->is_64_bit
+            );
 
         // wide move
         case 0b101:
-        temp = (instruction->operand);
-        dp_imm_wmove_t operand2 = *(dp_imm_wmove_t*)&temp;        
-        uint64_t value = operand2.imm16; 
-        value = value << (uint64_t) (operand2.hw * 16); // value of operand
-        // movn
-        if (instruction->opc == 0b00) {
-            return set_register(
-                cpu,
-                instruction->rd,
-                value ^ (uint64_t) 0xFFFFFFFFFFFFFFFF,
-                instruction->is_64_bit,
-                false
-            );
-        }
-        // movz
-        if (instruction->opc == 0b10) {
-            return set_register(
-                cpu,
-                instruction->rd,
-                value,
-                instruction->is_64_bit,
-                false
-            );
-        }
-        // movk
-        if (instruction->opc == 0b11) {
-            uint64_t newval = get_register(cpu, instruction->rd, true);
-            newval = newval | ((uint64_t) 0xFFFF << (operand2.hw * 16));
-            newval = newval ^ ((uint64_t) 0xFFFF << (operand2.hw * 16));
-            newval = newval | ((uint64_t) operand2.imm16 << (operand2.hw * 16));
-            return set_register(
-                cpu,
-                instruction->rd,
-                newval,
-                instruction->is_64_bit,
-                false
-            );
-        }
-        return -1;
+            temp                    = (instruction->operand);
+            dp_imm_wmove_t operand2 = *(dp_imm_wmove_t*)&temp;
+            uint64_t value          = operand2.imm16;
+            value = value << (uint64_t)(operand2.hw * 16); // value of operand
+            // movn
+            if (instruction->opc == 0b00) {
+                return set_register(
+                    cpu, instruction->rd, value ^ (uint64_t)0xFFFFFFFFFFFFFFFF,
+                    instruction->is_64_bit, false
+                );
+            }
+            // movz
+            if (instruction->opc == 0b10) {
+                return set_register(
+                    cpu, instruction->rd, value, instruction->is_64_bit, false
+                );
+            }
+            // movk
+            if (instruction->opc == 0b11) {
+                uint64_t newval = get_register(cpu, instruction->rd, true);
+                newval = newval | ((uint64_t)0xFFFF << (operand2.hw * 16));
+                newval = newval ^ ((uint64_t)0xFFFF << (operand2.hw * 16));
+                newval =
+                    newval | ((uint64_t)operand2.imm16 << (operand2.hw * 16));
+                return set_register(
+                    cpu, instruction->rd, newval, instruction->is_64_bit, false
+                );
+            }
+            return -1;
     }
 }
 
@@ -78,99 +67,101 @@ int perform_dp_register_op(
     const dp_reg_instruction_t* instruction
 ) {
     bool is_64_bit = instruction->is_64_bit;
-    uint64_t rn = get_register(cpu, instruction->rn, is_64_bit);
-    uint64_t rm = get_register(cpu, instruction->rm, is_64_bit);
-    if(instruction->m) {
+    uint64_t rn    = get_register(cpu, instruction->rn, is_64_bit);
+    uint64_t rm    = get_register(cpu, instruction->rm, is_64_bit);
+    if (instruction->m) {
         // Multiplication
-        uint6_t tmp = instruction->operand;
+        uint6_t tmp          = instruction->operand;
         dp_reg_mul_t operand = *(dp_reg_mul_t*)&tmp;
-        uint64_t ra = get_register(cpu, operand.ra, is_64_bit);
-        uint64_t product = rn * rm;
-        if(operand.x) {
+        uint64_t ra          = get_register(cpu, operand.ra, is_64_bit);
+        uint64_t product     = rn * rm;
+        if (operand.x) {
             product = -product;
         }
         set_register(cpu, instruction->rd, ra + product, is_64_bit, false);
         return 0;
     }
     // Creating op2 by shifting rm
-    uint64_t op2=0;
+    uint64_t op2 = 0;
     uint6_t oper = instruction->operand;
-    if(is_64_bit){
-        switch(instruction->shift) {
+    if (is_64_bit) {
+        switch (instruction->shift) {
             case 0b00: {
-            	op2 = rm << oper;
-            	break;
-			}
+                op2 = rm << oper;
+                break;
+            }
             case 0b01: {
-            	op2 = rm >> oper;
-            	break;
-			}
+                op2 = rm >> oper;
+                break;
+            }
             case 0b10: {
-            	int64_t temp = rm;
-            	op2 = temp >> oper;
-            	break;
-			}
+                int64_t temp = rm;
+                op2          = temp >> oper;
+                break;
+            }
             case 0b11: {
-            	op2 = (rm >> oper) | (rm << (64 - oper));
-            	break;
-			}
-		}
+                op2 = (rm >> oper) | (rm << (64 - oper));
+                break;
+            }
+        }
     } else {
-        switch(instruction->shift) {
+        switch (instruction->shift) {
             case 0b00: {
-            	uint32_t temp = rm;
-            	op2 = temp << oper;
-            	break;
-			}
+                uint32_t temp = rm;
+                op2           = temp << oper;
+                break;
+            }
             case 0b01: {
-            	uint32_t temp = rm;
-            	op2 = temp >> oper;
-            	break;
-			}
+                uint32_t temp = rm;
+                op2           = temp >> oper;
+                break;
+            }
             case 0b10: {
-            	int32_t temp = rm;
-            	op2 = temp >> oper;
-            	break;
-			}
+                int32_t temp = rm;
+                op2          = temp >> oper;
+                break;
+            }
             case 0b11: {
-            	int32_t temp = rm;
-            	op2 = (temp >> oper) | (temp << (32 - oper));
-            	break;
-			}
-		}
+                int32_t temp = rm;
+                op2          = (temp >> oper) | (temp << (32 - oper));
+                break;
+            }
+        }
     }
-    if(instruction->is_arith){
+    if (instruction->is_arith) {
         // Arithmetic
         do_arithmetic(cpu, instruction->opc, instruction->rd, rn, op2, false);
         return 0;
     } else {
         // Logic
-        uint64_t product = 0;
+        uint64_t product  = 0;
         bool update_flags = false;
-        if(instruction->n){
+        if (instruction->n) {
             op2 = ~op2;
         }
-        switch(instruction->opc) {
-        	case 0b00: {
-        		product = rn & op2;
-        		break;
-			}
-        	case 0b01: {
-        		product = rn | op2;
-        		break;
-			}
-        	case 0b10: {
-        		product = rn ^ op2;
-        		break;
-			}
-        	case 0b11: {
-        		product = rn & op2;
-        		update_flags = true;
-        		break;
-			}
-        	set_register(cpu, instruction->rd, product, is_64_bit, update_flags);
-        	return 0;
-		}
+        switch (instruction->opc) {
+            case 0b00: {
+                product = rn & op2;
+                break;
+            }
+            case 0b01: {
+                product = rn | op2;
+                break;
+            }
+            case 0b10: {
+                product = rn ^ op2;
+                break;
+            }
+            case 0b11: {
+                product      = rn & op2;
+                update_flags = true;
+                break;
+            }
+                set_register(
+                    cpu, instruction->rd, product, is_64_bit, update_flags
+                );
+                return 0;
+        }
     }
 }
 
@@ -325,6 +316,42 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
             return -1; // Error: unknown branch operation.
             break;
         }
+    }
+
+    return 0;
+}
+
+int emulate(FILE* input, FILE* output) {
+#define MAX_INSTRUCTIONS 1000
+
+    cpu_t cpu = {
+        .mem          = {0}, // Initialize memory to 0s.
+        .instructions = (instruction_t*)malloc(MAX_INSTRUCTIONS)
+    }; // Initialize CPU to 0s.
+
+    // Read input as uint32s/instruction_ts into cpu.
+    size_t num_read =
+        fread(cpu.instructions, sizeof(instruction_t), MAX_INSTRUCTIONS, input);
+
+    // dbg
+    printf("Read %zu instructions from input.\n", num_read);
+
+    // dbg: print
+    printf(
+        "1st 3 Instructions...\n%08x\n%08x\n%08x\n",
+        *(uint32_t*)&cpu.instructions[0], *(uint32_t*)&cpu.instructions[1],
+        *(uint32_t*)&cpu.instructions[2]
+    );
+
+    // Cleanup!
+    free(cpu.instructions);
+
+    if (fclose(input)) {
+        return -1;
+    }
+
+    if (fclose(output)) {
+        return -1;
     }
 
     return 0;

@@ -6,12 +6,15 @@ SOURCES := $(shell find . "(" -name "*.c" -o -name "*.h" ")" -a -not -path "./bu
 
 default: build
 
-.PHONY: clean build format format-test lint compiledb init test
+.PHONY: clean build format format-test lint compiledb init test run-emu run-asm
 
 #Make this all execute in a single shell so that we can carry over `cd build` for many cmds.
 .ONESHELL:
 build:
 	cmake --build build
+
+run-emu: build
+	./build/emulate
 
 test: build
 	cd build && ctest --output-on-failure
