@@ -4,6 +4,7 @@
 #include "emulate/helpers.h"
 #include <stdckdint.h>
 #include <stdint.h>
+#include <stdio.h>
 
 /// Tries to read an instruction from binary.
 int read_instruction(FILE* input, instruction_t* instruction) {
@@ -63,8 +64,6 @@ int set_register(
     if (reg == 0b11111) {
         return 0; // ZR cannot be set, it is always 0.
     }
-
-    uint64_t prev_val = get_register(cpu, reg, is_64_bit);
 
     if (is_64_bit) {
         // 64-bit register.
