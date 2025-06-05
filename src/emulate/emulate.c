@@ -14,5 +14,6 @@ int main(int argc, char** argv) {
 
     emulate(input, output);
 
+
     return EXIT_SUCCESS;
 }

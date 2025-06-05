@@ -336,13 +336,60 @@ int emulate(FILE* input, FILE* output) {
 
     // dbg: print
     printf(
-        "1st 3 Instructions...\n%08x\n%08x\n%08x\n",
+        "1st 3 Instructions...\n%b\n%b\n%b\n",
         *(uint32_t*)&cpu.instructions[0], *(uint32_t*)&cpu.instructions[1],
         *(uint32_t*)&cpu.instructions[2]
     );
 
+    for (int i = 0; i < (int) num_read; i++) {
+        if (is_dp_imm_instruction(&cpu.instructions[i])) {
+            perform_dp_immediate_op(&cpu,
+                (dp_imm_instruction_t*)&cpu.instructions[i]);
+        } else if (is_dp_reg_instruction(&cpu.instructions[i])) {
+            perform_dp_register_op(&cpu,
+                (dp_reg_instruction_t*)&cpu.instructions[i]);
+        } else if (is_load_store_instruction(&cpu.instructions[i])) {
+            perform_data_transfer_sdt(&cpu,
+                (data_transfer_instruction_t*)&cpu.instructions[i]);
+        } else if (is_branch_instruction(&cpu.instructions[i])) {
+            perform_branch_op(&cpu,
+                (branch_instruction_t*)&cpu.instructions[i]);
+        } else {
+            break;
+        }
+    }
+
     // Cleanup!
     free(cpu.instructions);
+
+    printf("Registers:\n");
+    for (int i = 0; i < 31; i++) { // Magic number 31 = num registers
+        if (i<10) {
+            printf("X0%i", i);
+        } else {
+            printf("X%i", i);
+
+        }
+        printf("%8s", "= ");
+        printf("%i\n", get_register(&cpu, i, true));
+    }
+    printf("PC%9s%lld\n", "= ", cpu.pc);
+    printf("PSTATE : \n%9s%i\n%9s%i\n%9s%i\n%9s%i\n",
+        "N = ", cpu.pstate.n_flag, "Z = ", cpu.pstate.z_flag, "C = ", cpu.pstate.c_flag,
+        "V = ", cpu.pstate.v_flag);
+    for (int i = 0; i < 2097152; i+=4) {
+        bool non_empty = false;
+        for (int j = 0; j < 4; j++) {
+            if (cpu.mem[i+j] != 0) {
+                non_empty = true;
+                break;
+            }
+        }
+        if (non_empty) {
+            printf("0x%x: %14x%x%x%x", i, cpu.mem[i], cpu.mem[i+1],
+                cpu.mem[i+2], cpu.mem[i+3]);
+        }
+    }
 
     if (fclose(input)) {
         return -1;
