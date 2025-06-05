@@ -419,10 +419,12 @@ int emulate(FILE* input, FILE* output) {
     }
 
     if (fclose(input)) {
+        perror("emulate: input file fclose");
         return -1;
     }
 
     if (fclose(output)) {
+        perror("emulate: output file fclose");
         return -1;
     }
 
