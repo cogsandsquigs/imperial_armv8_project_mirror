@@ -13,7 +13,7 @@ void branch_immediate() {
 
     // Branch to 7 instructions out
     branch_unconditional_imm_t instruction1 = {
-        .imm26 = 7,
+        .imm26     = 7,
         ._padding1 = 0b000101,
     };
 
@@ -23,7 +23,7 @@ void branch_immediate() {
 
     // Branch 3 instructions backwards
     branch_unconditional_imm_t instruction2 = {
-        .imm26 = -3,
+        .imm26     = -3,
         ._padding1 = 0b000101,
     };
 
@@ -38,7 +38,7 @@ void branch_register() {
 
     branch_unconditional_reg_t instruction1 = {
         ._padding1 = 0b00000,
-        .xn = 3, // Register 3
+        .xn        = 3, // Register 3
         ._padding2 = 0b1101011000011111000000,
     };
 
@@ -52,7 +52,7 @@ void branch_register() {
 
     branch_unconditional_reg_t instruction2 = {
         ._padding1 = 0b00000,
-        .xn = 2, // Register 3
+        .xn        = 2, // Register 3
         ._padding2 = 0b1101011000011111000000,
     };
 

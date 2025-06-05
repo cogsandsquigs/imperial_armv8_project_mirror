@@ -13,7 +13,7 @@ char* trim_leading_whitespace(const char* string) {
         new_head++;
     }
     unsigned long new_len = strlen(string) - (new_head - string);
-    char* result = malloc(new_len + 1);
+    char* result          = malloc(new_len + 1);
     strcpy(result, new_head);
     return result;
 }

@@ -3,11 +3,18 @@
 #include <errno.h>
 #include <stdio.h>
 
-int parse_arguments(int argc, const char** argv, const char* restrict inp_mode,
-                    const char* restrict out_mode, argparse_t* output) {
+int parse_arguments(
+    int argc,
+    const char** argv,
+    const char* restrict inp_mode,
+    const char* restrict out_mode,
+    argparse_t* output
+) {
     if (argc < 2 || argc > 3) {
-        UNUSED(fprintf(stderr, "%s", // NOLINT
-                       "Please provide exactly one or two arguments.\n"));
+        UNUSED(fprintf(
+            stderr, "%s", // NOLINT
+            "Please provide exactly one or two arguments.\n"
+        ));
         return -1;
     }
 

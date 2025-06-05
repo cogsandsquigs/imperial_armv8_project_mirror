@@ -9,10 +9,10 @@ map_t new_map(void (*deallocator)(void*)) {
 
 static map_node_t* allocate_map_node(char* const key, void* const value) {
     map_node_t* node = malloc(sizeof(map_node_t));
-    node->key = key;
-    node->value = value;
-    node->left = nullptr;
-    node->right = nullptr;
+    node->key        = key;
+    node->value      = value;
+    node->left       = nullptr;
+    node->right      = nullptr;
 
     return node;
 }
@@ -39,8 +39,8 @@ void free_map(map_t map) {
     }
 }
 
-static map_node_t* map_insert_node(map_node_t* node, char* const key,
-                                   void* const value) {
+static map_node_t*
+map_insert_node(map_node_t* node, char* const key, void* const value) {
     if (node == nullptr) {
         return allocate_map_node(key, value);
     }
@@ -50,7 +50,7 @@ static map_node_t* map_insert_node(map_node_t* node, char* const key,
         node->value = value;
     } else {
         map_node_t** target = (cmp_res < 0) ? &node->left : &node->right;
-        *target = map_insert_node(*target, key, value);
+        *target             = map_insert_node(*target, key, value);
     }
     return node;
 }

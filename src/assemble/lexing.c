@@ -1,6 +1,6 @@
+#include "assemble/lexing.h"
 #include "assemble/errors.h"
 #include "assemble/helpers.h"
-#include "assemble/lexing.h"
 #include "common/errors.h"
 
 lexer_t new_lexer(FILE* file) {
