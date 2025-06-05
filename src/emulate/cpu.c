@@ -5,6 +5,7 @@
 #include "emulate/helpers.h"
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 /// Performs an immediate data processing operation on the CPU.
@@ -320,16 +321,31 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
 }
 
 int emulate(FILE* input, FILE* output) {
-#define MAX_INSTRUCTIONS 1000
+    // Get the size of the file, truncate to 32-bits
+    // Go to end
+    if(fseek(input, 0L, SEEK_END)) {
+        perror("emulate: input file fseek");
+        return 1;
+    }
+    // Get the size
+    size_t file_size = ftell(input);
+    // rewind
+    if(fseek(input, 0L, SEEK_SET)) {
+        perror("emulate: input file fseek");
+        return 1;
+    }
+
+    // truncate file_size to multiples of 4
+    file_size &= ~0b11UL;
 
     cpu_t cpu = {
         .mem          = {0}, // Initialize memory to 0s.
-        .instructions = (instruction_t*)malloc(MAX_INSTRUCTIONS)
+        .instructions = (instruction_t*)malloc(file_size),
     }; // Initialize CPU to 0s.
 
     // Read input as uint32s/instruction_ts into cpu.
     size_t num_read =
-        fread(cpu.instructions, sizeof(instruction_t), MAX_INSTRUCTIONS, input);
+        fread(cpu.instructions, sizeof(instruction_t), file_size, input);
 
     // dbg
     printf("Read %zu instructions from input.\n", num_read);
