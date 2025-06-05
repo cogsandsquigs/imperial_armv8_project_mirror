@@ -341,6 +341,24 @@ int emulate(FILE* input, FILE* output) {
         *(uint32_t*)&cpu.instructions[2]
     );
 
+    for (int i = 0; i < (int) num_read; i++) {
+        if (is_dp_imm_instruction(&cpu.instructions[i])) {
+            perform_dp_immediate_op(&cpu,
+                (dp_imm_instruction_t*)&cpu.instructions[i]);
+        } else if (is_dp_reg_instruction(&cpu.instructions[i])) {
+            perform_dp_register_op(&cpu,
+                (dp_reg_instruction_t*)&cpu.instructions[i]);
+        } else if (is_load_store_instruction(&cpu.instructions[i])) {
+            perform_data_transfer_sdt(&cpu,
+                (data_transfer_instruction_t*)&cpu.instructions[i]);
+        } else if (is_branch_instruction(&cpu.instructions[i])) {
+            perform_branch_op(&cpu,
+                (branch_instruction_t*)&cpu.instructions[i]);
+        } else {
+            break;
+        }
+    }
+
     // Cleanup!
     free(cpu.instructions);
 
