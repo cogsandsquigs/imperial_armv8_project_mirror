@@ -230,7 +230,6 @@ int perform_data_transfer_op(
 /// Performs a branch operation on the CPU.
 // ian
 int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
-
     // First, we need to check what type of branching operation it is.
     switch (instruction->distinguish.op0) {
         case 0b00: { // Unconditional branch, immediate
@@ -377,18 +376,7 @@ int emulate(FILE* input, FILE* output) {
         (instruction_t*)cpu.mem, sizeof(instruction_t), instruction_count, input
     );
 
-    // dbg
-    printf("Read %zu instructions from input.\n", num_read);
-
-    // dbg: print
-    printf(
-        "1st 3 Instructions...\n%b\n%b\n%b\n", *(uint32_t*)&cpu.mem[0],
-        *(uint32_t*)&cpu.mem[1], *(uint32_t*)&cpu.mem[2]
-    );
-
     while (*(uint32_t*)&cpu.mem[cpu.pc] != 0x8a000000U) {
-
-        cpu.pc += 4;
 
         if (is_dp_imm_instruction((instruction_t*)&cpu.mem[cpu.pc])) {
             perform_dp_immediate_op(
@@ -406,9 +394,14 @@ int emulate(FILE* input, FILE* output) {
             );
         } else if (is_branch_instruction((instruction_t*)&cpu.mem[cpu.pc])) {
             perform_branch_op(&cpu, (branch_instruction_t*)&cpu.mem[cpu.pc]);
+
+            // Skip while loop iteration if we branch.
+            continue;
         } else {
             break;
         }
+
+        cpu.pc += 4;
     }
 
     print_out_state(cpu, output);
