@@ -22,7 +22,10 @@ elif [ "$1" == "assemble" ]; then
     python3 -m armv8suite.run_cli -A -p -f -o $RESULTS_FILE;
 fi
 
-make clean > /dev/null 2>&1;
+# WARN: This will break the server implementation!
+# NOTE: The .gitignore for the test-suite directory is set up to ignore the
+# outputs that would've gotten cleaned.
+# make clean > /dev/null 2>&1;
 
 # The exit status is 0 (true) if the name was found, 1 (false) if not.
 # Weirdly, CTest only errors if the exit status is -1.

@@ -42,6 +42,9 @@ To run specifically the university test suite for the emulator, run
 To run specifically the university test suite for the assembler, run
 `make test-suite-asm`.
 
+To see diffs and issues with tests, run `make test-suite-server` in a new
+terminal, and open `http://127.0.0.1:5000`.
+
 ## TODO
 
 - [ ] valgrind on tests
