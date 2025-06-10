@@ -256,6 +256,7 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
             switch (instruction->cond.cond) {
 
                 case BRANCH_CONDITION_EQ: { // EQ (Equal)
+                    printf("EQ condition: %d\n", cpu->pstate.z_flag);
                     do_branch = cpu->pstate.z_flag;
                     break;
                 }
@@ -377,7 +378,6 @@ int emulate(FILE* input, FILE* output) {
     );
 
     while (*(uint32_t*)&cpu.mem[cpu.pc] != 0x8a000000U) {
-
         if (is_dp_imm_instruction((instruction_t*)&cpu.mem[cpu.pc])) {
             perform_dp_immediate_op(
                 &cpu, (dp_imm_instruction_t*)&cpu.mem[cpu.pc]
