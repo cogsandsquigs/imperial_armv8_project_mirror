@@ -15,3 +15,12 @@ foreach(test_file ${ASSEMBLE_TEST_SOURCES})
     target_link_libraries(${test_name} assemble_lib common unity)
     add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
+
+# Add spec suite tests
+find_program(BASH_EXECUTABLE NAMES bash REQUIRED)
+
+add_test(
+    NAME assemble-spec
+    COMMAND
+        ${BASH_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../spec_suite.sh assemble
+)

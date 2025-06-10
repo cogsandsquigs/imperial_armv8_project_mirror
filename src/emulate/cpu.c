@@ -1,7 +1,7 @@
-#include "emulate/cpu.h"
 #include "common/bitints.h"
 #include "common/instructions.h"
 #include "common/magic_numbers.h"
+#include "emulate/cpu.h"
 #include "emulate/helpers.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -230,7 +230,6 @@ int perform_data_transfer_op(
 /// Performs a branch operation on the CPU.
 // ian
 int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
-
     // First, we need to check what type of branching operation it is.
     switch (instruction->distinguish.op0) {
         case 0b00: { // Unconditional branch, immediate
@@ -320,6 +319,33 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
     return 0;
 }
 
+void print_out_state(const cpu_t cpu, FILE* output) {
+
+    fprintf(output, "Registers:\n");
+    for (int i = 0; i < 31; i++) { // Magic number 31 = num registers
+        if (i < 10) {
+            fprintf(output, "X0%i", i);
+        } else {
+            fprintf(output, "X%i", i);
+        }
+        fprintf(output, "%s", " = ");
+        fprintf(output, "%llx\n", get_register(&cpu, i, true));
+    }
+    fprintf(output, "PC%s%x\n", " = ", cpu.pc);
+    fprintf(
+        output, "PSTATE : %c%c%c%c\n", cpu.pstate.n_flag ? 'N' : '-',
+        cpu.pstate.z_flag ? 'Z' : '-', cpu.pstate.c_flag ? 'C' : '-',
+        cpu.pstate.v_flag ? 'V' : '-'
+    );
+    fprintf(output, "Non-zero memory:\n");
+    for (uint32_t* i = (uint32_t*)cpu.mem;
+         i < (uint32_t*)cpu.mem + (2097152 / sizeof(uint32_t)); i += 1) {
+        if (*i != 0) {
+            fprintf(output, "0x%lx: %x\n", 4 * (i - (uint32_t*)cpu.mem), *i);
+        }
+    }
+}
+
 int emulate(FILE* input, FILE* output) {
     // Get the size of the file, truncate to 32-bits
     // Go to end
@@ -338,86 +364,47 @@ int emulate(FILE* input, FILE* output) {
     size_t instruction_count = file_size / 4;
 
     cpu_t cpu                = {
-                       .mem          = {0}, // Initialize memory to 0s.
-                       .instructions = (instruction_t*)malloc(instruction_count * 4),
-                       .pc           = 0,
-                       .sp           = 0,
+                       .mem = {0}, // Initialize memory to 0s.
+                       .pc  = 0,
+                       .sp  = 0,
                        .pstate =
-            {.c_flag = false, .v_flag = false, .z_flag = false, .n_flag = false}
+            {.c_flag = false, .v_flag = false, .z_flag = true, .n_flag = false}
     }; // Initialize CPU to 0s.
 
     // Read input as uint32s/instruction_ts into cpu.
     size_t num_read = fread(
-        cpu.instructions, sizeof(instruction_t), instruction_count, input
+        (instruction_t*)cpu.mem, sizeof(instruction_t), instruction_count, input
     );
 
-    // dbg
-    printf("Read %zu instructions from input.\n", num_read);
+    while (*(uint32_t*)&cpu.mem[cpu.pc] != 0x8a000000U) {
 
-    // dbg: print
-    printf(
-        "1st 3 Instructions...\n%b\n%b\n%b\n", *(uint32_t*)&cpu.instructions[0],
-        *(uint32_t*)&cpu.instructions[1], *(uint32_t*)&cpu.instructions[2]
-    );
-
-    while (cpu.pc < instruction_count &&
-           *(uint32_t*)&cpu.instructions[cpu.pc] != 0x8a000000U) {
-        if (is_dp_imm_instruction(&cpu.instructions[cpu.pc])) {
+        if (is_dp_imm_instruction((instruction_t*)&cpu.mem[cpu.pc])) {
             perform_dp_immediate_op(
-                &cpu, (dp_imm_instruction_t*)&cpu.instructions[cpu.pc]
+                &cpu, (dp_imm_instruction_t*)&cpu.mem[cpu.pc]
             );
-        } else if (is_dp_reg_instruction(&cpu.instructions[cpu.pc])) {
+        } else if (is_dp_reg_instruction((instruction_t*)&cpu.mem[cpu.pc])) {
             perform_dp_register_op(
-                &cpu, (dp_reg_instruction_t*)&cpu.instructions[cpu.pc]
+                &cpu, (dp_reg_instruction_t*)&cpu.mem[cpu.pc]
             );
-        } else if (is_load_store_instruction(&cpu.instructions[cpu.pc])) {
+        } else if (is_load_store_instruction(
+                       (instruction_t*)&cpu.mem[cpu.pc]
+                   )) {
             perform_data_transfer_sdt(
-                &cpu,
-                (data_transfer_sdt_instruction_t*)&cpu.instructions[cpu.pc]
+                &cpu, (data_transfer_sdt_instruction_t*)&cpu.mem[cpu.pc]
             );
-        } else if (is_branch_instruction(&cpu.instructions[cpu.pc])) {
-            perform_branch_op(
-                &cpu, (branch_instruction_t*)&cpu.instructions[cpu.pc]
-            );
+        } else if (is_branch_instruction((instruction_t*)&cpu.mem[cpu.pc])) {
+            perform_branch_op(&cpu, (branch_instruction_t*)&cpu.mem[cpu.pc]);
+
+            // Skip while loop iteration if we branch.
+            continue;
         } else {
             break;
         }
+
+        cpu.pc += 4;
     }
 
-    // Cleanup!
-    free(cpu.instructions);
-
-    fprintf(output, "Registers:\n");
-    for (int i = 0; i < 31; i++) { // Magic number 31 = num registers
-        if (i < 10) {
-            fprintf(output, "X0%i", i);
-        } else {
-            fprintf(output, "X%i", i);
-        }
-        fprintf(output, "%8s", "= ");
-        fprintf(output, "%i\n", get_register(&cpu, i, true));
-    }
-    fprintf(output, "PC%9s%lld\n", "= ", cpu.pc);
-    fprintf(
-        output, "PSTATE : %c%c%c%c\n", cpu.pstate.n_flag ? 'N' : '-',
-        cpu.pstate.z_flag ? 'Z' : '-', cpu.pstate.c_flag ? 'C' : '-',
-        cpu.pstate.v_flag ? 'V' : '-'
-    );
-    for (int i = 0; i < 2097152; i += 4) {
-        bool non_empty = false;
-        for (int j = 0; j < 4; j++) {
-            if (cpu.mem[i + j] != 0) {
-                non_empty = true;
-                break;
-            }
-        }
-        if (non_empty) {
-            fprintf(
-                output, "0x%x: %14x%x%x%x", i, cpu.mem[i], cpu.mem[i + 1],
-                cpu.mem[i + 2], cpu.mem[i + 3]
-            );
-        }
-    }
+    print_out_state(cpu, output);
 
     if (fclose(input)) {
         perror("emulate: input file fclose");

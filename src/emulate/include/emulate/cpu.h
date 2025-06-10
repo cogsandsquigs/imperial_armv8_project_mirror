@@ -23,9 +23,6 @@ typedef struct cpu {
     /// NOLINTNEXTLINE: Yes it's a magic number, but overkill to specify var.
     uint8_t mem[2097152];
 
-    /// The instructions in the CPU, that we are running.
-    instruction_t* instructions;
-
     /// The integer registers for the CPU. As specified in the ARMv8-A spec, the
     /// whole register is referred to as `X<num>`, whereas the last 32 bits of
     /// the register are referred to as `W<num>`.

@@ -14,7 +14,7 @@
 int read_instruction(FILE* input, instruction_t* instruction);
 
 /// Gets a register from the CPU, based on the size flag.
-uint64_t get_register(cpu_t* cpu, uint5_t reg, bool is_64_bit);
+uint64_t get_register(const cpu_t* cpu, uint5_t reg, bool is_64_bit);
 
 /// Sets a register in the CPU, based on the size flag.
 ///
