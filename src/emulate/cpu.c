@@ -362,6 +362,7 @@ int emulate(FILE* input, FILE* output) {
 
     while (cpu.pc < instruction_count &&
            *(uint32_t*)&cpu.instructions[cpu.pc] != 0x8a000000U) {
+        cpu.pc += 1;
         if (is_dp_imm_instruction(&cpu.instructions[cpu.pc])) {
             perform_dp_immediate_op(
                 &cpu, (dp_imm_instruction_t*)&cpu.instructions[cpu.pc]
