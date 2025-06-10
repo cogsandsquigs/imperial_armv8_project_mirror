@@ -113,6 +113,13 @@ typedef struct dp_reg_mul {
     uint1_t x  : 1;
 } __attribute__((packed)) dp_reg_mul_t;
 
+typedef enum shift {
+    SHIFT_LSL = 0b00,
+    SHIFT_LSR = 0b01,
+    SHIFT_ASR = 0b10,
+    SHIFT_ROR = 0b11,
+} shift_t;
+
 /// A data processing instruction, register.
 ///
 /// NOTE: bitpacked fields are little-endian from top to bottom, so first bit in
@@ -140,7 +147,7 @@ typedef struct dp_reg_instruction {
     /// - 01: LSR (Logical Shift Right)
     /// - 10: ASR (Arithmetic Shift Right)
     /// - 11: ROR (Rotate Right)
-    uint2_t shift : 2;
+    shift_t shift : 2;
 
     /// Whether or not the operation is arithmetic. 1 if arithmetic, 0 if
     /// logical.

@@ -1,0 +1,164 @@
+#ifndef ASSEMBLE_PARSED_CONTENT_H
+#define ASSEMBLE_PARSED_CONTENT_H
+
+#include "assemble/location.h"
+#include "assemble/tokens.h"
+#include "common/instructions.h"
+#include <stdint.h>
+
+typedef struct parsed_register {
+    bool is_64bit;
+    int reg_idx;
+    location_t location;
+} parsed_register_t;
+
+typedef struct parsed_immediate {
+    bool is_signed;
+    union {
+        uint64_t unsigned_val;
+        int64_t signed_val;
+    };
+    location_t location;
+} parsed_immediate_t;
+
+typedef struct parsed_identifier {
+    char* name;
+    location_t location;
+} parsed_identifier_t;
+
+typedef struct parsed_shift {
+    shift_t shift_type;
+    int distance;
+    location_t location;
+} parsed_shift_t;
+
+// <Rd|SP>, <Rn|SP>, #<imm>{, lsl #(0|12)}
+typedef struct rs_rs_imm_opt_shift {
+    parsed_register_t rd;
+    parsed_register_t rn;
+    parsed_immediate_t imm;
+    bool has_shift;
+    parsed_shift_t shift;
+} rs_rs_imm_opt_shift_t;
+
+// <Rd>, <Rn>, <Rm>{, <shift> #<imm>}
+typedef struct reg_reg_reg_opt_shift {
+    parsed_register_t rd;
+    parsed_register_t rn;
+    parsed_register_t rm;
+    bool has_shift;
+    parsed_shift_t shift;
+} reg_reg_reg_opt_shift_t;
+
+typedef struct parsed_add_family_instruction {
+    token_type_t opcode;
+    bool is_immediate_form;
+    union {
+        rs_rs_imm_opt_shift_t imm_form;
+        reg_reg_reg_opt_shift_t reg_form;
+    };
+} parsed_add_family_instruction_t;
+
+// add the rest of the instruction variants here
+
+typedef struct parsed_instruction {
+    token_type_t opcode;
+    union {
+        parsed_add_family_instruction_t add_family_instruction;
+    };
+    location_t location;
+} parsed_instruction_t;
+
+typedef union parsed_payload {
+    rs_rs_imm_opt_shift_t rs_rs_imm_opt_shift;
+    reg_reg_reg_opt_shift_t reg_reg_reg_opt_shift;
+} parsed_payload_t;
+
+// ****************
+// *  DIRECTIVES  *
+// ****************
+
+typedef struct int_directive {
+    bool is_signed;
+    union {
+        int32_t signed_val;
+        uint32_t unsigned_val;
+    };
+} int_directive_t;
+
+typedef enum directive {
+    DIR_INT,
+} directive_t;
+
+typedef struct parsed_directive {
+    directive_t directive;
+    union {
+        int_directive_t int_directive;
+    };
+} parsed_directive_t;
+
+// *************
+// *  ELEMENT  *
+// *************
+
+typedef enum parsed_line_kind {
+    PARSED_INSTRUCTION,
+    PARSED_LABEL,
+    PARSED_DIRECTIVE
+} parsed_line_kind_t;
+
+typedef struct parsed_line {
+    parsed_line_kind_t kind;
+    union {
+        parsed_instruction_t instruction;
+        parsed_identifier_t label;
+        parsed_directive_t directive;
+    };
+} parsed_line_t;
+
+typedef struct parsed_file_element parsed_file_element_t;
+
+typedef struct parsed_file_element {
+    parsed_line_t* line;
+    parsed_file_element_t* next;
+} parsed_file_element_t;
+
+typedef struct parsed_file {
+    parsed_file_element_t* head;
+    parsed_file_element_t* tail;
+} parsed_file_t;
+
+// Also includes everything from token_t but i cba to write them all out
+typedef enum parsed_element_kind {
+    // parsed_shift_t
+    PARSED_SHIFT = TOKEN_TYPE_MAX,
+    // generic form over x0/r0
+    PARSED_REGISTER,
+    // parsed_identifier_t
+    PARSED_IDENTIFIER,
+    // parsed_immediate_t
+    PARSED_IMMEDIATE,
+
+    // various payloads
+    PARSED_PAYLOAD_reg_reg_reg_opt_shift,
+    PARSED_PAYLOAD_rs_rs_imm_opt_shift,
+
+    PARSED_LINE,
+    PARSED_FILE,
+} parsed_element_kind_t;
+
+typedef struct parsed_element {
+    parsed_element_kind_t kind;
+    union {
+        token_t token;
+        parsed_shift_t shift;
+        parsed_register_t reg;
+        parsed_identifier_t identifier;
+        parsed_immediate_t imm;
+        parsed_line_t* line;
+        parsed_file_t* file;
+        parsed_payload_t payload;
+    };
+} parsed_element_t;
+
+#endif // !ASSEMBLE_PARSED_CONTENT_H

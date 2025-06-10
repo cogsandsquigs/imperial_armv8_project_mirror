@@ -9,9 +9,10 @@ typedef enum token_type {
      * VALUES *
      **********/
 
-    LITERAL,
+    IMMEDIATE,
+    RAWINT,
     REGISTER,
-    LABEL,
+    IDENTIFIER,
 
     /*************
      * MNEMONICS *
@@ -58,9 +59,10 @@ typedef enum token_type {
      *********/
 
     COMMA,
-    COMMENT,
+    COLON,
     NEWLINE,
-    WHITESPACE,
+    TOK_EOF,
+    TOKEN_TYPE_MAX,
 } token_type_t;
 
 /// A token.

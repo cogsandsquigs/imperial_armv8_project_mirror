@@ -44,4 +44,9 @@
     *error = value;                                                            \
     return -1
 
+#define PANIC(msg) panic(__FILE__, __LINE__, msg)
+
+[[noreturn]]
+void panic(const char* file, int line, const char* message);
+
 #endif // !ERRORS_H
