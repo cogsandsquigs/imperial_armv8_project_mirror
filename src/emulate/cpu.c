@@ -395,15 +395,16 @@ int emulate(FILE* input, FILE* output) {
         } else {
             fprintf(output, "X%i", i);
         }
-        fprintf(output, "%8s", "= ");
-        fprintf(output, "%i\n", get_register(&cpu, i, true));
+        fprintf(output, "%s", " = ");
+        fprintf(output, "0x%x\n", get_register(&cpu, i, true));
     }
-    fprintf(output, "PC%9s%lld\n", "= ", cpu.pc);
+    fprintf(output, "PC%s%lld\n", " = ", cpu.pc);
     fprintf(
         output, "PSTATE : %c%c%c%c\n", cpu.pstate.n_flag ? 'N' : '-',
         cpu.pstate.z_flag ? 'Z' : '-', cpu.pstate.c_flag ? 'C' : '-',
         cpu.pstate.v_flag ? 'V' : '-'
     );
+    fprintf(output, "Non-zero memory:\n");
     for (int i = 0; i < 2097152; i += 4) {
         bool non_empty = false;
         for (int j = 0; j < 4; j++) {
@@ -414,7 +415,7 @@ int emulate(FILE* input, FILE* output) {
         }
         if (non_empty) {
             fprintf(
-                output, "0x%x: %14x%x%x%x", i, cpu.mem[i], cpu.mem[i + 1],
+                output, "0x%x: 0x%x%x%x%x\n", i, cpu.mem[i], cpu.mem[i + 1],
                 cpu.mem[i + 2], cpu.mem[i + 3]
             );
         }
