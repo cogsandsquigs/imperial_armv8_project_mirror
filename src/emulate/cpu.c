@@ -331,7 +331,7 @@ void print_out_state(const cpu_t cpu, FILE* output) {
         fprintf(output, "%s", " = ");
         fprintf(output, "%llx\n", get_register(&cpu, i, true));
     }
-    fprintf(output, "PC%s%lld\n", " = ", cpu.pc);
+    fprintf(output, "PC%s%x\n", " = ", cpu.pc);
     fprintf(
         output, "PSTATE : %c%c%c%c\n", cpu.pstate.n_flag ? 'N' : '-',
         cpu.pstate.z_flag ? 'Z' : '-', cpu.pstate.c_flag ? 'C' : '-',
