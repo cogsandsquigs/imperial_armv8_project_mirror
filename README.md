@@ -45,6 +45,10 @@ To run specifically the university test suite for the assembler, run
 To see diffs and issues with tests, run `make test-suite-server` in a new
 terminal, and open `http://127.0.0.1:5000`.
 
+> [!NOTE]
+> To see test changes reflected in the server, restart the server. Yes, this has
+> to be done every time.
+
 ## TODO
 
 - [ ] valgrind on tests
