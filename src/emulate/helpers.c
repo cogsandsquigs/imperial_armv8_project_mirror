@@ -1,7 +1,7 @@
-#include "emulate/helpers.h"
 #include "common/instructions.h"
 #include "common/magic_numbers.h"
 #include "emulate/cpu.h"
+#include "emulate/helpers.h"
 #include <stdckdint.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -21,7 +21,7 @@ int read_instruction(FILE* input, instruction_t* instruction) {
 }
 
 /// Gets a register from the CPU, based on the size flag.
-uint64_t get_register(cpu_t* cpu, uint5_t reg, bool is_64_bit) {
+uint64_t get_register(const cpu_t* cpu, uint5_t reg, bool is_64_bit) {
     uint64_t value = 0;
 
     // If the register is 0b11111, it encodes for the zero register (ZR), so we

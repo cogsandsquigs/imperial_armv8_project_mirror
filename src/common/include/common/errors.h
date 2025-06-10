@@ -27,6 +27,13 @@
     }                                                                          \
     error = nullptr
 
+/// Like `TRY`, but for functions that do not return an error pointer. Takes in
+/// a call to a function that returns `int` and has no error pointer.
+#define TRY_NOPTR(call)                                                        \
+    if ((call) != 0) {                                                         \
+        return -1;                                                             \
+    }
+
 /// Creates an error with your custom structure. If it's a nullptr, then it
 /// allocates new memory for it, otherwise it uses the pointer you passed.
 ///
