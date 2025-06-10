@@ -6,7 +6,7 @@ SOURCES := $(shell find . "(" -name "*.c" -o -name "*.h" ")" -a -not -path "./bu
 
 default: build
 
-.PHONY: clean build format format-test lint compiledb init test run-emu run-asm
+.PHONY: clean build format format-test lint compiledb init test test-suite-emu test-suite-asm run-emu run-asm
 
 #Make this all execute in a single shell so that we can carry over `cd build` for many cmds.
 .ONESHELL:
@@ -18,6 +18,12 @@ run-emu: build
 
 test: build
 	cd build && ctest --output-on-failure
+
+test-suite-emu: build
+	@./test/spec_suite.sh emulate
+
+test-suite-asm: build
+	@./test/spec_suite.sh assemble 
 
 format: init
 	$(FMT) $(FMT_FLAGS) -i $(SOURCES)

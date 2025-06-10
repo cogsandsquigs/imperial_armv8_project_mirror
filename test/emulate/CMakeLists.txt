@@ -1,7 +1,5 @@
 set(CMAKE_BUILD_TYPE Debug)
 
-find_program(BASH_PROGRAM bash)
-
 file(
     GLOB_RECURSE EMULATE_TEST_SOURCES
     CONFIGURE_DEPENDS
@@ -21,8 +19,10 @@ foreach(test_file ${EMULATE_TEST_SOURCES})
 endforeach()
 
 # Add spec suite tests
+find_program(BASH_EXECUTABLE NAMES bash REQUIRED)
 
 add_test(
     NAME emulator-spec
-    COMMAND ${BASH_PROGRAM} ${CMAKE_CURRENT_SOURCE_DIR}/spec-suite.sh
+    COMMAND
+        ${BASH_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../spec_suite.sh emulate
 )

@@ -29,12 +29,18 @@ mess, no fuss!
 
 uh oh...
 
-## Running tests
+## Testing
 
 Running all tests requires python and `venv` (so we can run the university
 spec test-suite). See [Building](#Building).
 
 To run all tests, run `make test`.
+
+To run specifically the university test suite for the emulator, run
+`make test-suite-emu`.
+
+To run specifically the university test suite for the assembler, run
+`make test-suite-asm`.
 
 ## TODO
 
