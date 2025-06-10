@@ -6,7 +6,7 @@ SOURCES := $(shell find . "(" -name "*.c" -o -name "*.h" ")" -a -not -path "./bu
 
 default: build
 
-.PHONY: clean build format format-test lint compiledb init test test-suite-emu test-suite-asm run-emu run-asm
+.PHONY: clean build format format-test lint compiledb init test test-suite-emu test-suite-asm run-emu run-asm source
 
 #Make this all execute in a single shell so that we can carry over `cd build` for many cmds.
 .ONESHELL:
@@ -47,4 +47,10 @@ compiledb: init
 init: 
 	git submodule update --init --recursive
 	cmake -S . -B build
+	# Install deps for armv8_testsuite
+	python3 -m venv .venv
+	pip3 install -r ./vendor/armv8_testsuite/requirements.txt
+	. ./.venv/bin/activate
 
+source:
+	. ./.venv/bin/activate
