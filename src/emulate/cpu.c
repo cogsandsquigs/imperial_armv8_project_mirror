@@ -284,9 +284,10 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
                 }
 
                 case BRANCH_CONDITION_LE: { // LE (Signed less than or equal)
-                    do_branch = (bool
-                    )!(!cpu->pstate.z_flag &&
-                       cpu->pstate.n_flag == cpu->pstate.v_flag);
+                    do_branch = (bool)!(
+                        !cpu->pstate.z_flag &&
+                        cpu->pstate.n_flag == cpu->pstate.v_flag
+                    );
                     break;
                 }
 
@@ -386,21 +387,21 @@ int emulate(FILE* input, FILE* output) {
     // Cleanup!
     free(cpu.instructions);
 
-    printf("Registers:\n");
+    fprintf(output, "Registers:\n");
     for (int i = 0; i < 31; i++) { // Magic number 31 = num registers
         if (i < 10) {
-            printf("X0%i", i);
+            fprintf(output, "X0%i", i);
         } else {
-            printf("X%i", i);
+            fprintf(output, "X%i", i);
         }
-        printf("%8s", "= ");
-        printf("%i\n", get_register(&cpu, i, true));
+        fprintf(output, "%8s", "= ");
+        fprintf(output, "%i\n", get_register(&cpu, i, true));
     }
-    printf("PC%9s%lld\n", "= ", cpu.pc);
-    printf(
-        "PSTATE : \n%9s%i\n%9s%i\n%9s%i\n%9s%i\n", "N = ", cpu.pstate.n_flag,
-        "Z = ", cpu.pstate.z_flag, "C = ", cpu.pstate.c_flag,
-        "V = ", cpu.pstate.v_flag
+    fprintf(output, "PC%9s%lld\n", "= ", cpu.pc);
+    fprintf(
+        output, "PSTATE : %c%c%c%c\n", cpu.pstate.n_flag ? 'N' : '-',
+        cpu.pstate.z_flag ? 'Z' : '-', cpu.pstate.c_flag ? 'C' : '-',
+        cpu.pstate.v_flag ? 'V' : '-'
     );
     for (int i = 0; i < 2097152; i += 4) {
         bool non_empty = false;
@@ -411,8 +412,8 @@ int emulate(FILE* input, FILE* output) {
             }
         }
         if (non_empty) {
-            printf(
-                "0x%x: %14x%x%x%x", i, cpu.mem[i], cpu.mem[i + 1],
+            fprintf(
+                output, "0x%x: %14x%x%x%x", i, cpu.mem[i], cpu.mem[i + 1],
                 cpu.mem[i + 2], cpu.mem[i + 3]
             );
         }

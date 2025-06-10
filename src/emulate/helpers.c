@@ -177,7 +177,8 @@ bool is_register_data_transfer(data_transfer_instruction_t instruction) {
 }
 
 /// Check if we need to write back an address to a register.
-bool data_transfer_requires_write_back(data_transfer_instruction_t instruction
+bool data_transfer_requires_write_back(
+    data_transfer_instruction_t instruction
 ) {
     if (instruction.distinguish.is_sdt) {
         // Single data transfer instruction.
