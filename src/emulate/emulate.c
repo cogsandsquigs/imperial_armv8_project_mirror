@@ -1,18 +1,16 @@
+#include "common/argparse.h"
 #include "common/utils.h"
 #include "emulate/cpu.h"
+#include <stdio.h>
 #include <stdlib.h>
 
-int main(int argc, char** argv) {
-    UNUSED(argc);
-    UNUSED(argv);
+int main(int argc, const char** argv) {
+    argparse_t args;
+    if (parse_arguments(argc, argv, "r", "w+", &args)) {
+        return EXIT_FAILURE;
+    }
 
-    // temporary!
-    // TODO: Allow using custom input/output files.
-
-    FILE* input  = stdin;
-    FILE* output = stdout;
-
-    emulate(input, output);
+    emulate(args.input, args.output);
 
     return EXIT_SUCCESS;
 }
