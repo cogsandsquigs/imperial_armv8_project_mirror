@@ -1,5 +1,7 @@
 set(CMAKE_BUILD_TYPE Debug)
 
+find_program(BASH_PROGRAM bash)
+
 file(
     GLOB_RECURSE EMULATE_TEST_SOURCES
     CONFIGURE_DEPENDS
@@ -17,3 +19,10 @@ foreach(test_file ${EMULATE_TEST_SOURCES})
     target_link_libraries(${test_name} emulate_lib common unity)
     add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
+
+# Add spec suite tests
+
+add_test(
+    NAME emulator-spec
+    COMMAND ${BASH_PROGRAM} ${CMAKE_CURRENT_SOURCE_DIR}/spec-suite.sh
+)
