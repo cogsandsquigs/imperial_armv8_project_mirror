@@ -58,7 +58,7 @@ rule_result_t ruleify(
     }
     for (int i = 0; i < n; i++) {
         parsed_element_t* stack_pull =
-            (parsed_element_t*)stack_get_at(stack, i);
+            (parsed_element_t*)stack_get_at(stack, n - i - 1);
         if (!stack_pull) {
             return RULE_FAILED;
         }
