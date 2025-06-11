@@ -14,18 +14,28 @@
     }:
         flake-utils.lib.eachDefaultSystem (system: let
             pkgs = import nixpkgs {inherit system;};
-            pythonPkg = pkgs.python312Packages;
+            pythonPkgs = pkgs.python312Packages;
+            llvmPkgs = pkgs.llvmPackages_20;
         in {
             devShells.default = pkgs.mkShell {
                 # Standard packages needed for proj. development
                 packages = with pkgs; [
-                    llvmPackages_20.clang
-                    llvmPackages_20.clang-tools
-                    git
-                    cmake
+                    ########################
+                    # PROJECT DEPENDENCIES #
+                    ########################
 
-                    pythonPkg.python
-                    pythonPkg.venvShellHook
+                    llvmPkgs.clang # Compiler!
+                    llvmPkgs.clang-tools # Tools, e.g. clang-format
+                    bear # Creating compilation database
+                    git # Obv.
+                    cmake # Build system
+
+                    ###########################
+                    # TEST SUITE DEPENDENCIES #
+                    ###########################
+
+                    pythonPkgs.python # Python version
+                    pythonPkgs.venvShellHook # venv shell hook
                 ];
 
                 # VirtualEnv things needed for test suite
