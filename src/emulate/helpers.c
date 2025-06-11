@@ -138,6 +138,7 @@ int do_arithmetic(
     // Fortunately, with C23 the <stdckdint.h> library provides
     // checking add and subtract functions, so we can use those.
 
+    /*
     if (is_64_bit) {
         if ((opcode == ARITH_OPC_ADDS && ckd_add(&arith_value, lhs, rhs)) ||
             (opcode == ARITH_OPC_SUBS && ckd_sub(&arith_value, lhs, rhs))) {
@@ -150,6 +151,34 @@ int do_arithmetic(
             (opcode == ARITH_OPC_SUBS &&
              ckd_sub((uint32_t*)&arith_value, (uint32_t)lhs, (uint32_t)rhs))) {
             cpu->pstate.c_flag = true;
+            cpu->pstate.v_flag = true;
+        }
+    }
+*/
+    // Check for carries and overflows.
+    if (is_64_bit) {
+        if (opcode == ARITH_OPC_ADDS) {
+            cpu->pstate.c_flag = rhs > UINT64_MAX - lhs; // Check for carry.
+        } else if (opcode == ARITH_OPC_SUBS) {
+            cpu->pstate.c_flag = lhs < rhs; // Check for carry.
+        }
+
+        if ((opcode == ARITH_OPC_ADDS && ckd_add(&arith_value, lhs, rhs)) ||
+            (opcode == ARITH_OPC_SUBS && ckd_sub(&arith_value, lhs, rhs))) {
+            cpu->pstate.v_flag = true;
+        }
+
+    } else {
+        if (opcode == ARITH_OPC_ADDS) {
+            cpu->pstate.c_flag = (uint32_t)rhs > UINT32_MAX - (uint32_t)lhs;
+        } else if (opcode == ARITH_OPC_SUBS) {
+            cpu->pstate.c_flag = (uint32_t)lhs < (uint32_t)rhs;
+        }
+
+        if ((opcode == ARITH_OPC_ADDS &&
+             ckd_add((uint32_t*)&arith_value, (uint32_t)lhs, (uint32_t)rhs)) ||
+            (opcode == ARITH_OPC_SUBS &&
+             ckd_sub((uint32_t*)&arith_value, (uint32_t)lhs, (uint32_t)rhs))) {
             cpu->pstate.v_flag = true;
         }
     }
@@ -187,7 +216,8 @@ bool data_transfer_requires_write_back(
             return false;
         }
 
-        // If it's a register offset, then we don't write back. Otherwise, we do
+        // If it's a register offset, then we don't write back. Otherwise,
+        // we do
         return (bool)!is_register_data_transfer(instruction);
     }
 
