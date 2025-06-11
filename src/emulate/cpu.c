@@ -171,7 +171,7 @@ int perform_data_transfer_sdt(
     const data_transfer_sdt_instruction_t* instruction
 ) {
     uint64_t addr  = get_register(cpu, instruction->xn, instruction->is_64_bit);
-    uint5_t new_xm = addr;
+    uint5_t new_xn = addr;
     int12_t offset_value = instruction->offset;
     if (instruction->is_unsigned_offset) {
         addr += (int64_t)offset_value * (instruction->is_64_bit ? 8 : 4);
@@ -185,9 +185,9 @@ int perform_data_transfer_sdt(
         } else {
             sdt_pre_post_index_offset_t* offset_decoded =
                 (sdt_pre_post_index_offset_t*)(&offset_value);
-            new_xm += (int9_t)offset_decoded->simm9;
+            new_xn += (int9_t)offset_decoded->simm9;
             if (offset_decoded->is_pre_indexed) {
-                addr = new_xm;
+                addr = new_xn;
             }
         }
     }
@@ -195,9 +195,9 @@ int perform_data_transfer_sdt(
         cpu, instruction->rt, *(uint64_t*)(&cpu->mem[addr]),
         instruction->is_64_bit, false
     );
-    if (new_xm != addr) {
+    if (new_xn != addr) {
         set_register(
-            cpu, instruction->xn, new_xm, instruction->is_64_bit, false
+            cpu, instruction->xn, new_xn, instruction->is_64_bit, false
         );
     }
     return 0;
@@ -213,7 +213,7 @@ int perform_data_transfer_literal(
     uint64_t addr          = cpu->pc + simm_ext_value;
     uint64_t value         = *(uint64_t*)&(cpu->mem[addr]);
     set_register(cpu, instruction->rt, value, instruction->is_64_bit, false);
-
+ 
     return 0;
 }
 
@@ -389,8 +389,8 @@ int emulate(FILE* input, FILE* output) {
         } else if (is_load_store_instruction(
                        (instruction_t*)&cpu.mem[cpu.pc]
                    )) {
-            perform_data_transfer_sdt(
-                &cpu, (data_transfer_sdt_instruction_t*)&cpu.mem[cpu.pc]
+            perform_data_transfer_op(
+                &cpu, (data_transfer_instruction_t*)&cpu.mem[cpu.pc]
             );
         } else if (is_branch_instruction((instruction_t*)&cpu.mem[cpu.pc])) {
             perform_branch_op(&cpu, (branch_instruction_t*)&cpu.mem[cpu.pc]);
