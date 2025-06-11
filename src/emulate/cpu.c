@@ -1,7 +1,7 @@
+#include "emulate/cpu.h"
 #include "common/bitints.h"
 #include "common/instructions.h"
 #include "common/magic_numbers.h"
-#include "emulate/cpu.h"
 #include "emulate/helpers.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -213,7 +213,7 @@ int perform_data_transfer_literal(
     uint64_t addr          = cpu->pc + simm_ext_value;
     uint64_t value         = *(uint64_t*)&(cpu->mem[addr]);
     set_register(cpu, instruction->rt, value, instruction->is_64_bit, false);
- 
+
     return 0;
 }
 

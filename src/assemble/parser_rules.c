@@ -1,10 +1,12 @@
 #include "assemble/parsed_content.h"
 #include "assemble/parser.h"
+#include "assemble/parser_helpers.h"
 #include "assemble/tokens.h"
 #include "common/errors.h"
 #include "common/stack.h"
 #include <ctype.h>
 #include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -59,85 +61,76 @@ static void free_parsed_elem(parsed_element_t* elem) {
 // ****************
 
 // if we have a [file, element] combo, combine them
-static rule_result_t file_builder_rule(parser_stack_t* stack) {
-    if (stack->len != 2 ||
-        !does_stack_match(stack, 2, PARSED_FILE, PARSED_LINE)) {
-        return RULE_FAILED;
-    }
-    parsed_element_t* line_elem = stack_pop(stack);
-    parsed_file_element_t* line_file_elem =
+static rule_result_t
+file_builder(parsed_element_t* pet, parsed_file_t* file, parsed_line_t* line) {
+    parsed_file_element_t* pfe =
         (parsed_file_element_t*)malloc(sizeof(parsed_file_element_t));
-    line_file_elem->line = line_elem->line;
-    free(line_elem);
-    line_file_elem->next        = nullptr;
-
-    parsed_element_t* file_elem = (parsed_element_t*)stack_get_at(stack, 0);
-    if (file_elem->file->head == nullptr) {
-        file_elem->file->head = line_file_elem;
-        file_elem->file->tail = line_file_elem;
+    pfe->line = line;
+    pfe->next = nullptr;
+    pet->kind = PARSED_FILE;
+    if (file->head == nullptr) {
+        file->head = pfe;
+        file->tail = pfe;
     } else {
-        file_elem->file->tail->next = line_file_elem;
-        file_elem->file->tail       = line_file_elem;
+        file->tail->next = pfe;
+        file->tail       = pfe;
     }
+    pet->file = file;
 
     return RULE_MATCHED;
 }
+
+RULEIFY(file_builder, 2, parsed_file_t, parsed_line_t);
 
 // if we have a [file, newline] eat the extra newline
-static rule_result_t newline_eater_rule(parser_stack_t* stack) {
-    if (stack->len != 2 || !does_stack_match(stack, 2, PARSED_FILE, NEWLINE)) {
-        return RULE_FAILED;
-    }
-    free(stack_pop(stack));
+static rule_result_t newline_eater(parsed_element_t* pet, parsed_file_t* file, token_t* tok) {
+    if (tok->type != NEWLINE) {return RULE_FAILED;}
+    pet->kind = PARSED_FILE;
+    pet->file = file;
     return RULE_MATCHED;
 }
 
+RULEIFY(newline_eater, 2, parsed_file_t, token_t)
+
 // convert some tokens to higher forms
-static rule_result_t token_promoter_rule(parser_stack_t* stack) {
-    parsed_element_t* curr_elem = stack_get_at(stack, 0);
-    if (curr_elem == nullptr) {
-        return RULE_FAILED;
-    }
-    parsed_element_t* element =
-        (parsed_element_t*)malloc(sizeof(parsed_element_t));
-    switch ((token_type_t)curr_elem->kind) {
+static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
+    switch (token->type) {
         case IDENTIFIER: {
             element->kind                = PARSED_IDENTIFIER;
-            element->identifier.location = curr_elem->token.loc;
-            element->identifier.name     = curr_elem->token.value;
+            element->identifier.location = token->loc;
+            element->identifier.name     = token->value;
             break;
         }
         case REGISTER: {
             element->kind         = PARSED_REGISTER;
-            element->reg.location = curr_elem->token.loc;
-            element->reg.is_64bit = (bool)(*(curr_elem->token.value) == 'x' ||
-                                           *(curr_elem->token.value) == 'X');
+            element->reg.location = token->loc;
+            element->reg.is_64bit = (bool)(*(token->value) == 'x' ||
+                                           *(token->value) == 'X');
             element->reg.reg_idx =
-                (int)strtol(curr_elem->token.value + 1, nullptr, 0);
+                (int)strtol(token->value + 1, nullptr, 0);
             break;
         }
         case IMMEDIATE: {
             element->kind          = PARSED_IMMEDIATE;
-            element->imm.location  = curr_elem->token.loc;
-            element->imm.is_signed = *(curr_elem->token.value) == '-';
+            element->imm.location  = token->loc;
+            element->imm.is_signed = *(token->value) == '-';
             if (element->imm.is_signed) {
                 element->imm.signed_val =
-                    strtol(curr_elem->token.value, nullptr, 0);
+                    strtol(token->value, nullptr, 0);
             } else {
                 element->imm.unsigned_val =
-                    strtoul(curr_elem->token.value, nullptr, 0);
+                    strtoul(token->value, nullptr, 0);
             }
             break;
         }
         default: {
-            free(element);
             return RULE_FAILED;
         }
     }
-    free(stack_pop(stack));
-    stack_push(stack, element);
     return RULE_MATCHED;
 }
+
+RULEIFY(token_promoter, 1, token_t)
 
 // Actual Rules
 

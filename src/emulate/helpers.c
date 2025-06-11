@@ -1,7 +1,7 @@
+#include "emulate/helpers.h"
 #include "common/instructions.h"
 #include "common/magic_numbers.h"
 #include "emulate/cpu.h"
-#include "emulate/helpers.h"
 #include <stdckdint.h>
 #include <stdint.h>
 #include <stdio.h>

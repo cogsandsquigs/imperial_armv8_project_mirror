@@ -20,6 +20,9 @@ project(
     LANGUAGES C
 )
 
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -save-temps=obj")
+SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -save-temps=obj")
+
 # Set standards and things
 # See: https://matgomes.com/setting-cpp-standard-cmake/
 set(CMAKE_C_STANDARD 23) # C standard
