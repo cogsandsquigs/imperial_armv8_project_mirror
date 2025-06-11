@@ -3,8 +3,8 @@
 CFILES_EMU := $(wildcard $(SRC_DIR)/emulate/*.c)
 OFILES_EMU := $(CFILES_EMU:$(SRC_DIR)/emulate/%.c=$(BUILD_DIR)/emulate/%.o)
 
-$(BUILD_DIR)/emulate/emulate: $(CFILES_EMU) $(CFILES_COM) # $(BUILD_DIR)/common/common.a
-	$(CC) $(CFLAGS) -I $(SRC_DIR)/emulate/include -I $(SRC_DIR)/common/include $^ -o $@ 
+$(BUILD_DIR)/emulate/emulate: $(OFILES_EMU) $(OFILES_COM)
+	$(LD) $(LFLAGS) $^ -o $@ 
 
 $(BUILD_DIR)/emulate/%.o: $(CFILES_EMU) 
 	mkdir -p $(BUILD_DIR)/emulate

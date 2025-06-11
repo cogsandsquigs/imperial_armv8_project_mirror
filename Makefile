@@ -1,5 +1,5 @@
 CC ?= clang 
-CFLAGS ?= -Wall -Wextra -Wpedantic -O0 -g -std=c23
+CFLAGS ?= -Wall -Wextra -Wpedantic -std=c23
 LD := $(CC)
 LFLAGS := $(CFLAGS)
 

@@ -1,4 +1,6 @@
 #ifndef COMMON_ARGPARSE_H
+#define COMMON_ARGPARSE_H
+
 #include <stdio.h>
 
 typedef struct argparse {

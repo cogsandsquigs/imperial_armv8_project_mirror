@@ -3,9 +3,6 @@
 CFILES_COM := $(wildcard $(SRC_DIR)/common/*.c)
 OFILES_COM := $(CFILES_COM:$(SRC_DIR)/common/%.c=$(BUILD_DIR)/common/%.o)
 
-$(BUILD_DIR)/common/common.a: $(OFILES_COM) 
-	ar rcs $@ $^
-
 $(BUILD_DIR)/common/%.o: $(CFILES_COM) 
 	mkdir -p $(BUILD_DIR)/common
 	$(CC) $(CFLAGS) -I $(SRC_DIR)/common/include -c $< -o $@
