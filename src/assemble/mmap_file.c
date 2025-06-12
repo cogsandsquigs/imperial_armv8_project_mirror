@@ -33,10 +33,23 @@ int append_instruction(asm_output_t* output, instruction_t instruction) {
         TRY_NOPTR(
             ftruncate(output->fd, output->cap * sizeof(instruction_t) * 2)
         );
+#ifdef __APPLE__
+        TRY_NOPTR(munmap(output->output, output->cap * sizeof(instruction_t)));
+        output->output = mmap(
+            nullptr, output->cap * sizeof(instruction_t) * 2,
+            PROT_READ | PROT_WRITE, MAP_SHARED, output->fd, 0
+        );
+        if (!output->output) {
+            return -1;
+        }
+#elif defined __linux__
         output->output = mremap(
             output->output, output->cap * sizeof(instruction_t),
             output->cap * sizeof(instruction_t) * 2, MREMAP_MAYMOVE
         );
+#else
+#error "this is a bad platform
+#endif
         if (!output) {
             return -1;
         }
