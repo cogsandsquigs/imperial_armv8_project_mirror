@@ -6,6 +6,7 @@
 #include "common/stack.h"
 #include <stdarg.h>
 #include <stdlib.h>
+#include <string.h>
 
 static void free_parsed_elem_no_content(parsed_element_t* elem) {
     if ((int)elem->kind < TOKEN_TYPE_MAX) {
@@ -27,21 +28,67 @@ static void free_parsed_elem_no_content(parsed_element_t* elem) {
 }
 
 parsed_register_t* coerce_to_parsed_register_t(parsed_element_t* elem) {
-    if (elem->kind != PARSED_REGISTER) {return nullptr;}
+    if (elem->kind != PARSED_REGISTER) {
+        return nullptr;
+    }
     return &(elem->reg);
 }
 parsed_file_t* coerce_to_parsed_file_t(parsed_element_t* elem) {
-    if (elem->kind != PARSED_FILE) {return nullptr;}
+    if (elem->kind != PARSED_FILE) {
+        return nullptr;
+    }
     return elem->file;
 }
 parsed_line_t* coerce_to_parsed_line_t(parsed_element_t* elem) {
-    if (elem->kind != PARSED_LINE) {return nullptr;}
+    if (elem->kind != PARSED_LINE) {
+        return nullptr;
+    }
     return elem->line;
 }
 
 token_t* coerce_to_token_t(parsed_element_t* elem) {
-    if ((int)elem->kind >= TOKEN_TYPE_MAX) {return nullptr;}
+    if ((int)elem->kind >= TOKEN_TYPE_MAX) {
+        return nullptr;
+    }
     return &(elem->token);
+}
+
+parsed_identifier_t* coerce_to_parsed_identifier_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_IDENTIFIER) {
+        return nullptr;
+    }
+
+    return &(elem->identifier);
+}
+
+parsed_immediate_t* coerce_to_parsed_immediate_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_IMMEDIATE) {
+        return nullptr;
+    }
+
+    return &(elem->imm);
+}
+
+parsed_comma_t* coerce_to_parsed_comma_t(parsed_element_t* elem) {
+    if ((token_type_t)elem->kind != COMMA) {
+        return nullptr;
+    }
+
+    return &(elem->token.loc);
+}
+parsed_newline_t* coerce_to_parsed_newline_t(parsed_element_t* elem) {
+    if ((token_type_t)elem->kind != NEWLINE) {
+        return nullptr;
+    }
+
+    return &(elem->token.loc);
+}
+parsed_shift_t* coerce_to_parsed_shift_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_SHIFT) {
+        return nullptr;
+    }
+
+    return &(elem->shift);
 }
 
 rule_result_t ruleify(
