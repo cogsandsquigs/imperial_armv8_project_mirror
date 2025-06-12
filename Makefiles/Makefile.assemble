@@ -3,7 +3,7 @@
 CFILES_ASM := $(wildcard $(SRC_DIR)/assemble/*.c)
 OFILES_ASM := $(CFILES_ASM:$(SRC_DIR)/assemble/%.c=$(BUILD_DIR)/assemble/%.o)
 
-$(BUILD_DIR)/assemble/assemble: $(OFILES_ASM) $(BUILD_DIR)/common/libcommon.so
+$(BUILD_DIR)/assemble/assemble: $(OFILES_ASM) $(BUILD_DIR)/common/libcommon.a
 	@$(LD) $(LFLAGS) $^ -o $@ 
 
 $(BUILD_DIR)/assemble/%.o: $(SRC_DIR)/assemble/%.c 
