@@ -32,7 +32,7 @@ test-server:
 		./run -s
   
 lint: compiledb
-	clang-tidy $(CFLAGS) $(SRC_DIR)/**/*.c
+	@clang-tidy $(CFLAGS) $(SRC_DIR)/**/*.c
 
 compiledb:
-	bear -- $(MAKE) $(MAKEFLAGS) build
+	@bear -- $(MAKE) $(MAKEFLAGS) build
