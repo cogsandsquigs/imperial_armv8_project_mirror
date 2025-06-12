@@ -1,3 +1,6 @@
+# Set shell
+SHELL := /bin/bash
+
 CC ?= clang 
 CFLAGS ?= -Wall -Wextra -Wpedantic -g -std=gnu23
 LD := $(CC)
@@ -41,8 +44,8 @@ init:
 	git submodule update --init --recursive
 	# Install deps for armv8_testsuite
 	python3 -m venv .venv
-	. ./.venv/bin/activate
+	source ./.venv/bin/activate
 	pip3 install -r ./vendor/armv8_testsuite/requirements.txt
 
 source:
-	. ./.venv/bin/activate
+	source ./.venv/bin/activate
