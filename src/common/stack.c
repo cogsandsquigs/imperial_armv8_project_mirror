@@ -2,7 +2,7 @@
 #include "common/stack.h"
 #include <stdlib.h>
 
-cstack_t new_cstack() {
+cstack_t new_stack() {
     return (cstack_t){
         .base = (void**)malloc(sizeof(void*) * ARRAY_DEFAULT_CAPACITY),
         .len  = 0,

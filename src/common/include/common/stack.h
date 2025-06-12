@@ -8,7 +8,7 @@ typedef struct cstack {
     size_t cap;
 } cstack_t;
 
-cstack_t new_cstack();
+cstack_t new_stack();
 
 void* stack_pop(cstack_t* cstack);
 void stack_push(cstack_t* cstack, void* elem);
