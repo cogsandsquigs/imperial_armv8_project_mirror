@@ -12,9 +12,9 @@ default: build
 include Makefiles/*
 
 # Specify targets that don't map to files
-.PHONY: build clean test test-emu test-asm
+.PHONY: build clean test test-emu test-asm test-server lint compiledb
 
-build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble
+build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble 
 
 clean:
 	@rm -rf $(BUILD_DIR)
@@ -31,3 +31,8 @@ test-server:
 	@cd ./vendor/armv8_testsuite && \
 		./run -s
   
+lint: compiledb
+	clang-tidy $(CFLAGS) $(SRC_DIR)/**/*.c
+
+compiledb:
+	bear -- $(MAKE) $(MAKEFLAGS) build

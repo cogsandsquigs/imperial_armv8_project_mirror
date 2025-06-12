@@ -29,7 +29,6 @@
                     bear # Creating compilation database
                     git # Obv.
                     cmake # Build system
-                    valgrind
 
                     ###########################
                     # TEST SUITE DEPENDENCIES #
