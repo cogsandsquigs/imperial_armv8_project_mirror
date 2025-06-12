@@ -61,16 +61,14 @@ int set_register(
     //
     // WARN: Technically, if flags have been set, then we need to set/get the
     // SP register. However, the spec says we can ignore this.
-    if (reg == 0b11111) {
-        return 0; // ZR cannot be set, it is always 0.
-    }
-
-    if (is_64_bit) {
-        // 64-bit register.
-        cpu->int_regs[reg] = value;
-    } else {
-        // 32-bit register, so we need to truncate it.
-        cpu->int_regs[reg] = (uint64_t)(value & 0xFFFFFFFFU);
+    if (reg != 0b11111) {
+        if (is_64_bit) {
+            // 64-bit register.
+            cpu->int_regs[reg] = value;
+        } else {
+            // 32-bit register, so we need to truncate it.
+            cpu->int_regs[reg] = (uint64_t)(value & 0xFFFFFFFFU);
+        }
     }
 
     if (set_nz) {
@@ -82,8 +80,10 @@ int set_register(
             sign_mask = 0x80000000U;
         }
 
-        cpu->pstate.n_flag = (cpu->int_regs[reg] & sign_mask) != 0;
-        cpu->pstate.z_flag = cpu->int_regs[reg] == 0;
+        cpu->pstate.n_flag = (value & sign_mask) != 0;
+        cpu->pstate.z_flag = value == 0;
+        //        cpu->pstate.c_flag = false;
+        //        cpu->pstate.v_flag = false;
     }
     return 0;
 }
@@ -113,22 +113,36 @@ int do_arithmetic(
     uint64_t arith_value = 0;
     bool is_setting_flags =
         (bool)(opcode == ARITH_OPC_ADDS || opcode == ARITH_OPC_SUBS);
-
+    bool is_unsigned_overflow = false;
+    bool is_signed_overflow   = false;
     if (opcode == ARITH_OPC_ADD || opcode == ARITH_OPC_ADDS) {
         // ADD operation.
 
         if (is_64_bit) {
-            arith_value = lhs + rhs;
+            is_unsigned_overflow =
+                __builtin_add_overflow(lhs, rhs, &arith_value);
         } else {
-            arith_value = (uint32_t)(lhs) + (uint32_t)(rhs);
+            is_unsigned_overflow = __builtin_add_overflow(
+                (uint32_t)(lhs), (uint32_t)(rhs), (uint32_t*)&arith_value
+            );
         }
     } else if (opcode == ARITH_OPC_SUB || opcode == ARITH_OPC_SUBS) {
         // SUB operation.
 
         if (is_64_bit) {
-            arith_value = lhs - rhs;
+            // test for signed underflow
+            is_signed_overflow = __builtin_sub_overflow(
+                (int64_t)lhs, (int64_t)rhs, (int64_t*)&arith_value
+            );
+            is_unsigned_overflow =
+                __builtin_sub_overflow(lhs, rhs, &arith_value);
         } else {
-            arith_value = (uint32_t)(lhs) - (uint32_t)(rhs);
+            is_signed_overflow = __builtin_sub_overflow(
+                (int32_t)lhs, (int32_t)rhs, (int32_t*)&arith_value
+            );
+            is_unsigned_overflow = __builtin_sub_overflow(
+                (uint32_t)lhs, (uint32_t)rhs, (uint32_t*)&arith_value
+            );
         }
     }
 
@@ -156,11 +170,13 @@ int do_arithmetic(
     }
 */
     // Check for carries and overflows.
+    /*
     if (is_64_bit) {
         if (opcode == ARITH_OPC_ADDS) {
             cpu->pstate.c_flag = rhs > UINT64_MAX - lhs; // Check for carry.
         } else if (opcode == ARITH_OPC_SUBS) {
-            cpu->pstate.c_flag = lhs < rhs; // Check for carry.
+            cpu->pstate.c_flag =
+                __builtin_sub_overflow(lhs, rhs); // Check for carry.
         }
 
         if ((opcode == ARITH_OPC_ADDS && ckd_add(&arith_value, lhs, rhs)) ||
@@ -181,6 +197,18 @@ int do_arithmetic(
              ckd_sub((uint32_t*)&arith_value, (uint32_t)lhs, (uint32_t)rhs))) {
             cpu->pstate.v_flag = true;
         }
+    } */
+
+    if (is_setting_flags) {
+        cpu->pstate.n_flag =
+            (bool)((((int)is_64_bit ? 0x8000000000000000U : 0x80000000U) &
+                    arith_value) != 0);
+
+        cpu->pstate.v_flag = is_signed_overflow;
+        cpu->pstate.c_flag =
+            (bool)((opcode == ARITH_OPC_ADDS) ? (int)is_unsigned_overflow
+                                              : !is_unsigned_overflow);
+        cpu->pstate.z_flag = arith_value == 0;
     }
 
     return 0;

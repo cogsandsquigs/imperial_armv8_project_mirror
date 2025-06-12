@@ -26,6 +26,11 @@ parsed_register_t* coerce_to_parsed_register_t(parsed_element_t* elem);
 parsed_file_t* coerce_to_parsed_file_t(parsed_element_t* elem);
 parsed_line_t* coerce_to_parsed_line_t(parsed_element_t* elem);
 token_t* coerce_to_token_t(parsed_element_t* elem);
+parsed_identifier_t* coerce_to_parsed_identifier_t(parsed_element_t* elem);
+parsed_immediate_t* coerce_to_parsed_immediate_t(parsed_element_t* elem);
+parsed_comma_t* coerce_to_parsed_comma_t(parsed_element_t* elem);
+parsed_newline_t* coerce_to_parsed_newline_t(parsed_element_t* elem);
+parsed_shift_t* coerce_to_parsed_shift_t(parsed_element_t* elem);
 
 rule_result_t ruleify(
     rule_result_t (*func)(parsed_element_t*, ...),
