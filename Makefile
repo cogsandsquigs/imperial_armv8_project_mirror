@@ -41,12 +41,8 @@ lint: compiledb
 compiledb:
 	@bear -- $(MAKE) $(MAKEFLAGS) build
 
-init: 
-	git submodule update --init --recursive
-	# Install deps for armv8_testsuite
-	python3 -m venv .venv
-	source ./.venv/bin/activate
-	pip3 install -r ./vendor/armv8_testsuite/requirements.txt
+init:
+	bash ./init.sh
 
 source:
-	source ./.venv/bin/activate
+	bash ./init.sh source
