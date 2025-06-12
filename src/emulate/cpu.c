@@ -173,7 +173,8 @@ int perform_data_transfer_sdt(
     const data_transfer_sdt_instruction_t* instruction
 ) {
     uint64_t addr  = get_register(cpu, instruction->xn, instruction->is_64_bit);
-    uint5_t new_xn = addr;
+    bool writeback = false;
+    uint64_t new_xn      = addr;
     int12_t offset_value = instruction->offset;
     if (instruction->is_unsigned_offset) {
         addr += (int64_t)offset_value * (instruction->is_64_bit ? 8 : 4);
@@ -187,17 +188,28 @@ int perform_data_transfer_sdt(
         } else {
             sdt_pre_post_index_offset_t* offset_decoded =
                 (sdt_pre_post_index_offset_t*)(&offset_value);
+            writeback = true;
             new_xn += (int9_t)offset_decoded->simm9;
             if (offset_decoded->is_pre_indexed) {
                 addr = new_xn;
             }
         }
     }
-    set_register(
-        cpu, instruction->rt, *(uint64_t*)(&cpu->mem[addr]),
-        instruction->is_64_bit, false
-    );
-    if (new_xn != addr) {
+    if (instruction->is_load) {
+        set_register(
+            cpu, instruction->rt, *(uint64_t*)(&cpu->mem[addr]),
+            instruction->is_64_bit, false
+        );
+    } else {
+        if (instruction->is_64_bit) {
+            *(uint64_t*)(&cpu->mem[addr]) =
+                get_register(cpu, instruction->rt, instruction->is_64_bit);
+        } else {
+            *(uint32_t*)(&cpu->mem[addr]) =
+                get_register(cpu, instruction->rt, instruction->is_64_bit);
+        }
+    }
+    if ((int)writeback) {
         set_register(
             cpu, instruction->xn, new_xn, instruction->is_64_bit, false
         );
@@ -308,6 +320,9 @@ int perform_branch_op(cpu_t* cpu, const branch_instruction_t* instruction) {
                 cpu->pc +=
                     (int64_t)(instruction->cond.imm19 * 4); // Multiply by 4
                                                             // to get address.
+            } else {
+                // Otherwise, increment PC by 4 to not loop here forever.
+                cpu->pc += 4;
             }
 
             break;
@@ -397,7 +412,6 @@ int emulate(FILE* input, FILE* output) {
         } else if (is_branch_instruction((instruction_t*)&cpu.mem[cpu.pc])) {
             perform_branch_op(&cpu, (branch_instruction_t*)&cpu.mem[cpu.pc]);
 
-            // Skip while loop iteration if we branch.
             continue;
         } else {
             break;
