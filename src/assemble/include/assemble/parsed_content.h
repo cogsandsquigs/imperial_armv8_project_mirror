@@ -21,6 +21,11 @@ typedef struct parsed_immediate {
     location_t location;
 } parsed_immediate_t;
 
+typedef struct parsed_signed_immediate {
+    int64_t value;
+    location_t location;
+} parsed_signed_immediate_t;
+
 typedef struct parsed_identifier {
     char* name;
     location_t location;
@@ -53,6 +58,11 @@ typedef struct reg_reg_reg_opt_shift {
     parsed_shift_t shift;
 } reg_reg_reg_opt_shift_t;
 
+// <simm>
+typedef struct simm {
+    parsed_signed_immediate_t simm;
+} simm_t;
+
 typedef struct parsed_add_family_instruction {
     token_type_t opcode;
     bool is_immediate_form;
@@ -63,6 +73,10 @@ typedef struct parsed_add_family_instruction {
 } parsed_add_family_instruction_t;
 
 // add the rest of the instruction variants here
+
+typedef struct parsed_int_instruction {
+    simm_t simm;
+} parsed_int_instruction_t;
 
 typedef struct parsed_instruction {
     token_type_t opcode;
@@ -75,6 +89,7 @@ typedef struct parsed_instruction {
 typedef union parsed_payload {
     rs_rs_imm_opt_shift_t rs_rs_imm_opt_shift;
     reg_reg_reg_opt_shift_t reg_reg_reg_opt_shift;
+    simm_t simm;
 } parsed_payload_t;
 
 // ****************
@@ -141,6 +156,8 @@ typedef enum parsed_element_kind {
     PARSED_IDENTIFIER,
     // parsed_immediate_t
     PARSED_IMMEDIATE,
+    // parsed_signed_immediate_t
+    PARSED_SIGNED_IMMEDIATE,
     // parsed_comma_t
     PARSED_COMMA,
     // parsed_newline_t
@@ -150,6 +167,8 @@ typedef enum parsed_element_kind {
     PARSED_PAYLOAD_reg_reg_reg_opt_shift,
     PARSED_PAYLOAD_rs_rs_imm_opt_shift,
 
+    PARSED_PAYLOAD_signed_immediate_t,
+ 
     PARSED_LINE,
     PARSED_FILE,
 } parsed_element_kind_t;
@@ -162,6 +181,7 @@ typedef struct parsed_element {
         parsed_register_t reg;
         parsed_identifier_t identifier;
         parsed_immediate_t imm;
+        parsed_signed_immediate_t simm;
         parsed_line_t* line;
         parsed_file_t* file;
         parsed_payload_t payload;
