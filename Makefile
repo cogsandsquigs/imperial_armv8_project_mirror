@@ -1,5 +1,5 @@
 # Set shell
-SHELL := /bin/bash
+SHELL := $(shell which bash)
 
 CC ?= clang 
 CFLAGS ?= -Wall -Wextra -Wpedantic -g -std=gnu23
@@ -21,6 +21,7 @@ build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble
 
 clean:
 	@rm -rf $(BUILD_DIR)
+	@rm -rf .venv
 
 test: test-emu test-asm
 
