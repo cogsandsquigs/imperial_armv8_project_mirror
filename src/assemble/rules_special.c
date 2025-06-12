@@ -1,21 +1,18 @@
 #include "assemble/parsed_content.h"
 #include "assemble/parser.h"
 #include "assemble/parser_helpers.h"
-#include "assemble/tokens.h"
-#include "common/errors.h"
-#include "common/stack.h"
-#include <ctype.h>
 #include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+
+// ########## coercers ##########
 
 static parsed_signed_immediate_t* coerce_to_parsed_signed_immediate_t (
     parsed_element_t* elem
 ) {
-    if (elem->kind != PARSED_PAYLOAD_simm) {return nullptr;}
+    if (elem->kind != PARSED_PAYLOAD_signed_immediate_t) {return nullptr;}
     return &(elem->simm);
 }
+
+// ########## rule defs ##########
 
 static rule_result_t simm(
     parsed_element_t* pet,
@@ -23,8 +20,8 @@ static rule_result_t simm(
     parsed_newline_t* _newline
 ) {
     UNUSED(_newline);
-    pet->kind = PARSED_PAYLOAD_simm;
-    pet->payload.simm.simm = *simm;
+    pet->kind = PARSED_PAYLOAD_signed_immediate_t;
+    pet->payload.simm = *simm;
 
     return RULE_MATCHED;
 }
