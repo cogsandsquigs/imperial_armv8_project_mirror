@@ -8,9 +8,7 @@ typedef struct asm_output {
     instruction_t* output;
     size_t len;
     size_t cap;
-#ifdef __APPLE__
     int fd;
-#endif
 } asm_output_t;
 
 int new_asm_output(int fd, asm_output_t* output);

@@ -2,16 +2,16 @@
 #define COMMON_STACK_H
 
 #include <stddef.h>
-typedef struct stack {
+typedef struct cstack {
     void** base;
     size_t len;
     size_t cap;
-} stack_t;
+} cstack_t;
 
-stack_t new_stack();
+cstack_t new_cstack();
 
-void* stack_pop(stack_t* stack);
-void stack_push(stack_t* stack, void* elem);
-void* stack_get_at(stack_t* stack, size_t idx);
+void* stack_pop(cstack_t* cstack);
+void stack_push(cstack_t* cstack, void* elem);
+void* stack_get_at(cstack_t* cstack, size_t idx);
 
 #endif // !COMMON_STACK_H

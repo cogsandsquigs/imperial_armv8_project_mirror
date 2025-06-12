@@ -1,60 +1,48 @@
-FMT := clang-format
-FMT_FLAGS ?= --style=file
-LINT := clang-tidy
+# Set shell
+SHELL := $(shell which bash)
 
-SOURCES := $(shell find . "(" -name "*.c" -o -name "*.h" ")" -a -not -path "./build/*" -not -path "./vendor/*") 
+CC ?= clang 
+CFLAGS ?= -Wall -Wextra -Wpedantic -g -std=gnu23
+LD := $(CC)
+LFLAGS := -lc
+
+BUILD_DIR := build
+SRC_DIR := src
 
 default: build
 
-.PHONY: clean build format format-test lint compiledb init test test-suite-emu test-suite-asm test-suite-server run-emu run-asm source
+# Inclusions of other makefiles
+include Makefiles/*
 
-#Make this all execute in a single shell so that we can carry over `cd build` for many cmds.
-.ONESHELL:
-build:
-	cmake --build build
+# Specify targets that don't map to files
+.PHONY: build clean test test-emu test-asm test-server lint compiledb init source
 
-run-emu: build
-	./build/emulate
-
-test: build
-	cd build && ctest --output-on-failure
-
-test-suite-emu: build
-	@./test/spec_suite.sh emulate
-
-test-suite-asm: build
-	@./test/spec_suite.sh assemble 
-
-test-suite-server:
-	cd ./vendor/armv8_testsuite && \
-		./run -s
-
-format: init
-	$(FMT) $(FMT_FLAGS) -i $(SOURCES)
-
-format-test: init
-	$(FMT) $(FMT_FLAGS) --dry-run -Werror $(SOURCES)
-
-lint: compiledb
-	$(LINT) $(SOURCES)
-
-fix: lint
-	$(LINT) --fix --fix-errors --fix-notes $(SOURCES)
+build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble 
 
 clean:
-	rm -rf .cache build
-	$(MAKE) $(MAKEFLAGS) compiledb 
+	@rm -rf $(BUILD_DIR)
+	@rm -rf .venv
 
-compiledb: init 
-	cp build/compile_commands.json .
+test: test-emu test-asm
 
-init: 
-	git submodule update --init --recursive
-	cmake -S . -B build
-	# Install deps for armv8_testsuite
-	python3 -m venv .venv
-	pip3 install -r ./vendor/armv8_testsuite/requirements.txt
-	. ./.venv/bin/activate
+test-emu: $(BUILD_DIR)/emulate/emulate
+	@bash ./test/spec_suite.sh emulate
+
+test-asm: $(BUILD_DIR)/assemble/assemble
+	@bash ./test/spec_suite.sh assemble
+
+test-server:
+	@cd ./vendor/armv8_testsuite && \
+		./run -s
+  
+lint: compiledb
+	@clang-tidy $(CFLAGS) $(SRC_DIR)/**/*.c
+
+compiledb:
+	@bear -- $(MAKE) $(MAKEFLAGS) build
+
+init:
+	bash ./init.sh
 
 source:
-	. ./.venv/bin/activate
+	bash ./init.sh source

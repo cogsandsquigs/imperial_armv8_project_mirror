@@ -6,7 +6,7 @@
 #include "common/stack.h"
 #include <stdio.h>
 
-typedef stack_t parser_stack_t;
+typedef cstack_t parser_stack_t;
 
 typedef enum rule_result {
     RULE_MATCHED = 0,

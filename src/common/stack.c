@@ -1,32 +1,33 @@
-#include "common/stack.h"
 #include "common/array.h"
+#include "common/stack.h"
 #include <stdlib.h>
 
-stack_t new_stack() {
-    return (stack_t){.base =
-                         (void**)malloc(sizeof(void*) * ARRAY_DEFAULT_CAPACITY),
-                     .len = 0,
-                     .cap = ARRAY_DEFAULT_CAPACITY};
+cstack_t new_cstack() {
+    return (cstack_t){
+        .base = (void**)malloc(sizeof(void*) * ARRAY_DEFAULT_CAPACITY),
+        .len  = 0,
+        .cap  = ARRAY_DEFAULT_CAPACITY
+    };
 }
 
-void* stack_pop(stack_t* stack) {
-    if (stack->len == 0) {
+void* stack_pop(cstack_t* cstack) {
+    if (cstack->len == 0) {
         return nullptr;
     }
-    return stack->base[--stack->len];
+    return cstack->base[--cstack->len];
 }
 
-void stack_push(stack_t* stack, void* elem) {
-    if (stack->len == stack->cap) {
-        stack->cap *= 2;
-        stack->base = (void**)realloc((void*)stack->base, stack->cap);
+void stack_push(cstack_t* cstack, void* elem) {
+    if (cstack->len == cstack->cap) {
+        cstack->cap *= 2;
+        cstack->base = (void**)realloc((void*)cstack->base, cstack->cap);
     }
-    stack->base[stack->len++] = elem;
+    cstack->base[cstack->len++] = elem;
 }
 
-void* stack_get_at(stack_t* stack, size_t idx) {
-    if (idx >= stack->len) {
+void* stack_get_at(cstack_t* cstack, size_t idx) {
+    if (idx >= cstack->len) {
         return nullptr;
     }
-    return stack->base[idx];
+    return cstack->base[idx];
 }

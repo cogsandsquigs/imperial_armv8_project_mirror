@@ -1,11 +1,11 @@
 #define _GNU_SOURCE
+#include "assemble/mmap_file.h"
 #include "common/array.h"
 #include "common/errors.h"
 #include "common/instructions.h"
-#include "assemble/mmap_file.h"
-#include <sys/stat.h>
 #include <fcntl.h>
 #include <sys/mman.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 int new_asm_output(int fd, asm_output_t* output) {
@@ -14,37 +14,52 @@ int new_asm_output(int fd, asm_output_t* output) {
         PANIC("invalid file passed");
     }
     TRY_NOPTR(ftruncate(fd, ARRAY_DEFAULT_CAPACITY * sizeof(instruction_t)));
-    instruction_t* output_ptr = mmap(nullptr, ARRAY_DEFAULT_CAPACITY * sizeof(instruction_t), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    if (!output_ptr) {return -1;}
+    instruction_t* output_ptr = mmap(
+        nullptr, ARRAY_DEFAULT_CAPACITY * sizeof(instruction_t),
+        PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0
+    );
+    if (!output_ptr) {
+        return -1;
+    }
     output->output = output_ptr;
-    output->cap = ARRAY_DEFAULT_CAPACITY;
-    output->len = 0;
-#ifdef __APPLE__
-    output->fd = fd;
-#endif
+    output->cap    = ARRAY_DEFAULT_CAPACITY;
+    output->len    = 0;
+    output->fd     = fd;
     return 0;
 }
 
-int append_instruction(asm_output_t *output, instruction_t instruction) {
+int append_instruction(asm_output_t* output, instruction_t instruction) {
     if (output->cap == output->len) {
-        TRY_NOPTR(ftruncate(output->fd, output->cap * sizeof(instruction_t) * 2));
+        TRY_NOPTR(
+            ftruncate(output->fd, output->cap * sizeof(instruction_t) * 2)
+        );
 #ifdef __APPLE__
         TRY_NOPTR(munmap(output->output, output->cap * sizeof(instruction_t)));
-        output->output = mmap(nullptr, output->cap * sizeof(instruction_t) * 2, PROT_READ | PROT_WRITE, MAP_SHARED, output->fd, 0);
-        if (!output->output) {return -1;}
+        output->output = mmap(
+            nullptr, output->cap * sizeof(instruction_t) * 2,
+            PROT_READ | PROT_WRITE, MAP_SHARED, output->fd, 0
+        );
+        if (!output->output) {
+            return -1;
+        }
 #elif defined __linux__
-        output->output = mremap(output->output, output->cap * sizeof(instruction_t), output->cap * sizeof(instruction_t) * 2, MREMAP_MAYMOVE);
+        output->output = mremap(
+            output->output, output->cap * sizeof(instruction_t),
+            output->cap * sizeof(instruction_t) * 2, MREMAP_MAYMOVE
+        );
 #else
 #error "this is a bad platform
 #endif
-        if (!output) {return -1;}
+        if (!output) {
+            return -1;
+        }
         output->cap *= 2;
     }
     output->output[output->len++] = instruction;
     return 0;
 }
 
-int finalize(asm_output_t *output) {
+int finalize(asm_output_t* output) {
     TRY_NOPTR(munmap(output->output, output->cap * sizeof(instruction_t)));
     return 0;
 }
