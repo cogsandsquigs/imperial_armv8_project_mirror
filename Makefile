@@ -12,9 +12,22 @@ default: build
 include Makefiles/*
 
 # Specify targets that don't map to files
-.PHONY: build clean
+.PHONY: build clean test test-emu test-asm
 
 build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble
 
 clean:
-	rm -rf $(BUILD_DIR)
+	@rm -rf $(BUILD_DIR)
+
+test: test-emu test-asm
+
+test-emu: $(BUILD_DIR)/emulate/emulate
+	@bash ./test/spec_suite.sh emulate
+
+test-asm: $(BUILD_DIR)/assemble/assemble
+	@bash ./test/spec_suite.sh assemble
+
+test-server:
+	@cd ./vendor/armv8_testsuite && \
+		./run -s
+  

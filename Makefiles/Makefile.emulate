@@ -4,8 +4,8 @@ CFILES_EMU := $(wildcard $(SRC_DIR)/emulate/*.c)
 OFILES_EMU := $(CFILES_EMU:$(SRC_DIR)/emulate/%.c=$(BUILD_DIR)/emulate/%.o)
 
 $(BUILD_DIR)/emulate/emulate: $(OFILES_EMU) $(BUILD_DIR)/common/libcommon.so
-	$(LD) $(LFLAGS) $^ -o $@ 
+	@$(LD) $(LFLAGS) $^ -o $@ 
 
 $(BUILD_DIR)/emulate/%.o: $(SRC_DIR)/emulate/%.c 
-	mkdir -p $(BUILD_DIR)/emulate
-	$(CC) $(CFLAGS) -I$(SRC_DIR)/emulate/include -I$(SRC_DIR)/common/include -c $< -o $@
+	@mkdir -p $(BUILD_DIR)/emulate
+	@$(CC) $(CFLAGS) -I$(SRC_DIR)/emulate/include -I$(SRC_DIR)/common/include -c $< -o $@

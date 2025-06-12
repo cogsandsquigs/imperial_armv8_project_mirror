@@ -4,8 +4,8 @@ CFILES_ASM := $(wildcard $(SRC_DIR)/assemble/*.c)
 OFILES_ASM := $(CFILES_ASM:$(SRC_DIR)/assemble/%.c=$(BUILD_DIR)/assemble/%.o)
 
 $(BUILD_DIR)/assemble/assemble: $(OFILES_ASM) $(BUILD_DIR)/common/libcommon.so
-	$(LD) $(LFLAGS) $^ -o $@ 
+	@$(LD) $(LFLAGS) $^ -o $@ 
 
 $(BUILD_DIR)/assemble/%.o: $(SRC_DIR)/assemble/%.c 
-	mkdir -p $(BUILD_DIR)/assemble
-	$(CC) $(CFLAGS) -I$(SRC_DIR)/assemble/include -I$(SRC_DIR)/common/include -c $< -o $@
+	@mkdir -p $(BUILD_DIR)/assemble
+	@$(CC) $(CFLAGS) -I$(SRC_DIR)/assemble/include -I$(SRC_DIR)/common/include -c $< -o $@

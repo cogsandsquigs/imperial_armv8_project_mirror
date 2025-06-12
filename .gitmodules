@@ -1,6 +1,3 @@
-[submodule "vendor/Unity"]
-	path = vendor/Unity
-	url = https://github.com/ThrowTheSwitch/Unity.git
 [submodule "vendor/armv8_testsuite"]
 	path = vendor/armv8_testsuite
 	url = https://gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite

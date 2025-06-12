@@ -12,8 +12,8 @@ RESULTS_FILE=$(mktemp -d)/results.txt;
 cd $PROJECT_ROOT/vendor/armv8_testsuite;
 
 mkdir -p solution;
-cp $PROJECT_ROOT/build/emulate solution/emulate;
-cp $PROJECT_ROOT/build/assemble solution/assemble;
+cp $PROJECT_ROOT/build/emulate/emulate solution/emulate;
+cp $PROJECT_ROOT/build/assemble/assemble solution/assemble;
 
 # WARN: This syntax only works for Bash 4.0 and above!
 if [ "$1" == "emulate" ]; then
