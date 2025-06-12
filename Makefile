@@ -12,7 +12,7 @@ default: build
 include Makefiles/*
 
 # Specify targets that don't map to files
-.PHONY: build clean test test-emu test-asm test-server lint compiledb
+.PHONY: build clean test test-emu test-asm test-server lint compiledb init source
 
 build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble 
 
@@ -36,3 +36,13 @@ lint: compiledb
 
 compiledb:
 	@bear -- $(MAKE) $(MAKEFLAGS) build
+
+init: 
+	git submodule update --init --recursive
+	# Install deps for armv8_testsuite
+	python3 -m venv .venv
+	pip3 install -r ./vendor/armv8_testsuite/requirements.txt
+	. ./.venv/bin/activate
+
+source:
+	. ./.venv/bin/activate

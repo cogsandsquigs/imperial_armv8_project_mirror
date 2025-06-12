@@ -28,7 +28,6 @@
                     llvmPkgs.clang-tools # Tools, e.g. clang-format
                     bear # Creating compilation database
                     git # Obv.
-                    cmake # Build system
 
                     ###########################
                     # TEST SUITE DEPENDENCIES #
