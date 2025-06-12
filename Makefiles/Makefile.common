@@ -3,8 +3,8 @@
 CFILES_COM := $(wildcard $(SRC_DIR)/common/*.c)
 OFILES_COM := $(CFILES_COM:$(SRC_DIR)/common/%.c=$(BUILD_DIR)/common/%.o)
 
-$(BUILD_DIR)/common/libcommon.so: $(OFILES_COM)
-	@$(LD) $(LFLAGS) -shared $^ -o $@
+$(BUILD_DIR)/common/libcommon.a: $(OFILES_COM)
+	ar r $@ $^
 
 $(BUILD_DIR)/common/%.o: $(SRC_DIR)/common/%.c 
 	@mkdir -p $(BUILD_DIR)/common
