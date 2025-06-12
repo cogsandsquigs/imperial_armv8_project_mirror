@@ -1,7 +1,7 @@
 CC ?= clang 
-CFLAGS ?= -Wall -Wextra -Wpedantic -std=c23
+CFLAGS ?= -Wall -Wextra -Wpedantic -g -std=gnu23
 LD := $(CC)
-LFLAGS := $(CFLAGS)
+LFLAGS := -lc
 
 BUILD_DIR := build
 SRC_DIR := src
@@ -14,7 +14,7 @@ include Makefiles/*
 # Specify targets that don't map to files
 .PHONY: build clean
 
-build: $(BUILD_DIR)/emulate/emulate 
+build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble
 
 clean:
 	rm -rf $(BUILD_DIR)

@@ -1,5 +1,5 @@
-#include "assemble/parser.h"
 #include "assemble/lexing.h"
+#include "assemble/parser.h"
 #include "assemble/parser_rules.h"
 #include "common/array.h"
 #include "common/errors.h"
