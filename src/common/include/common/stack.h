@@ -10,8 +10,8 @@ typedef struct cstack {
 
 cstack_t new_cstack();
 
-void* cstack_pop(cstack_t* cstack);
-void cstack_push(cstack_t* cstack, void* elem);
-void* cstack_get_at(cstack_t* cstack, size_t idx);
+void* stack_pop(cstack_t* cstack);
+void stack_push(cstack_t* cstack, void* elem);
+void* stack_get_at(cstack_t* cstack, size_t idx);
 
 #endif // !COMMON_STACK_H

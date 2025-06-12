@@ -10,14 +10,14 @@ cstack_t new_cstack() {
     };
 }
 
-void* cstack_pop(cstack_t* cstack) {
+void* stack_pop(cstack_t* cstack) {
     if (cstack->len == 0) {
         return nullptr;
     }
     return cstack->base[--cstack->len];
 }
 
-void cstack_push(cstack_t* cstack, void* elem) {
+void stack_push(cstack_t* cstack, void* elem) {
     if (cstack->len == cstack->cap) {
         cstack->cap *= 2;
         cstack->base = (void**)realloc((void*)cstack->base, cstack->cap);
@@ -25,7 +25,7 @@ void cstack_push(cstack_t* cstack, void* elem) {
     cstack->base[cstack->len++] = elem;
 }
 
-void* cstack_get_at(cstack_t* cstack, size_t idx) {
+void* stack_get_at(cstack_t* cstack, size_t idx) {
     if (idx >= cstack->len) {
         return nullptr;
     }
