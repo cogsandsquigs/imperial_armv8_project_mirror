@@ -26,6 +26,9 @@ typedef struct parsed_identifier {
     location_t location;
 } parsed_identifier_t;
 
+typedef location_t parsed_comma_t;
+typedef location_t parsed_newline_t;
+
 typedef struct parsed_shift {
     shift_t shift_type;
     int distance;
@@ -138,6 +141,10 @@ typedef enum parsed_element_kind {
     PARSED_IDENTIFIER,
     // parsed_immediate_t
     PARSED_IMMEDIATE,
+    // parsed_comma_t
+    PARSED_COMMA,
+    // parsed_newline_t
+    PARSED_NEWLINE,
 
     // various payloads
     PARSED_PAYLOAD_reg_reg_reg_opt_shift,
@@ -158,6 +165,8 @@ typedef struct parsed_element {
         parsed_line_t* line;
         parsed_file_t* file;
         parsed_payload_t payload;
+        parsed_newline_t newline;
+        parsed_comma_t comma;
     };
 } parsed_element_t;
 

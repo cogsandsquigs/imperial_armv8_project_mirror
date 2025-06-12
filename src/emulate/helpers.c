@@ -183,6 +183,12 @@ int do_arithmetic(
         }
     }
 
+    // Check for zeroes and sign-bit
+    if (is_setting_flags) {
+        cpu->pstate.z_flag = arith_value == 0;
+        cpu->pstate.n_flag = (int64_t)arith_value < 0;
+    }
+
     return 0;
 }
 

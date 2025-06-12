@@ -21,7 +21,6 @@ build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble
 
 clean:
 	@rm -rf $(BUILD_DIR)
-	@rm -rf .venv
 
 test: test-emu test-asm
 

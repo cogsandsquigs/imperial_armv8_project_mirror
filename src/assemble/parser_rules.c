@@ -83,8 +83,11 @@ file_builder(parsed_element_t* pet, parsed_file_t* file, parsed_line_t* line) {
 RULEIFY(file_builder, 2, parsed_file_t, parsed_line_t);
 
 // if we have a [file, newline] eat the extra newline
-static rule_result_t newline_eater(parsed_element_t* pet, parsed_file_t* file, token_t* tok) {
-    if (tok->type != NEWLINE) {return RULE_FAILED;}
+static rule_result_t
+newline_eater(parsed_element_t* pet, parsed_file_t* file, token_t* tok) {
+    if (tok->type != NEWLINE) {
+        return RULE_FAILED;
+    }
     pet->kind = PARSED_FILE;
     pet->file = file;
     return RULE_MATCHED;
@@ -104,10 +107,9 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
         case REGISTER: {
             element->kind         = PARSED_REGISTER;
             element->reg.location = token->loc;
-            element->reg.is_64bit = (bool)(*(token->value) == 'x' ||
-                                           *(token->value) == 'X');
-            element->reg.reg_idx =
-                (int)strtol(token->value + 1, nullptr, 0);
+            element->reg.is_64bit =
+                (bool)(*(token->value) == 'x' || *(token->value) == 'X');
+            element->reg.reg_idx = (int)strtol(token->value + 1, nullptr, 0);
             break;
         }
         case IMMEDIATE: {
@@ -115,12 +117,20 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
             element->imm.location  = token->loc;
             element->imm.is_signed = *(token->value) == '-';
             if (element->imm.is_signed) {
-                element->imm.signed_val =
-                    strtol(token->value, nullptr, 0);
+                element->imm.signed_val = strtol(token->value, nullptr, 0);
             } else {
-                element->imm.unsigned_val =
-                    strtoul(token->value, nullptr, 0);
+                element->imm.unsigned_val = strtoul(token->value, nullptr, 0);
             }
+            break;
+        }
+        case COMMA: {
+            element->kind  = PARSED_COMMA;
+            element->comma = token->loc;
+            break;
+        }
+        case NEWLINE: {
+            element->kind    = PARSED_NEWLINE;
+            element->newline = token->loc;
             break;
         }
         default: {
@@ -133,17 +143,13 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
 RULEIFY(token_promoter, 1, token_t)
 
 // Actual Rules
-
-static rule_result_t shift_parser_rule(parser_stack_t* stack) {
-    if (!does_stack_match(stack, 2, PARSED_IDENTIFIER, PARSED_IMMEDIATE)) {
-        return RULE_FAILED;
-    }
-    // don't pop immediately, just check that we're good
-    char* shift_name =
-        strdup(((parsed_element_t*)stack_get_at(stack, 1))->identifier.name);
-    for (char* chr = shift_name; *chr != '\0'; chr++) {
-        *chr = (char)tolower(*chr);
-    }
+//
+static rule_result_t shift_parser(
+    parsed_element_t* pet,
+    parsed_identifier_t* id,
+    parsed_immediate_t* imm
+) {
+    char* shift_name   = id->name;
     shift_t shift_type = SHIFT_LSL;
     if (strcmp(shift_name, "lsl") == 0) {
         shift_type = SHIFT_LSL;
@@ -154,195 +160,57 @@ static rule_result_t shift_parser_rule(parser_stack_t* stack) {
     } else if (strcmp(shift_name, "ror") == 0) {
         shift_type = SHIFT_ROR;
     } else {
-        free(shift_name);
         return RULE_FAILED;
     }
-    parsed_element_t* offset   = stack_pop(stack);
-    parsed_element_t* shift_id = stack_pop(stack);
-    parsed_element_t* shift_elem =
-        (parsed_element_t*)malloc(sizeof(parsed_element_t));
-    shift_elem->kind             = PARSED_SHIFT;
-    shift_elem->shift.distance   = (int)offset->imm.is_signed
-                                       ? (int)offset->imm.signed_val
-                                       : (int)offset->imm.unsigned_val;
-    shift_elem->shift.location   = shift_id->identifier.location;
-    shift_elem->shift.shift_type = shift_type;
 
-    // free stuff
-    free(shift_name);
-    free_parsed_elem(shift_id);
-    free_parsed_elem(offset);
-
-    // push backk to stack
-    stack_push(stack, shift_elem);
+    pet->kind             = PARSED_SHIFT;
+    pet->shift.shift_type = shift_type;
+    // TODO: bounds-check these
+    pet->shift.distance = imm->is_signed ? imm->signed_val : imm->unsigned_val;
+    pet->shift.location = id->location;
 
     return RULE_MATCHED;
 }
 
-static rule_result_t rs_rs_imm_opt_shift_rule(parser_stack_t* stack) {
-    bool has_shift          = false;
-    parsed_element_t* shift = nullptr;
-    if (does_stack_match(
-            stack, 8, PARSED_REGISTER, COMMA, // NOLINT 8 is not a magic number
-            PARSED_REGISTER, COMMA, PARSED_IMMEDIATE, COMMA, PARSED_SHIFT,
-            NEWLINE
-        )) {
-        has_shift = true;
-        // eat newline
-        free_parsed_elem(stack_pop(stack));
-        shift = stack_pop(stack);
-        // eat comma
-        free_parsed_elem(stack_pop(stack));
-    } else if (does_stack_match(
-                   stack, 6, PARSED_REGISTER, // NOLINT 6 is not a magic number
-                   COMMA, PARSED_REGISTER, COMMA, PARSED_IMMEDIATE, NEWLINE
-               )) { // eat newline
-        free_parsed_elem(stack_pop(stack));
-    } else {
-        return RULE_FAILED;
-    }
+RULEIFY(shift_parser, 2, parsed_identifier_t, parsed_immediate_t)
 
-    parsed_element_t* imm = stack_pop(stack);
-    free_parsed_elem(stack_pop(stack));
-    parsed_element_t* regn = stack_pop(stack);
-    free_parsed_elem(stack_pop(stack));
-    parsed_element_t* regd = stack_pop(stack);
-
-    parsed_element_t* result =
-        (parsed_element_t*)malloc(sizeof(parsed_element_t));
-    result->kind = PARSED_PAYLOAD_rs_rs_imm_opt_shift;
-    result->payload.rs_rs_imm_opt_shift.has_shift = has_shift;
-    if (has_shift) {
-        result->payload.rs_rs_imm_opt_shift.shift = shift->shift;
-    }
-    result->payload.rs_rs_imm_opt_shift.rd  = regd->reg;
-    result->payload.rs_rs_imm_opt_shift.rn  = regn->reg;
-    result->payload.rs_rs_imm_opt_shift.imm = imm->imm;
-
-    free_parsed_elem(imm);
-    free_parsed_elem(regn);
-    free_parsed_elem(regd);
-    if (shift) {
-        free_parsed_elem(shift);
-    }
-
-    stack_push(stack, result);
-    return RULE_MATCHED;
-}
-
-static rule_result_t reg_reg_reg_opt_shift_rule(parser_stack_t* stack) {
-    bool has_shift          = false;
-    parsed_element_t* shift = nullptr;
-    if (does_stack_match(
-            stack, 8, PARSED_REGISTER, COMMA, // NOLINT 8 is not a magic number
-            PARSED_REGISTER, COMMA, PARSED_REGISTER, COMMA, PARSED_SHIFT,
-            NEWLINE
-        )) {
-        has_shift = true;
-        // eat newline
-        free_parsed_elem(stack_pop(stack));
-        shift = stack_pop(stack);
-        // eat comma
-        free_parsed_elem(stack_pop(stack));
-    } else if (does_stack_match(
-                   stack, 6, PARSED_REGISTER, // NOLINT 6 is not a magic number
-                   COMMA, PARSED_REGISTER, COMMA, PARSED_REGISTER, NEWLINE
-               )) { // eat newline
-        free_parsed_elem(stack_pop(stack));
-    } else {
-        return RULE_FAILED;
-    }
-
-    parsed_element_t* regm = stack_pop(stack);
-    free_parsed_elem(stack_pop(stack));
-    parsed_element_t* regn = stack_pop(stack);
-    free_parsed_elem(stack_pop(stack));
-    parsed_element_t* regd = stack_pop(stack);
-
-    parsed_element_t* result =
-        (parsed_element_t*)malloc(sizeof(parsed_element_t));
-    result->kind = PARSED_PAYLOAD_reg_reg_reg_opt_shift;
-    result->payload.reg_reg_reg_opt_shift.has_shift = has_shift;
-    if (has_shift) {
-        result->payload.reg_reg_reg_opt_shift.shift = shift->shift;
-    }
-    result->payload.reg_reg_reg_opt_shift.rd = regd->reg;
-    result->payload.reg_reg_reg_opt_shift.rn = regn->reg;
-    result->payload.reg_reg_reg_opt_shift.rm = regm->reg;
-
-    free_parsed_elem(regm);
-    free_parsed_elem(regn);
-    free_parsed_elem(regd);
-    if (shift) {
-        free_parsed_elem(shift);
-    }
-
-    stack_push(stack, result);
-    return RULE_MATCHED;
-}
-
-static rule_result_t add_family_instruction_rule(parser_stack_t* stack) {
-    // we expect [..., <opcode>, <rs_rs_imm_opt_shift/reg_reg_reg_opt_shift>]
-    parsed_element_t* opcode = (parsed_element_t*)stack_get_at(stack, 1);
-    if (!opcode) {
-        return RULE_FAILED;
-    }
-    switch ((token_type_t)opcode->kind) {
-        case ADD:
-        case ADDS:
-        case SUB:
-        case SUBS: {
-            break;
-        }
-        default: {
-            return RULE_FAILED;
-        }
-    }
-    parsed_element_t* payload = (parsed_element_t*)stack_get_at(stack, 0);
-    parsed_add_family_instruction_t add_family_instruction;
-    add_family_instruction.opcode = (token_type_t)opcode->kind;
-    switch (payload->kind) {
-        case PARSED_PAYLOAD_reg_reg_reg_opt_shift: {
-            add_family_instruction.is_immediate_form = false;
-            add_family_instruction.reg_form =
-                payload->payload.reg_reg_reg_opt_shift;
-            break;
-        }
-        case PARSED_PAYLOAD_rs_rs_imm_opt_shift: {
-            add_family_instruction.is_immediate_form = true;
-            add_family_instruction.imm_form =
-                payload->payload.rs_rs_imm_opt_shift;
-            break;
-        }
-        default: {
-            return RULE_FAILED;
-        }
-    }
-    // now we know we match, take it off the stack
-    stack_pop(stack);
-    stack_pop(stack);
-
-    parsed_instruction_t instruction = {
-        .opcode                 = (token_type_t)opcode->kind,
-        .location               = opcode->token.loc,
-        .add_family_instruction = add_family_instruction
-    };
-
-    parsed_element_t* element =
-        (parsed_element_t*)malloc(sizeof(parsed_element_t));
-    element->kind              = PARSED_LINE;
-    element->line              = (parsed_line_t*)malloc(sizeof(parsed_line_t));
-    element->line->kind        = PARSED_INSTRUCTION;
-    element->line->instruction = instruction;
-
-    // free stuff
-    free_parsed_elem(opcode);
-    free_parsed_elem(payload);
-
-    stack_push(stack, element);
+static rule_result_t rs_rs_imm_with_shift(
+    parsed_element_t* pet,
+    parsed_register_t* rd,
+    parsed_comma_t* _comma1,
+    parsed_register_t* rn,
+    parsed_comma_t* _comma2,
+    parsed_immediate_t* imm,
+    parsed_comma_t* _comma3,
+    parsed_shift_t* shift,
+    parsed_newline_t* _newline
+) {
+    UNUSED(_comma1);
+    UNUSED(_comma2);
+    UNUSED(_comma3);
+    UNUSED(_newline);
+    pet->kind                            = PARSED_PAYLOAD_rs_rs_imm_opt_shift;
+    pet->payload.rs_rs_imm_opt_shift.imm = *imm;
+    pet->payload.rs_rs_imm_opt_shift.has_shift = true;
+    pet->payload.rs_rs_imm_opt_shift.shift     = *shift;
+    pet->payload.rs_rs_imm_opt_shift.rn        = *rn;
+    pet->payload.rs_rs_imm_opt_shift.rd        = *rd;
 
     return RULE_MATCHED;
 }
+
+RULEIFY(
+    rs_rs_imm_with_shift,
+    8,
+    parsed_register_t,
+    parsed_comma_t,
+    parsed_register_t,
+    parsed_comma_t,
+    parsed_immediate_t,
+    parsed_comma_t,
+    parsed_shift_t,
+    parsed_newline_t
+)
 
 // Adding rules
 void add_rules_to_parser(parser_t* parser) {
@@ -350,7 +218,5 @@ void add_rules_to_parser(parser_t* parser) {
     add_rule(parser, newline_eater_rule);
     add_rule(parser, token_promoter_rule);
     add_rule(parser, shift_parser_rule);
-    add_rule(parser, rs_rs_imm_opt_shift_rule);
-    add_rule(parser, reg_reg_reg_opt_shift_rule);
-    add_rule(parser, add_family_instruction_rule);
+    add_rule(parser, rs_rs_imm_with_shift_rule);
 }

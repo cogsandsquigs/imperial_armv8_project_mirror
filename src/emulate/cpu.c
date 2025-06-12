@@ -131,7 +131,9 @@ int perform_dp_register_op(
     }
     if (instruction->is_arith) {
         // Arithmetic
-        do_arithmetic(cpu, instruction->opc, instruction->rd, rn, op2, false);
+        do_arithmetic(
+            cpu, instruction->opc, instruction->rd, rn, op2, is_64_bit
+        );
         return 0;
     } else {
         // Logic
