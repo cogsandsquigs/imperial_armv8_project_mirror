@@ -38,6 +38,10 @@ typedef struct parsed_identifier {
 
 typedef location_t parsed_comma_t;
 typedef location_t parsed_newline_t;
+typedef location_t parsed_bracket_open_t;
+typedef location_t parsed_bracked_close_t;
+typedef location_t hashtag_t;
+typedef location_t exclamation_t;
 
 typedef struct parsed_shift {
     shift_t shift_type;
