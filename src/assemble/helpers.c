@@ -70,6 +70,17 @@ int skip_whitespace(lexer_t* lexer, lex_error_t* error) {
     return 0; // Return the next non-whitespace character or EOF
 }
 
+int skip_whitespace_not_new_line(lexer_t* lexer, lex_error_t* error) {
+    char ch = peek_char(lexer);
+
+    while (ch == ' ' || ch == '\t' || ch == '\r') {
+        next_char(lexer);      // Consume the whitespace character
+        ch = peek_char(lexer); // Peek the next character
+    }
+
+    return 0; // Return the next non-whitespace character or EOF
+}
+
 int expect_literal(token_t* ret, lexer_t* lexer, lex_error_t* error) {
     CREATE_ERROR(((lex_error_t){.location = peek_location(lexer)}));
 }

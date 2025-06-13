@@ -21,6 +21,8 @@ char peek_char(lexer_t* lexer);
 /// EOF if there aren't any.
 int skip_whitespace(lexer_t* lexer, lex_error_t* error);
 
+int skip_whitespace_not_new_line(lexer_t* lexer, lex_error_t* error);
+
 /// Expect a literal token, and return its value.
 int expect_literal(token_t* ret, lexer_t* lexer, lex_error_t* error);
 
