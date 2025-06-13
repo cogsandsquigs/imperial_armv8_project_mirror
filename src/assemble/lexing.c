@@ -22,32 +22,100 @@ lexer_t new_lexer(FILE* file) {
 /// Gets the next token from the lexer.
 int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
 
-    TRY(skip_whitespace, lexer, error);
-    location_t location = peak_location(lexer);
+    skip_whitespace(lexer, error);
+    location_t location = peek_location(lexer);
     char ch = peek_char(lexer);
-    if (ch == EOF) {
-        token->loc = location;
-        token->type = TOK_EOF;
-        token->value = NULL;
-        return 0;
-    } else if (ch == ',') {
-        next_char(lexer);
-        token->loc = location;
-        token->type = COMMA;
-        token->value = strdup(",");
-        return 0;
-    } else if (ch == ':') {
-        next_char(lexer);
-        token->loc = location;
-        token->type = COLON;
-        token->value = strdup(":");
-        return 0;
-    } else if (ch == '\n') {
-        next_char(lexer);
-        token->loc = location;
-        token->type = NEWLINE;
-        token->value = strdup("\n");
-        return 0;
+    switch (ch) {
+        case EOF: {
+            token->loc = location;
+            token->type = TOK_EOF;
+            token->value = NULL;
+            return 0;
+        }
+        case ',': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = COMMA;
+            token->value = strdup(",");
+            return 0;
+        }
+        case ':': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = COLON;
+            token->value = strdup(":");
+            return 0;
+        }
+        case '\n': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = NEWLINE;
+            token->value = strdup("\n");
+            return 0;
+        }
+        case '[': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = BRACKET_OPEN;
+            token->value = strdup("[");
+            return 0;
+        }
+        case ']': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = BRACKET_CLOSE;
+            token->value = strdup("]");
+            return 0;
+        }
+        case '#': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = HASHTAG;
+            token->value = strdup("#");
+            return 0;
+        }
+        case '<': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = ANGLE_OPEN;
+            token->value = strdup("<");
+            return 0;
+        }
+        case '>': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = ANGLE_CLOSE;
+            token->value = strdup(">");
+            return 0;
+        }
+        case '|': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = BAR;
+            token->value = strdup("|");
+            return 0;
+        }
+        case '!': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = EXCLAMATION;
+            token->value = strdup("!");
+            return 0;
+        }
+        case '{': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = CURLY_OPEN;
+            token->value = strdup("{");
+            return 0;
+        }
+        case '}': {
+            next_char(lexer);
+            token->loc = location;
+            token->type = CURLY_CLOSE;
+            token->value = strdup("}");
+            return 0;
+        }
     }
     char phrase[128];
     int i = 0;
@@ -66,7 +134,7 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
         token->loc = location;
         token->loc.end = lexer->next_char_idx;
         token->type = RAWINT;
-        token->value = strdup(buffer);
+        token->value = strdup(phrase);
         return 0;
     } else if (isalpha(ch) || ch == '_') {
         while (isalnum(ch) || ch == '_') {
