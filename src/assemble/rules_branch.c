@@ -26,6 +26,7 @@ static rule_result_t literal(
     parsed_literal_t* literal,
     parsed_newline_t* _newline
 ) {
+    if (pet->token.type != BR) {return RULE_FAILED;}
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_literal_t;
     pet->payload.literal = *literal;
@@ -45,6 +46,14 @@ static rule_result_t xn(
     parsed_register_t* xn,
     parsed_newline_t* _newline
 ) {
+    if (pet->token.type != B 
+        && pet->token.type != BEQ 
+        && pet->token.type != BNE 
+        && pet->token.type != BGE 
+        && pet->token.type != BLT 
+        && pet->token.type != BGT 
+        && pet->token.type != BLE 
+        && pet->token.type != BAL) {return RULE_FAILED;}
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_xn_t;
     pet->payload.reg = *xn;
