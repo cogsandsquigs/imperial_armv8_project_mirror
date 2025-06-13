@@ -2,7 +2,7 @@
 SHELL := $(shell which bash)
 
 CC ?= clang 
-CFLAGS ?= -Wall -Wextra -Wpedantic -g -std=gnu23
+CFLAGS ?= -Wall -Wextra -Wpedantic -g -std=c23
 LD := $(CC)
 LFLAGS := -lc
 
@@ -25,10 +25,10 @@ clean:
 test: test-emu test-asm
 
 test-emu: $(BUILD_DIR)/emulate/emulate
-	@bash ./test/spec_suite.sh emulate
+	@bash ./spec_suite.sh emulate
 
 test-asm: $(BUILD_DIR)/assemble/assemble
-	@bash ./test/spec_suite.sh assemble
+	@bash ./spec_suite.sh assemble
 
 test-server:
 	@cd ./vendor/armv8_testsuite && \

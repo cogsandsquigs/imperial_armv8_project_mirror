@@ -3,7 +3,7 @@
 # Hack to get the script CWD
 # See: https://stackoverflow.com/a/246128
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd );
-PROJECT_ROOT=$( cd -- "$SCRIPT_DIR/../" &> /dev/null && pwd );
+PROJECT_ROOT=$SCRIPT_DIR
 
 # Temporary directory to store log files and such
 RESULTS_FILE=$(mktemp -d)/results.txt;
