@@ -53,6 +53,8 @@ typedef enum token_type {
     BGT,
     BLE,
     BAL,
+    STR,
+    LDR,
 
     /*********
      * MISC. *

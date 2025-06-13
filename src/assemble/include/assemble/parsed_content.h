@@ -21,6 +21,16 @@ typedef struct parsed_immediate {
     location_t location;
 } parsed_immediate_t;
 
+typedef struct parsed_signed_immediate {
+    int64_t value;
+    location_t location;
+} parsed_signed_immediate_t;
+
+typedef struct parsed_literal {
+    int64_t value;
+    location_t location;
+} parsed_literal_t;
+
 typedef struct parsed_identifier {
     char* name;
     location_t location;
@@ -28,6 +38,10 @@ typedef struct parsed_identifier {
 
 typedef location_t parsed_comma_t;
 typedef location_t parsed_newline_t;
+typedef location_t parsed_bracket_open_t;
+typedef location_t parsed_bracket_close_t;
+typedef location_t parsed_hashtag_t;
+typedef location_t parsed_exclamation_t;
 
 typedef struct parsed_shift {
     shift_t shift_type;
@@ -53,6 +67,36 @@ typedef struct reg_reg_reg_opt_shift {
     parsed_shift_t shift;
 } reg_reg_reg_opt_shift_t;
 
+// <Rt>, [<Xn|SP>], #<simm> (post-index)
+// <Rt>, [<Xn|SP>, #<simm>]! (pre-index)
+typedef struct reg_xs_simm {
+    parsed_register_t rt;
+    parsed_register_t xs;
+    parsed_signed_immediate_t simm;
+    bool is_post_index;
+} reg_xs_simm_t;
+
+// <Rt>, [<Xn|SP>{, #<imm>}]
+typedef struct reg_xs_opt_offset {
+    parsed_register_t rt;
+    parsed_register_t xs;
+    bool has_offset;
+    parsed_immediate_t imm;
+} reg_xs_opt_offset_t;
+
+// <Rt>, [<Xn|SP>, <Xm>]
+typedef struct reg_xs_xreg {
+    parsed_register_t rt;
+    parsed_register_t xs;
+    parsed_register_t xm;
+} reg_xs_xreg_t;
+
+// <Rt>, <literal>
+typedef struct reg_literal {
+    parsed_register_t rt;
+    parsed_literal_t literal;
+} reg_literal_t;
+
 typedef struct parsed_add_family_instruction {
     token_type_t opcode;
     bool is_immediate_form;
@@ -63,6 +107,29 @@ typedef struct parsed_add_family_instruction {
 } parsed_add_family_instruction_t;
 
 // add the rest of the instruction variants here
+
+typedef struct parsed_b_family_instruction {
+    token_type_t opcode;
+    parsed_literal_t literal;
+} parsed_b_family_instruction_t;
+
+typedef struct parsed_br_instruction {
+    parsed_register_t reg;
+} parsed_br_instruction_t;
+
+typedef struct parsed_str_ldr_instruction {
+    token_type_t opcode;
+    union {
+        reg_xs_simm_t post_or_preindex_form;
+        reg_xs_opt_offset_t offset_form;
+        reg_xs_xreg_t reg_form;
+        reg_literal_t literal_form; // literal form is only for ldr!!
+    };
+} parsed_str_ldr_instruction_t;
+
+typedef struct parsed_int_instruction {
+    parsed_signed_immediate_t simm;
+} parsed_int_instruction_t;
 
 typedef struct parsed_instruction {
     token_type_t opcode;
@@ -75,6 +142,13 @@ typedef struct parsed_instruction {
 typedef union parsed_payload {
     rs_rs_imm_opt_shift_t rs_rs_imm_opt_shift;
     reg_reg_reg_opt_shift_t reg_reg_reg_opt_shift;
+    parsed_literal_t literal;
+    parsed_register_t reg;
+    reg_xs_simm_t reg_xs_simm;
+    reg_xs_opt_offset_t reg_xs_opt_offset;
+    reg_xs_xreg_t reg_xs_xreg;
+    reg_literal_t reg_literal;
+    parsed_signed_immediate_t simm;
 } parsed_payload_t;
 
 // ****************
@@ -141,15 +215,31 @@ typedef enum parsed_element_kind {
     PARSED_IDENTIFIER,
     // parsed_immediate_t
     PARSED_IMMEDIATE,
+    // parsed_signed_immediate_t
+    PARSED_SIGNED_IMMEDIATE,
+    // parsed_literal_t
+    PARSED_LITERAL,
     // parsed_comma_t
     PARSED_COMMA,
+    // parsed_bracket_open_t
+    PARSED_BRACKET_OPEN,
+    // parsed_bracket_close_t
+    PARSED_BRACKET_CLOSE,
+    // parsed_hashtag_t
+    PARSED_HASHTAG,
+    // parsed_exclamation_t
+    PARSED_EXCLAMATION,
     // parsed_newline_t
     PARSED_NEWLINE,
 
     // various payloads
     PARSED_PAYLOAD_reg_reg_reg_opt_shift,
     PARSED_PAYLOAD_rs_rs_imm_opt_shift,
-
+    PARSED_PAYLOAD_literal_t,
+    PARSED_PAYLOAD_xn_t,
+    PARSED_PAYLOAD_reg_xs_simm,
+    PARSED_PAYLOAD_signed_immediate_t,
+ 
     PARSED_LINE,
     PARSED_FILE,
 } parsed_element_kind_t;
@@ -162,11 +252,17 @@ typedef struct parsed_element {
         parsed_register_t reg;
         parsed_identifier_t identifier;
         parsed_immediate_t imm;
+        parsed_signed_immediate_t simm;
+        parsed_literal_t literal;
         parsed_line_t* line;
         parsed_file_t* file;
         parsed_payload_t payload;
         parsed_newline_t newline;
         parsed_comma_t comma;
+        parsed_bracket_open_t bracket_open;
+        parsed_bracket_close_t bracket_close;
+        parsed_hashtag_t hashtag;
+        parsed_exclamation_t exclamation;
     };
 } parsed_element_t;
 
