@@ -1,12 +1,12 @@
-#include "assemble/lexing.h"
 #include "assemble/errors.h"
 #include "assemble/helpers.h"
-#include "common/errors.h"
+#include "assemble/lexing.h"
 #include "assemble/tokens.h"
+#include "common/errors.h"
 
-#include <_string.h>
 #include <ctype.h>
 #include <stdio.h>
+#include <string.h>
 
 lexer_t new_lexer(FILE* file) {
     lexer_t lexer = {
@@ -24,95 +24,95 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
 
     skip_whitespace(lexer, error);
     location_t location = peek_location(lexer);
-    char ch = peek_char(lexer);
+    char ch             = peek_char(lexer);
     switch (ch) {
         case EOF: {
-            token->loc = location;
-            token->type = TOK_EOF;
+            token->loc   = location;
+            token->type  = TOK_EOF;
             token->value = NULL;
             return 0;
         }
         case ',': {
             next_char(lexer);
-            token->loc = location;
-            token->type = COMMA;
+            token->loc   = location;
+            token->type  = COMMA;
             token->value = strdup(",");
             return 0;
         }
         case ':': {
             next_char(lexer);
-            token->loc = location;
-            token->type = COLON;
+            token->loc   = location;
+            token->type  = COLON;
             token->value = strdup(":");
             return 0;
         }
         case '\n': {
             next_char(lexer);
-            token->loc = location;
-            token->type = NEWLINE;
+            token->loc   = location;
+            token->type  = NEWLINE;
             token->value = strdup("\n");
             return 0;
         }
         case '[': {
             next_char(lexer);
-            token->loc = location;
-            token->type = BRACKET_OPEN;
+            token->loc   = location;
+            token->type  = BRACKET_OPEN;
             token->value = strdup("[");
             return 0;
         }
         case ']': {
             next_char(lexer);
-            token->loc = location;
-            token->type = BRACKET_CLOSE;
+            token->loc   = location;
+            token->type  = BRACKET_CLOSE;
             token->value = strdup("]");
             return 0;
         }
         case '#': {
             next_char(lexer);
-            token->loc = location;
-            token->type = HASHTAG;
+            token->loc   = location;
+            token->type  = HASHTAG;
             token->value = strdup("#");
             return 0;
         }
         case '<': {
             next_char(lexer);
-            token->loc = location;
-            token->type = ANGLE_OPEN;
+            token->loc   = location;
+            token->type  = ANGLE_OPEN;
             token->value = strdup("<");
             return 0;
         }
         case '>': {
             next_char(lexer);
-            token->loc = location;
-            token->type = ANGLE_CLOSE;
+            token->loc   = location;
+            token->type  = ANGLE_CLOSE;
             token->value = strdup(">");
             return 0;
         }
         case '|': {
             next_char(lexer);
-            token->loc = location;
-            token->type = BAR;
+            token->loc   = location;
+            token->type  = BAR;
             token->value = strdup("|");
             return 0;
         }
         case '!': {
             next_char(lexer);
-            token->loc = location;
-            token->type = EXCLAMATION;
+            token->loc   = location;
+            token->type  = EXCLAMATION;
             token->value = strdup("!");
             return 0;
         }
         case '{': {
             next_char(lexer);
-            token->loc = location;
-            token->type = CURLY_OPEN;
+            token->loc   = location;
+            token->type  = CURLY_OPEN;
             token->value = strdup("{");
             return 0;
         }
         case '}': {
             next_char(lexer);
-            token->loc = location;
-            token->type = CURLY_CLOSE;
+            token->loc   = location;
+            token->type  = CURLY_CLOSE;
             token->value = strdup("}");
             return 0;
         }
@@ -130,11 +130,11 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
             next_char(lexer);
             ch = peek_char(lexer);
         }
-        phrase[i] = '\0';
-        token->loc = location;
+        phrase[i]      = '\0';
+        token->loc     = location;
         token->loc.end = lexer->next_char_idx;
-        token->type = RAWINT;
-        token->value = strdup(phrase);
+        token->type    = RAWINT;
+        token->value   = strdup(phrase);
         return 0;
     } else if (isalpha(ch) || ch == '_') {
         while (isalnum(ch) || ch == '_') {
@@ -142,31 +142,21 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
             next_char(lexer);
             ch = peek_char(lexer);
         }
-        phrase[i] = '\0';
+        phrase[i]         = '\0';
         token_type_t type = IDENTIFIER;
         struct {
             const char* name;
             token_type_t type;
         } keywords[] = {
-            {"add", ADD}, {"adds", ADDS},
-            {"sub", SUB}, {"subs", SUBS},
-            {"cmp", CMP}, {"cmn", CMN},
-            {"neg", NEG}, {"negs", NEGS},
-            {"and", AND}, {"ands", ANDS},
-            {"bic", BIC}, {"bics", BICS},
-            {"eor", EOR}, {"eon", EON},
-            {"orr", ORR}, {"orn", ORN},
-            {"tst", TST}, {"mvn", MVN},
-            {"mov", MOV}, {"movn", MOVN},
-            {"movk", MOVK}, {"movz", MOVZ},
-            {"madd", MADD}, {"msub", MSUB},
-            {"mul", MUL}, {"mneg", MNEG},
-            {"b", B}, {"br", BR},
-            {"beq", BEQ}, {"bne", BNE},
-            {"bge", BGE}, {"blt", BLT},
-            {"bgt", BGT}, {"ble", BLE},
-            {"bal", BAL},
-            {NULL, IDENTIFIER}
+            {"add", ADD},   {"adds", ADDS}, {"sub", SUB},   {"subs", SUBS},
+            {"cmp", CMP},   {"cmn", CMN},   {"neg", NEG},   {"negs", NEGS},
+            {"and", AND},   {"ands", ANDS}, {"bic", BIC},   {"bics", BICS},
+            {"eor", EOR},   {"eon", EON},   {"orr", ORR},   {"orn", ORN},
+            {"tst", TST},   {"mvn", MVN},   {"mov", MOV},   {"movn", MOVN},
+            {"movk", MOVK}, {"movz", MOVZ}, {"madd", MADD}, {"msub", MSUB},
+            {"mul", MUL},   {"mneg", MNEG}, {"b", B},       {"br", BR},
+            {"beq", BEQ},   {"bne", BNE},   {"bge", BGE},   {"blt", BLT},
+            {"bgt", BGT},   {"ble", BLE},   {"bal", BAL},   {NULL, IDENTIFIER}
         };
         for (int j = 0; keywords[j].name != NULL; j++) {
             if (strcmp(phrase, keywords[j].name) == 0) {
@@ -174,10 +164,10 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
                 break;
             }
         }
-        token->loc = location;
+        token->loc     = location;
         token->loc.end = lexer->next_char_idx;
-        token->type = type;
-        token->value = strdup(phrase);
+        token->type    = type;
+        token->value   = strdup(phrase);
         return 0;
     }
 

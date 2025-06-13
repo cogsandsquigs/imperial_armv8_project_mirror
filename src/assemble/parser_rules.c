@@ -2,9 +2,13 @@
 #include "assemble/parser.h"
 #include "assemble/parser_helpers.h"
 #include "assemble/rules_arith_logic.h"
+#include "assemble/rules_branch.h"
+#include "assemble/rules_load_store.h"
+#include "assemble/rules_special.h"
 #include "assemble/tokens.h"
 #include "common/errors.h"
 #include "common/stack.h"
+
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -181,7 +185,12 @@ void add_rules_to_parser(parser_t* parser) {
     add_rule(parser, newline_eater_rule);
     add_rule(parser, token_promoter_rule);
     add_rule(parser, shift_parser_rule);
+
     //  add_rule(parser, rs_rs_imm_with_shift_rule);
     // NOTE: ^ Now in `rules_arith_logic.h`
+
     add_arith_logic_rules_to_parser(parser);
+    add_load_store_rules(parser);
+    add_special_rules(parser);
+    add_branch_rules(parser);
 }
