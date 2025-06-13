@@ -22,7 +22,7 @@ lexer_t new_lexer(FILE* file) {
 /// Gets the next token from the lexer.
 int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
 
-    skip_whitespace(lexer, error);
+    skip_whitespace_not_new_line(lexer, error);
     location_t location = peek_location(lexer);
     char ch = peek_char(lexer);
     switch (ch) {
