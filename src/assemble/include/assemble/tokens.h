@@ -61,6 +61,7 @@ typedef enum token_type {
      *********/
 
     COMMA,
+    DOT,
     COLON,
     NEWLINE,
     BRACKET_OPEN,

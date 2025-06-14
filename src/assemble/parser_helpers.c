@@ -91,6 +91,51 @@ parsed_shift_t* coerce_to_parsed_shift_t(parsed_element_t* elem) {
     return &(elem->shift);
 }
 
+rs_rs_imm_opt_shift_t* coerce_to_rs_rs_imm_opt_shift_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_PAYLOAD_rs_rs_imm_opt_shift) {
+        return nullptr;
+    }
+
+    return &(elem->payload.rs_rs_imm_opt_shift);
+}
+
+reg_reg_reg_opt_shift_t*
+coerce_to_reg_reg_reg_opt_shift_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_PAYLOAD_reg_reg_reg_opt_shift) {
+        return nullptr;
+    }
+
+    return &(elem->payload.reg_reg_reg_opt_shift);
+}
+
+reg_reg_reg_reg_t* coerce_to_reg_reg_reg_reg_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_PAYLOAD_reg_reg_reg_reg) {
+        return nullptr;
+    }
+
+    return &(elem->payload.reg_reg_reg_reg);
+}
+
+rs_imm_opt_shift_t* coerce_to_rs_imm_opt_shift_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_PAYLOAD_rs_imm_opt_shift) {
+        return nullptr;
+    }
+
+    return &(elem->payload.rs_imm_opt_shift);
+}
+
+reg_reg_opt_shift_t* coerce_to_reg_reg_opt_shift_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_PAYLOAD_reg_reg_opt_shift) {
+        return nullptr;
+    }
+
+    return &(elem->payload.reg_reg_opt_shift);
+}
+
+parsed_element_t* coerce_to_parsed_element_t(parsed_element_t* elem) {
+    return elem;
+}
+
 rule_result_t ruleify(
     rule_result_t (*func)(parsed_element_t*, ...),
     parser_stack_t* stack,

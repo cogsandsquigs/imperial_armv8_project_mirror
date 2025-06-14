@@ -85,7 +85,7 @@ file_builder(parsed_element_t* pet, parsed_file_t* file, parsed_line_t* line) {
     return RULE_MATCHED;
 }
 
-RULEIFY(file_builder, 2, parsed_file_t, parsed_line_t);
+RULEIFY(file_builder, 2, parsed_file_t, parsed_line_t)
 
 // if we have a [file, newline] eat the extra newline
 static rule_result_t
@@ -106,7 +106,7 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
         case IDENTIFIER: {
             element->kind                = PARSED_IDENTIFIER;
             element->identifier.location = token->loc;
-            element->identifier.name     = token->value;
+            element->identifier.name     = strdup(token->value);
             break;
         }
         case REGISTER: {
@@ -138,6 +138,12 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
             element->newline = token->loc;
             break;
         }
+        case DOT: {
+            element->kind = PARSED_DOT;
+            element->dot  = token->loc;
+            break;
+        }
+
         default: {
             return RULE_FAILED;
         }
@@ -146,6 +152,37 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
 }
 
 RULEIFY(token_promoter, 1, token_t)
+
+// Take instructions, directives, and labels into lines
+static rule_result_t
+line_promoter(parsed_element_t* pet, parsed_element_t* elem) {
+    pet->line = (parsed_line_t*)malloc(sizeof(parsed_line_t));
+    pet->kind = PARSED_LINE;
+    switch (elem->kind) {
+        case PARSED_ELEMENT_INSTRUCTION: {
+            pet->line->kind        = PARSED_INSTRUCTION;
+            pet->line->instruction = pet->instruction;
+            break;
+        }
+        case PARSED_ELEMENT_DIRECTIVE: {
+            pet->line->kind      = PARSED_DIRECTIVE;
+            pet->line->directive = elem->directive;
+            break;
+        }
+        case PARSED_ELEMENT_LABEL: {
+            pet->line->kind  = PARSED_LABEL;
+            pet->line->label = elem->label;
+            break;
+        }
+        default: {
+            free(pet->line);
+            return RULE_FAILED;
+        }
+    }
+    return RULE_MATCHED;
+}
+
+RULEIFY(line_promoter, 1, parsed_element_t)
 
 // Actual Rules
 //
@@ -184,6 +221,7 @@ void add_rules_to_parser(parser_t* parser) {
     add_rule(parser, file_builder_rule);
     add_rule(parser, newline_eater_rule);
     add_rule(parser, token_promoter_rule);
+    add_rule(parser, line_promoter_rule);
     add_rule(parser, shift_parser_rule);
 
     //  add_rule(parser, rs_rs_imm_with_shift_rule);

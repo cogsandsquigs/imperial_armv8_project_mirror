@@ -4,6 +4,7 @@
 #include "assemble/location.h"
 #include "assemble/tokens.h"
 #include "common/instructions.h"
+#include <stddef.h>
 #include <stdint.h>
 
 typedef struct parsed_register {
@@ -11,6 +12,8 @@ typedef struct parsed_register {
     int reg_idx;
     location_t location;
 } parsed_register_t;
+
+typedef parsed_register_t parsed_payload_xn_t;
 
 typedef struct parsed_immediate {
     bool is_signed;
@@ -21,10 +24,10 @@ typedef struct parsed_immediate {
     location_t location;
 } parsed_immediate_t;
 
-typedef struct parsed_signed_immediate {
+typedef struct parsed_payload_signed_immediate {
     int64_t value;
     location_t location;
-} parsed_signed_immediate_t;
+} parsed_payload_signed_immediate_t;
 
 typedef struct parsed_literal {
     int64_t value;
@@ -42,6 +45,7 @@ typedef location_t parsed_bracket_open_t;
 typedef location_t parsed_bracket_close_t;
 typedef location_t parsed_hashtag_t;
 typedef location_t parsed_exclamation_t;
+typedef location_t parsed_dot_t;
 
 typedef struct parsed_shift {
     shift_t shift_type;
@@ -67,14 +71,39 @@ typedef struct reg_reg_reg_opt_shift {
     parsed_shift_t shift;
 } reg_reg_reg_opt_shift_t;
 
-// <Rt>, [<Xn|SP>], #<simm> (post-index)
+// <Rn|SP>, #<imm>{, lsl #(0|12)}
+typedef struct rs_imm_opt_shift {
+    parsed_register_t rn;
+    parsed_immediate_t imm;
+    bool has_shift;
+    parsed_shift_t shift;
+} rs_imm_opt_shift_t;
+
+// <Rn>, <Rm>{, <shift> #<imm>}
+typedef struct reg_reg_opt_shift {
+    parsed_register_t rn;
+    parsed_register_t rm;
+    bool has_shift;
+    parsed_shift_t shift;
+} reg_reg_opt_shift_t;
+
+typedef struct reg_reg_reg_reg {
+    parsed_register_t rd;
+    parsed_register_t rn;
+    parsed_register_t rm;
+    parsed_register_t ra;
+} reg_reg_reg_reg_t;
+
 // <Rt>, [<Xn|SP>, #<simm>]! (pre-index)
-typedef struct reg_xs_simm {
+typedef struct reg_xs_simm_preindex {
     parsed_register_t rt;
     parsed_register_t xs;
-    parsed_signed_immediate_t simm;
+    parsed_payload_signed_immediate_t simm;
     bool is_post_index;
-} reg_xs_simm_t;
+} reg_xs_simm_preindex_t;
+
+// <Rt>, [<Xn|SP>], #<simm> (post-index)
+typedef reg_xs_simm_preindex_t reg_xs_simm_postindex_t;
 
 // <Rt>, [<Xn|SP>{, #<imm>}]
 typedef struct reg_xs_opt_offset {
@@ -106,6 +135,44 @@ typedef struct parsed_add_family_instruction {
     };
 } parsed_add_family_instruction_t;
 
+typedef struct parsed_madd_msub_instruction {
+    token_type_t opcode;
+    reg_reg_reg_reg_t payload;
+} parsed_madd_msub_instruction_t;
+
+typedef struct parsed_mul_mneg_instruction {
+    token_type_t opcode;
+    reg_reg_reg_opt_shift_t payload;
+} parsed_mul_mneg_instruction_t;
+
+typedef struct parsed_and_family_instruction {
+    token_type_t opcode;
+    reg_reg_reg_opt_shift_t payload;
+} parsed_and_family_instruction_t;
+
+typedef struct parsed_cmp_neg_family_instruction {
+    token_type_t opcode;
+    bool is_immediate_form;
+    union {
+        rs_imm_opt_shift_t imm_form;
+        reg_reg_opt_shift_t reg_form;
+    };
+} parsed_cmp_neg_family_instruction_t;
+
+typedef struct parsed_tst_family_instruction {
+    reg_reg_opt_shift_t payload;
+} parsed_tst_family_instruction_t;
+
+typedef struct parsed_movk_family_instruction {
+    token_type_t opcode;
+    rs_imm_opt_shift_t payload;
+} parsed_movk_family_instruction_t;
+
+typedef struct parsed_mov_movn_instruction {
+    token_type_t opcode;
+    reg_reg_opt_shift_t payload;
+} parsed_mov_movn_instruction_t;
+
 // add the rest of the instruction variants here
 
 typedef struct parsed_b_family_instruction {
@@ -119,49 +186,67 @@ typedef struct parsed_br_instruction {
 
 typedef struct parsed_str_ldr_instruction {
     token_type_t opcode;
+    enum {
+        PREINDEX,
+        POSTINDEX,
+        REG_WITH_UNSIGNED_OFFSET,
+        REG_OFFSET,
+        LITERAL_FORM
+    } kind;
     union {
-        reg_xs_simm_t post_or_preindex_form;
-        reg_xs_opt_offset_t offset_form;
+        reg_xs_simm_preindex_t preindex_form;
+        reg_xs_simm_postindex_t postindex_form;
+        reg_xs_opt_offset_t unsigned_offset_form;
         reg_xs_xreg_t reg_form;
         reg_literal_t literal_form; // literal form is only for ldr!!
     };
 } parsed_str_ldr_instruction_t;
 
-typedef struct parsed_int_instruction {
-    parsed_signed_immediate_t simm;
-} parsed_int_instruction_t;
-
 typedef struct parsed_instruction {
     token_type_t opcode;
     union {
         parsed_add_family_instruction_t add_family_instruction;
+        parsed_cmp_neg_family_instruction_t cmp_neg_family_instruction;
+        parsed_and_family_instruction_t and_family_instruction;
+        parsed_tst_family_instruction_t tst_family_instruction;
+        parsed_b_family_instruction_t b_family_instruction;
+        parsed_br_instruction_t br_instruction;
+        parsed_str_ldr_instruction_t str_ldr_instruction;
+        parsed_movk_family_instruction_t movk_family_instruction;
+        parsed_mov_movn_instruction_t mov_movn_instruction;
+        parsed_madd_msub_instruction_t madd_msub_instruction;
+        parsed_mul_mneg_instruction_t mul_mneg_instruction;
     };
     location_t location;
 } parsed_instruction_t;
 
 typedef union parsed_payload {
+    reg_reg_reg_reg_t reg_reg_reg_reg;
     rs_rs_imm_opt_shift_t rs_rs_imm_opt_shift;
     reg_reg_reg_opt_shift_t reg_reg_reg_opt_shift;
+    rs_imm_opt_shift_t rs_imm_opt_shift;
+    reg_reg_opt_shift_t reg_reg_opt_shift;
     parsed_literal_t literal;
     parsed_register_t reg;
-    reg_xs_simm_t reg_xs_simm;
-    reg_xs_opt_offset_t reg_xs_opt_offset;
-    reg_xs_xreg_t reg_xs_xreg;
-    reg_literal_t reg_literal;
-    parsed_signed_immediate_t simm;
+    reg_xs_simm_preindex_t addr_reg_xs_simm_preindex;
+    reg_xs_simm_postindex_t addr_reg_xs_simm_postindex;
+    reg_xs_opt_offset_t addr_reg_xs_opt_offset;
+    reg_xs_xreg_t addr_reg_xs_xreg;
+    reg_literal_t addr_reg_literal;
+    parsed_payload_signed_immediate_t simm;
 } parsed_payload_t;
 
 // ****************
 // *  DIRECTIVES  *
 // ****************
 
-typedef struct int_directive {
+typedef struct parsed_int_directive {
     bool is_signed;
     union {
         int32_t signed_val;
         uint32_t unsigned_val;
     };
-} int_directive_t;
+} parsed_int_directive_t;
 
 typedef enum directive {
     DIR_INT,
@@ -170,7 +255,7 @@ typedef enum directive {
 typedef struct parsed_directive {
     directive_t directive;
     union {
-        int_directive_t int_directive;
+        parsed_int_directive_t int_directive;
     };
 } parsed_directive_t;
 
@@ -231,15 +316,27 @@ typedef enum parsed_element_kind {
     PARSED_EXCLAMATION,
     // parsed_newline_t
     PARSED_NEWLINE,
+    PARSED_DOT,
 
     // various payloads
+    PARSED_PAYLOAD_reg_reg_reg_reg,
     PARSED_PAYLOAD_reg_reg_reg_opt_shift,
     PARSED_PAYLOAD_rs_rs_imm_opt_shift,
+    PARSED_PAYLOAD_reg_reg_opt_shift,
+    PARSED_PAYLOAD_rs_imm_opt_shift,
     PARSED_PAYLOAD_literal_t,
     PARSED_PAYLOAD_xn_t,
-    PARSED_PAYLOAD_reg_xs_simm,
+    PARSED_PAYLOAD_reg_xs_simm_preindex,
+    PARSED_PAYLOAD_reg_xs_simm_postindex,
+    PARSED_PAYLOAD_reg_xs_opt_shift_unsigned_offset,
+    PARSED_PAYLOAD_reg_xs_xm_register_offset,
+    PARSED_PAYLOAD_reg_literal_ldr,
     PARSED_PAYLOAD_signed_immediate_t,
- 
+
+    PARSED_ELEMENT_INSTRUCTION,
+    PARSED_ELEMENT_DIRECTIVE,
+    PARSED_ELEMENT_LABEL,
+
     PARSED_LINE,
     PARSED_FILE,
 } parsed_element_kind_t;
@@ -252,7 +349,7 @@ typedef struct parsed_element {
         parsed_register_t reg;
         parsed_identifier_t identifier;
         parsed_immediate_t imm;
-        parsed_signed_immediate_t simm;
+        parsed_payload_signed_immediate_t simm;
         parsed_literal_t literal;
         parsed_line_t* line;
         parsed_file_t* file;
@@ -263,6 +360,10 @@ typedef struct parsed_element {
         parsed_bracket_close_t bracket_close;
         parsed_hashtag_t hashtag;
         parsed_exclamation_t exclamation;
+        parsed_instruction_t instruction;
+        parsed_directive_t directive;
+        parsed_identifier_t label;
+        parsed_dot_t dot;
     };
 } parsed_element_t;
 

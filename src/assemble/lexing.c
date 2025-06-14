@@ -1,6 +1,6 @@
+#include "assemble/lexing.h"
 #include "assemble/errors.h"
 #include "assemble/helpers.h"
-#include "assemble/lexing.h"
 #include "assemble/tokens.h"
 #include "common/errors.h"
 
@@ -37,6 +37,13 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
             token->loc   = location;
             token->type  = COMMA;
             token->value = strdup(",");
+            return 0;
+        }
+        case '.': {
+            next_char(lexer);
+            token->loc   = location;
+            token->type  = DOT;
+            token->value = strdup(".");
             return 0;
         }
         case ':': {
