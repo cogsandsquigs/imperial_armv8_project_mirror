@@ -2,7 +2,13 @@
 #include "assemble/parser.h"
 #include "assemble/parser_helpers.h"
 #include "assemble/tokens.h"
+#include "common/errors.h"
+#include "common/stack.h"
+#include <ctype.h>
 #include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static rule_result_t reg_reg_reg_reg(
     parsed_element_t* pet,

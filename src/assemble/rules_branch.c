@@ -28,6 +28,7 @@ static rule_result_t literal(
     parsed_literal_t* literal,
     parsed_newline_t* _newline
 ) {
+    if (pet->token.type != BR) {return RULE_FAILED;}
     UNUSED(_newline);
     pet->kind            = PARSED_PAYLOAD_literal_t;
     pet->payload.literal = *literal;
