@@ -31,6 +31,13 @@ parsed_immediate_t* coerce_to_parsed_immediate_t(parsed_element_t* elem);
 parsed_comma_t* coerce_to_parsed_comma_t(parsed_element_t* elem);
 parsed_newline_t* coerce_to_parsed_newline_t(parsed_element_t* elem);
 parsed_shift_t* coerce_to_parsed_shift_t(parsed_element_t* elem);
+parsed_element_t* coerce_to_parsed_element_t(parsed_element_t* elem);
+rs_rs_imm_opt_shift_t* coerce_to_rs_rs_imm_opt_shift_t(parsed_element_t* elem);
+reg_reg_reg_opt_shift_t*
+coerce_to_reg_reg_reg_opt_shift_t(parsed_element_t* elem);
+rs_imm_opt_shift_t* coerce_to_rs_imm_opt_shift_t(parsed_element_t* elem);
+reg_reg_opt_shift_t* coerce_to_reg_reg_opt_shift_t(parsed_element_t* elem);
+reg_reg_reg_reg_t* coerce_to_reg_reg_reg_reg_t(parsed_element_t* elem);
 
 rule_result_t ruleify(
     rule_result_t (*func)(parsed_element_t*, ...),
