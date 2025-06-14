@@ -1,8 +1,8 @@
 # Set shell
 SHELL := $(shell which bash)
 
-CC ?= clang 
-CFLAGS ?= -Wall -Wextra -Wpedantic -Wno-packed-bitfield-compat -g -std=c23 -O0
+CC := clang 
+CFLAGS := -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Wconversion -g -std=c23 -O0
 LD := $(CC)
 LFLAGS := -lc
 

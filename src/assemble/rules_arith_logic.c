@@ -481,6 +481,8 @@ void add_arith_logic_rules_to_parser(parser_t* parser) {
     add_rule(parser, rs_imm_no_shift_rule);
     add_rule(parser, reg_reg_reg_with_shift_rule);
     add_rule(parser, reg_reg_reg_no_shift_rule);
+    add_rule(parser, reg_reg_with_shift_rule);
+    add_rule(parser, reg_reg_no_shift_rule);
     add_rule(parser, add_family_reg_rule);
     add_rule(parser, add_family_imm_rule);
     add_rule(parser, cmp_neg_family_reg_rule);

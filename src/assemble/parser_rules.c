@@ -8,6 +8,7 @@
 #include "assemble/rules_special.h"
 #include "assemble/tokens.h"
 
+#include <ctype.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
@@ -51,21 +52,47 @@ newline_eater(parsed_element_t* pet, parsed_file_t* file, token_t* tok) {
 
 RULEIFY(newline_eater, 2, parsed_file_t, token_t)
 
+static int parse_register(const char* input, bool* is_64bit, int* idx) {
+    size_t len = strlen(input);
+    if (len != 2 && len != 3) {
+        return 1;
+    }
+    switch (*input) {
+        case 'x': {
+            *is_64bit = true;
+            break;
+        }
+        case 'w': {
+            *is_64bit = false;
+            break;
+        }
+        default: {
+            return 1;
+        }
+    }
+    if (isdigit(*(input + 1)) && (len == 2 || isdigit(*(input + 2)))) {
+        *idx = (int)strtol(input + 1, nullptr, 10); // NOLINT
+        return 0;
+    }
+    return 1;
+}
+
 // convert some tokens to higher forms
 static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
     switch (token->type) {
         case IDENTIFIER: {
+            // check to see if we actually have a register
+            if (parse_register(
+                    token->value, &(element->reg.is_64bit),
+                    &(element->reg.reg_idx)
+                ) == 0) {
+                element->kind         = PARSED_REGISTER;
+                element->reg.location = token->loc;
+                break;
+            }
             element->kind                = PARSED_IDENTIFIER;
             element->identifier.location = token->loc;
             element->identifier.name     = strdup(token->value);
-            break;
-        }
-        case REGISTER: {
-            element->kind         = PARSED_REGISTER;
-            element->reg.location = token->loc;
-            element->reg.is_64bit =
-                (bool)(*(token->value) == 'x' || *(token->value) == 'X');
-            element->reg.reg_idx = (int)strtol(token->value + 1, nullptr, 0);
             break;
         }
         case IMMEDIATE: {

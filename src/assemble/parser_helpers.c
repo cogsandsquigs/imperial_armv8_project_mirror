@@ -142,14 +142,15 @@ rule_result_t ruleify(
     ...
 ) {
     va_list args;
+    va_start(args, n);
     void* result[16] = {nullptr}; // NOLINT
     if (n > 16) {                 // NOLINT
         PANIC("too big n!");
     }
     if (n > (int)stack->len) {
+        va_end(args);
         return RULE_FAILED;
     }
-    va_start(args, n);
     for (int i = 0; i < n; i++) {
         parsed_element_t* stack_pull =
             (parsed_element_t*)stack_get_at(stack, n - i - 1);

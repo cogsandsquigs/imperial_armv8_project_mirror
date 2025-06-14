@@ -63,7 +63,10 @@ int parse_line(parser_t* parser, parsed_line_t* line) {
             rule_result         = RULE_FAILED;
             parser_rule_t* curr = parser->head;
             while (curr != nullptr) {
-                rule_result &= curr->func(&(parser->stack));
+                rule_result = curr->func(&(parser->stack));
+                if (rule_result == RULE_MATCHED) {
+                    break;
+                }
                 curr = curr->next;
             }
         } while (rule_result == RULE_MATCHED);
@@ -84,11 +87,11 @@ int parse_line(parser_t* parser, parsed_line_t* line) {
 
     // just read an EOF; push a newline token onto the stack if there isn't
     // already one to signify the end
-    parsed_element_t* newline_elem =
+    parsed_element_t* possible_newline_elem =
         stack_get_at(&(parser->stack), parser->stack.len);
-    if (newline_elem) {
-        if ((int)newline_elem->kind != NEWLINE &&
-            newline_elem->kind != PARSED_NEWLINE) {
+    if (possible_newline_elem) {
+        if ((int)possible_newline_elem->kind != NEWLINE &&
+            possible_newline_elem->kind != PARSED_NEWLINE) {
             token.type = NEWLINE;
             parsed_element_t* newline_elem =
                 (parsed_element_t*)malloc(sizeof(parsed_element_t));
@@ -103,7 +106,10 @@ int parse_line(parser_t* parser, parsed_line_t* line) {
         rule_result         = RULE_FAILED;
         parser_rule_t* curr = parser->head;
         while (curr != nullptr) {
-            rule_result &= curr->func(&(parser->stack));
+            rule_result = curr->func(&(parser->stack));
+            if (rule_result == RULE_MATCHED) {
+                break;
+            }
             curr = curr->next;
         }
         // if we have a line to pull, pull it!

@@ -11,7 +11,6 @@ typedef enum token_type {
 
     IMMEDIATE,
     RAWINT,
-    REGISTER,
     IDENTIFIER,
 
     /*************
