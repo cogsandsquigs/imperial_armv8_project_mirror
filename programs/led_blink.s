@@ -19,9 +19,9 @@ led_off:
     str w2, [x0, #0x28]
     str w1, [x0, #0x28]
     ldr x3, delay_value
-delay_loop_1:
+delay_loop_2:
     subs x3, x3, #1
-    b.ne delay_loop_1
+    b.ne delay_loop_2
     b led_on
 //int values
 gpio_fsel0:
