@@ -8,31 +8,33 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-int new_asm_output(int fd, asm_output_t* output) {
+int new_asm_output(int file_descriptor, asm_output_t* output) {
     // can't pull this on 0, 1 or 2
-    if (fd < 3) {
+    if (file_descriptor < 3) {
         PANIC("invalid file passed");
     }
-    TRY_NOPTR(ftruncate(fd, ARRAY_DEFAULT_CAPACITY * sizeof(instruction_t)));
+    TRY_NOPTR(ftruncate(
+        file_descriptor, ARRAY_DEFAULT_CAPACITY * sizeof(instruction_t)
+    ));
     instruction_t* output_ptr = mmap(
         nullptr, ARRAY_DEFAULT_CAPACITY * sizeof(instruction_t),
-        PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0
+        PROT_READ | PROT_WRITE, MAP_SHARED, file_descriptor, 0
     );
     if (!output_ptr) {
         return -1;
     }
-    output->output = output_ptr;
-    output->cap    = ARRAY_DEFAULT_CAPACITY;
-    output->len    = 0;
-    output->fd     = fd;
+    output->output          = output_ptr;
+    output->cap             = ARRAY_DEFAULT_CAPACITY;
+    output->len             = 0;
+    output->file_descriptor = file_descriptor;
     return 0;
 }
 
 int append_instruction(asm_output_t* output, instruction_t instruction) {
     if (output->cap == output->len) {
-        TRY_NOPTR(
-            ftruncate(output->fd, output->cap * sizeof(instruction_t) * 2)
-        );
+        TRY_NOPTR(ftruncate(
+            output->file_descriptor, output->cap * sizeof(instruction_t) * 2
+        ));
 #ifdef __APPLE__
         TRY_NOPTR(munmap(output->output, output->cap * sizeof(instruction_t)));
         output->output = mmap(
@@ -48,7 +50,7 @@ int append_instruction(asm_output_t* output, instruction_t instruction) {
             output->cap * sizeof(instruction_t) * 2, MREMAP_MAYMOVE
         );
 #else
-#error "this is a bad platform
+#error "this is a bad platform"
 #endif
         if (!output) {
             return -1;

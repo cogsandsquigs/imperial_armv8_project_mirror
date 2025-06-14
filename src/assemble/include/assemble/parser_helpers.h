@@ -12,12 +12,15 @@
 //
 // Invoke this as RULEIFY(f, n, alpha_t, beta_t, ...)
 #define RULEIFY(f, n, ...)                                                     \
-    rule_result_t M_CONCAT(f, _rule)(parser_stack_t * stack) {                 \
+    rule_result_t M_CONCAT(f, _rule_func)(parser_stack_t * stack) {            \
         return ruleify(                                                        \
             (rule_result_t (*)(parsed_element_t*, ...))f, stack, n,            \
             MAP16(TO_COERCE, __VA_ARGS__)                                      \
         );                                                                     \
-    }
+    }                                                                          \
+    const parser_rule_entry_t M_CONCAT(                                        \
+        f, _rule                                                               \
+    ) = {.length = n, .func = M_CONCAT(f, _rule_func)};
 
 #include "assemble/parsed_content.h"
 #include "assemble/parser.h"
@@ -38,6 +41,11 @@ coerce_to_reg_reg_reg_opt_shift_t(parsed_element_t* elem);
 rs_imm_opt_shift_t* coerce_to_rs_imm_opt_shift_t(parsed_element_t* elem);
 reg_reg_opt_shift_t* coerce_to_reg_reg_opt_shift_t(parsed_element_t* elem);
 reg_reg_reg_reg_t* coerce_to_reg_reg_reg_reg_t(parsed_element_t* elem);
+
+typedef struct parser_rule_entry {
+    int length;
+    rule_result_t (*func)(parser_stack_t*);
+} parser_rule_entry_t;
 
 rule_result_t ruleify(
     rule_result_t (*func)(parsed_element_t*, ...),

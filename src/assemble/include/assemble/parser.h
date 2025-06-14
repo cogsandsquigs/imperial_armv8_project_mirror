@@ -13,19 +13,25 @@ typedef enum rule_result {
     RULE_FAILED  = 1,
 } rule_result_t;
 
+typedef struct parser_rule parser_rule_t;
+typedef struct parser_rule {
+    rule_result_t (*func)(parser_stack_t*);
+    int length;
+    parser_rule_t* next;
+} parser_rule_t;
+
 typedef struct parser {
     lexer_t lexer;
     parser_stack_t stack;
-    rule_result_t (**rules)(parser_stack_t*);
-    size_t nrules;
-    size_t caprules;
+    parser_rule_t* head;
 } parser_t;
 
-void add_rule(parser_t* parser, rule_result_t (*rule)(parser_stack_t*));
+typedef struct parser_rule_entry parser_rule_entry_t;
+void add_rule(parser_t* parser, parser_rule_entry_t entry);
 
 parser_t new_parser(FILE* input);
 
 // TODO: better error feedback
-int parse(parser_t parser, parsed_file_t* file);
+int parse_line(parser_t* parser, parsed_line_t* line);
 
 #endif // !ASSEMBLE_PARSER_H

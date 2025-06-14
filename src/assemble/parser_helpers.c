@@ -6,7 +6,6 @@
 #include "common/stack.h"
 #include <stdarg.h>
 #include <stdlib.h>
-#include <string.h>
 
 static void free_parsed_elem_no_content(parsed_element_t* elem) {
     if ((int)elem->kind < TOKEN_TYPE_MAX) {
@@ -77,11 +76,11 @@ parsed_comma_t* coerce_to_parsed_comma_t(parsed_element_t* elem) {
     return &(elem->token.loc);
 }
 parsed_newline_t* coerce_to_parsed_newline_t(parsed_element_t* elem) {
-    if ((token_type_t)elem->kind != NEWLINE) {
+    if (elem->kind != PARSED_NEWLINE) {
         return nullptr;
     }
 
-    return &(elem->token.loc);
+    return &(elem->newline);
 }
 parsed_shift_t* coerce_to_parsed_shift_t(parsed_element_t* elem) {
     if (elem->kind != PARSED_SHIFT) {
@@ -143,30 +142,38 @@ rule_result_t ruleify(
     ...
 ) {
     va_list args;
-    va_start(args, n);
-    void* result[16];
-    if (n > 16) {
+    void* result[16] = {nullptr}; // NOLINT
+    if (n > 16) {                 // NOLINT
         PANIC("too big n!");
     }
+    if (n > (int)stack->len) {
+        return RULE_FAILED;
+    }
+    va_start(args, n);
     for (int i = 0; i < n; i++) {
         parsed_element_t* stack_pull =
             (parsed_element_t*)stack_get_at(stack, n - i - 1);
         if (!stack_pull) {
+            va_end(args);
             return RULE_FAILED;
         }
         void* (*convert)(parsed_element_t*) =
             va_arg(args, void* (*)(parsed_element_t*));
+
         result[i] = convert(stack_pull);
         if (!result[i]) {
+            va_end(args);
             return RULE_FAILED;
         }
     }
+    va_end(args);
     parsed_element_t* pet = (parsed_element_t*)malloc(sizeof(parsed_element_t));
     // no nice way to unpack from array to variadic function, so we just do this
     if (func(
             pet, result[0], result[1], result[2], result[3], result[4],
-            result[5], result[6], result[7], result[8], result[9], result[10],
-            result[11], result[12], result[13], result[14], result[15]
+            result[5], result[6], result[7], result[8], result[9], // NOLINT
+            result[10], result[11], result[12], result[13],        // NOLINT
+            result[14], result[15]                                 // NOLINT
         ) == RULE_FAILED) {
         free(pet);
         return RULE_FAILED;

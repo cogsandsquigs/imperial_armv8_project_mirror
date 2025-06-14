@@ -4,62 +4,13 @@
 #include "assemble/rules_arith_logic.h"
 #include "assemble/rules_branch.h"
 #include "assemble/rules_load_store.h"
+#include "assemble/rules_move.h"
 #include "assemble/rules_special.h"
 #include "assemble/tokens.h"
-#include "common/errors.h"
-#include "common/stack.h"
 
-#include <ctype.h>
 #include <stdarg.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// helper function to see if patterns match
-// matches in the reverse! order as the stack pops!!
-// so if you think we just parsed an identifier then a number, you should call
-// does_stack_match(.., 2, PARSED_IDENTIFIER, PARSED_IMMEDIATE)
-static bool does_stack_match(parser_stack_t* stack, size_t nkinds, ...) {
-    va_list args;
-    if (nkinds > stack->len) {
-        return false;
-    }
-    va_start(args, nkinds);
-    for (size_t i = 0; i < nkinds; i++) {
-        parsed_element_kind_t kind = va_arg(args, parsed_element_kind_t);
-        parsed_element_t* element =
-            (parsed_element_t*)stack_get_at(stack, nkinds - i - 1);
-        if (element->kind != kind) {
-            va_end(args);
-            return false;
-        }
-    }
-    va_end(args);
-    return true;
-}
-
-static void free_parsed_elem(parsed_element_t* elem) {
-    if ((int)elem->kind < TOKEN_TYPE_MAX) {
-        // tis a token
-        free(elem->token.value);
-    } else {
-        switch (elem->kind) {
-
-            case PARSED_IDENTIFIER: {
-                free(elem->identifier.name);
-                break;
-            }
-            case PARSED_LINE:
-            case PARSED_FILE: {
-                PANIC("you shouldn't be free_parsed_elem'ing this");
-            }
-            default: {
-                break;
-            }
-        }
-    }
-    free(elem);
-}
 
 // ****************
 // *  BASE RULES  *
@@ -188,10 +139,10 @@ RULEIFY(line_promoter, 1, parsed_element_t)
 //
 static rule_result_t shift_parser(
     parsed_element_t* pet,
-    parsed_identifier_t* id,
+    parsed_identifier_t* identifier,
     parsed_immediate_t* imm
 ) {
-    char* shift_name   = id->name;
+    char* shift_name   = identifier->name;
     shift_t shift_type = SHIFT_LSL;
     if (strcmp(shift_name, "lsl") == 0) {
         shift_type = SHIFT_LSL;
@@ -208,8 +159,9 @@ static rule_result_t shift_parser(
     pet->kind             = PARSED_SHIFT;
     pet->shift.shift_type = shift_type;
     // TODO: bounds-check these
-    pet->shift.distance = imm->is_signed ? imm->signed_val : imm->unsigned_val;
-    pet->shift.location = id->location;
+    pet->shift.distance =
+        (int)imm->is_signed ? imm->signed_val : (int64_t)imm->unsigned_val;
+    pet->shift.location = identifier->location;
 
     return RULE_MATCHED;
 }
@@ -230,5 +182,6 @@ void add_rules_to_parser(parser_t* parser) {
     add_arith_logic_rules_to_parser(parser);
     add_load_store_rules(parser);
     add_special_rules(parser);
+    add_move_rules(parser);
     add_branch_rules(parser);
 }

@@ -97,10 +97,10 @@ static reg_literal_t* coerce_to_reg_literal_t(parsed_element_t* elem) {
 
 static rule_result_t reg_xs_simm_postindex(
     parsed_element_t* pet,
-    parsed_register_t* rt,
+    parsed_register_t* reg_t,
     parsed_comma_t* _comma1,
     parsed_bracket_open_t* _openbr,
-    parsed_register_t* xs,
+    parsed_register_t* reg_xs,
     parsed_bracket_close_t* _closebr,
     parsed_comma_t* _comma2,
     parsed_hashtag_t* _hashtag,
@@ -114,8 +114,8 @@ static rule_result_t reg_xs_simm_postindex(
     UNUSED(_hashtag);
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_reg_xs_simm_postindex;
-    pet->payload.addr_reg_xs_simm_postindex.rt   = *rt;
-    pet->payload.addr_reg_xs_simm_postindex.xs   = *xs;
+    pet->payload.addr_reg_xs_simm_postindex.rt   = *reg_t;
+    pet->payload.addr_reg_xs_simm_postindex.xs   = *reg_xs;
     pet->payload.addr_reg_xs_simm_postindex.simm = *simm;
 
     return RULE_MATCHED;
@@ -137,10 +137,10 @@ RULEIFY(
 
 static rule_result_t reg_xs_simm_preindex(
     parsed_element_t* pet,
-    parsed_register_t* rt,
+    parsed_register_t* reg_t,
     parsed_comma_t* _comma1,
     parsed_bracket_open_t* _openbr,
-    parsed_register_t* xs,
+    parsed_register_t* reg_xs,
     parsed_comma_t* _comma2,
     parsed_hashtag_t* _hashtag,
     parsed_payload_signed_immediate_t* simm,
@@ -156,8 +156,8 @@ static rule_result_t reg_xs_simm_preindex(
     UNUSED(_exclamation);
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_reg_xs_simm_preindex;
-    pet->payload.addr_reg_xs_simm_preindex.rt   = *rt;
-    pet->payload.addr_reg_xs_simm_preindex.xs   = *xs;
+    pet->payload.addr_reg_xs_simm_preindex.rt   = *reg_t;
+    pet->payload.addr_reg_xs_simm_preindex.xs   = *reg_xs;
     pet->payload.addr_reg_xs_simm_preindex.simm = *simm;
 
     return RULE_MATCHED;
@@ -180,10 +180,10 @@ RULEIFY(
 
 static rule_result_t reg_xs_with_offset(
     parsed_element_t* pet,
-    parsed_register_t* rt,
+    parsed_register_t* reg_t,
     parsed_comma_t* _comma1,
     parsed_bracket_open_t* _openbr,
-    parsed_register_t* xs,
+    parsed_register_t* reg_xs,
     parsed_comma_t* _comma2,
     parsed_hashtag_t* _hashtag,
     parsed_immediate_t* imm,
@@ -197,8 +197,8 @@ static rule_result_t reg_xs_with_offset(
     UNUSED(_closebr);
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_reg_xs_opt_shift_unsigned_offset;
-    pet->payload.addr_reg_xs_opt_offset.rt         = *rt;
-    pet->payload.addr_reg_xs_opt_offset.xs         = *xs;
+    pet->payload.addr_reg_xs_opt_offset.rt         = *reg_t;
+    pet->payload.addr_reg_xs_opt_offset.xs         = *reg_xs;
     pet->payload.addr_reg_xs_opt_offset.has_offset = true;
     pet->payload.addr_reg_xs_opt_offset.imm        = *imm;
 
@@ -221,10 +221,10 @@ RULEIFY(
 
 static rule_result_t reg_xs(
     parsed_element_t* pet,
-    parsed_register_t* rt,
+    parsed_register_t* reg_t,
     parsed_comma_t* _comma,
     parsed_bracket_open_t* _openbr,
-    parsed_register_t* xs,
+    parsed_register_t* reg_xs,
     parsed_bracket_close_t* _closebr,
     parsed_newline_t* _newline
 ) {
@@ -233,8 +233,8 @@ static rule_result_t reg_xs(
     UNUSED(_closebr);
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_reg_xs_opt_shift_unsigned_offset;
-    pet->payload.addr_reg_xs_opt_offset.rt         = *rt;
-    pet->payload.addr_reg_xs_opt_offset.xs         = *xs;
+    pet->payload.addr_reg_xs_opt_offset.rt         = *reg_t;
+    pet->payload.addr_reg_xs_opt_offset.xs         = *reg_xs;
     pet->payload.addr_reg_xs_opt_offset.has_offset = false;
 
     return RULE_MATCHED;
@@ -253,12 +253,12 @@ RULEIFY(
 
 static rule_result_t reg_xs_xreg(
     parsed_element_t* pet,
-    parsed_register_t* rt,
+    parsed_register_t* reg_t,
     parsed_comma_t* _comma1,
     parsed_bracket_open_t* _openbr,
-    parsed_register_t* xs,
+    parsed_register_t* reg_xs,
     parsed_comma_t* _comma2,
-    parsed_register_t* xm,
+    parsed_register_t* reg_xm,
     parsed_bracket_close_t* _closebr,
     parsed_newline_t* _newline
 ) {
@@ -268,9 +268,9 @@ static rule_result_t reg_xs_xreg(
     UNUSED(_closebr);
     UNUSED(_newline);
     pet->kind                        = PARSED_PAYLOAD_reg_xs_xm_register_offset;
-    pet->payload.addr_reg_xs_xreg.rt = *rt;
-    pet->payload.addr_reg_xs_xreg.xs = *xs;
-    pet->payload.addr_reg_xs_xreg.xm = *xm;
+    pet->payload.addr_reg_xs_xreg.rt = *reg_t;
+    pet->payload.addr_reg_xs_xreg.xs = *reg_xs;
+    pet->payload.addr_reg_xs_xreg.xm = *reg_xm;
 
     return RULE_MATCHED;
 }
@@ -290,7 +290,7 @@ RULEIFY(
 
 static rule_result_t reg_literal(
     parsed_element_t* pet,
-    parsed_register_t* rt,
+    parsed_register_t* reg_t,
     parsed_comma_t* _comma,
     parsed_literal_t* literal,
     parsed_newline_t* _newline
@@ -298,7 +298,7 @@ static rule_result_t reg_literal(
     UNUSED(_comma);
     UNUSED(_newline);
     pet->kind                             = PARSED_PAYLOAD_reg_literal_ldr;
-    pet->payload.addr_reg_literal.rt      = *rt;
+    pet->payload.addr_reg_literal.rt      = *reg_t;
     pet->payload.addr_reg_literal.literal = *literal;
 
     return RULE_MATCHED;

@@ -49,7 +49,7 @@ typedef location_t parsed_dot_t;
 
 typedef struct parsed_shift {
     shift_t shift_type;
-    int distance;
+    int64_t distance;
     location_t location;
 } parsed_shift_t;
 

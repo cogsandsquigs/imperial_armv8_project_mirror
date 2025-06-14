@@ -2,7 +2,6 @@
 #include "assemble/errors.h"
 #include "assemble/helpers.h"
 #include "assemble/tokens.h"
-#include "common/errors.h"
 
 #include <ctype.h>
 #include <stdio.h>

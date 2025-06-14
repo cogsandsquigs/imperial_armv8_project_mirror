@@ -1,5 +1,5 @@
-#include "common/array.h"
 #include "common/stack.h"
+#include "common/array.h"
 #include <stdlib.h>
 
 cstack_t new_stack() {
@@ -29,5 +29,5 @@ void* stack_get_at(cstack_t* cstack, size_t idx) {
     if (idx >= cstack->len) {
         return nullptr;
     }
-    return cstack->base[idx];
+    return cstack->base[cstack->len - idx - 1];
 }

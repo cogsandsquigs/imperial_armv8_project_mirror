@@ -32,7 +32,7 @@ RULEIFY(movk_family, 2, token_t, rs_imm_opt_shift_t)
 static rule_result_t
 mov(parsed_element_t* pet, token_t* token, reg_reg_opt_shift_t* payload) {
     if ((token->type != MOV && token->type != MVN) ||
-        (token->type == MOV && payload->has_shift)) {
+        (token->type == MOV && (int)payload->has_shift)) {
         return RULE_FAILED;
     }
 

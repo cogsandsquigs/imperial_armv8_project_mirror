@@ -38,10 +38,12 @@ static rule_result_t literal(
 RULEIFY(literal, 2, parsed_literal_t, parsed_newline_t)
 
 static rule_result_t
-xn(parsed_element_t* pet, parsed_register_t* xn, parsed_newline_t* _newline) {
+xn(parsed_element_t* pet,
+   parsed_register_t* reg_xn,
+   parsed_newline_t* _newline) {
     UNUSED(_newline);
     pet->kind        = PARSED_PAYLOAD_xn_t;
-    pet->payload.reg = *xn;
+    pet->payload.reg = *reg_xn;
 
     return RULE_MATCHED;
 }
@@ -77,13 +79,13 @@ b_family(parsed_element_t* pet, token_t* token, parsed_literal_t* literal) {
 RULEIFY(b_family, 2, token_t, parsed_literal_t)
 
 static rule_result_t
-br_family(parsed_element_t* pet, token_t* token, parsed_payload_xn_t* xn) {
+br_family(parsed_element_t* pet, token_t* token, parsed_payload_xn_t* reg_xn) {
     if (token->type != BR) {
         return RULE_FAILED;
     }
     pet->kind                           = PARSED_ELEMENT_INSTRUCTION;
     pet->instruction.opcode             = token->type;
-    pet->instruction.br_instruction.reg = *xn;
+    pet->instruction.br_instruction.reg = *reg_xn;
     pet->instruction.location           = token->loc;
 
     return RULE_MATCHED;

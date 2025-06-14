@@ -2,7 +2,7 @@
 SHELL := $(shell which bash)
 
 CC ?= clang 
-CFLAGS ?= -Wall -Wextra -Wpedantic -g -std=c23
+CFLAGS ?= -Wall -Wextra -Wpedantic -Wno-packed-bitfield-compat -g -std=c23 -O0
 LD := $(CC)
 LFLAGS := -lc
 

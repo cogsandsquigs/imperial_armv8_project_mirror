@@ -1,7 +1,9 @@
 #include "assemble/parsed_content.h"
 #include "assemble/parser.h"
 #include "assemble/parser_helpers.h"
+#include "assemble/tokens.h"
 #include <stdarg.h>
+#include <stdlib.h>
 #include <string.h>
 
 // ########## coercers ##########
@@ -24,19 +26,20 @@ static parsed_dot_t* coerce_to_parsed_dot_t(parsed_element_t* elem) {
 
 // ########## rule defs ##########
 
-static rule_result_t simm(
-    parsed_element_t* pet,
-    parsed_payload_signed_immediate_t* simm,
-    parsed_newline_t* _newline
-) {
+static rule_result_t
+simm(parsed_element_t* pet, token_t* token, parsed_newline_t* _newline) {
+    if (token->type != RAWINT) {
+        return RULE_FAILED;
+    }
     UNUSED(_newline);
-    pet->kind         = PARSED_PAYLOAD_signed_immediate_t;
-    pet->payload.simm = *simm;
+    pet->kind                  = PARSED_PAYLOAD_signed_immediate_t;
+    pet->payload.simm.location = token->loc;
+    pet->payload.simm.value    = strtol(token->value, nullptr, 0);
 
     return RULE_MATCHED;
 }
 
-RULEIFY(simm, 2, parsed_immediate_t, parsed_newline_t)
+RULEIFY(simm, 2, token_t, parsed_newline_t)
 
 static rule_result_t int_directive(
     parsed_element_t* pet,
@@ -44,14 +47,15 @@ static rule_result_t int_directive(
     parsed_identifier_t* name,
     parsed_payload_signed_immediate_t* payload
 ) {
+    UNUSED(dot);
     if (strcmp("int", name->name) != 0) {
         return RULE_FAILED;
     }
 
-    pet->kind                               = PARSED_DIRECTIVE;
+    pet->kind                               = PARSED_ELEMENT_DIRECTIVE;
     pet->directive.directive                = DIR_INT;
     pet->directive.int_directive.is_signed  = true;
-    pet->directive.int_directive.signed_val = payload->value;
+    pet->directive.int_directive.signed_val = (int32_t)payload->value;
 
     return RULE_MATCHED;
 }

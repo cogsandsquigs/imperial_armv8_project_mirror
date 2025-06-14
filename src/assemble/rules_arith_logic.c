@@ -6,20 +6,24 @@
 
 static rule_result_t reg_reg_reg_reg(
     parsed_element_t* pet,
-    parsed_register_t* rd,
+    parsed_register_t* reg_d,
     parsed_comma_t* _comma1,
-    parsed_register_t* rn,
+    parsed_register_t* reg_n,
     parsed_comma_t* _comma2,
-    parsed_register_t* rm,
+    parsed_register_t* reg_m,
     parsed_comma_t* _comma3,
-    parsed_register_t* ra,
+    parsed_register_t* reg_a,
     parsed_newline_t* _newline
 ) {
+    UNUSED(_comma1);
+    UNUSED(_comma2);
+    UNUSED(_comma3);
+    UNUSED(_newline);
     pet->kind                       = PARSED_PAYLOAD_reg_reg_reg_reg;
-    pet->payload.reg_reg_reg_reg.rd = *rd;
-    pet->payload.reg_reg_reg_reg.rn = *rn;
-    pet->payload.reg_reg_reg_reg.rm = *rm;
-    pet->payload.reg_reg_reg_reg.ra = *ra;
+    pet->payload.reg_reg_reg_reg.rd = *reg_d;
+    pet->payload.reg_reg_reg_reg.rn = *reg_n;
+    pet->payload.reg_reg_reg_reg.rm = *reg_m;
+    pet->payload.reg_reg_reg_reg.ra = *reg_a;
 
     return RULE_MATCHED;
 }
@@ -42,9 +46,9 @@ RULEIFY(
  */
 static rule_result_t rs_rs_imm_with_shift(
     parsed_element_t* pet,
-    parsed_register_t* rd,
+    parsed_register_t* reg_d,
     parsed_comma_t* _comma1,
-    parsed_register_t* rn,
+    parsed_register_t* reg_n,
     parsed_comma_t* _comma2,
     parsed_immediate_t* imm,
     parsed_comma_t* _comma3,
@@ -59,8 +63,8 @@ static rule_result_t rs_rs_imm_with_shift(
     pet->payload.rs_rs_imm_opt_shift.imm = *imm;
     pet->payload.rs_rs_imm_opt_shift.has_shift = true;
     pet->payload.rs_rs_imm_opt_shift.shift     = *shift;
-    pet->payload.rs_rs_imm_opt_shift.rn        = *rn;
-    pet->payload.rs_rs_imm_opt_shift.rd        = *rd;
+    pet->payload.rs_rs_imm_opt_shift.rn        = *reg_n;
+    pet->payload.rs_rs_imm_opt_shift.rd        = *reg_d;
 
     return RULE_MATCHED;
 }
@@ -80,9 +84,9 @@ RULEIFY(
 
 static rule_result_t rs_rs_imm_no_shift(
     parsed_element_t* pet,
-    parsed_register_t* rd,
+    parsed_register_t* reg_d,
     parsed_comma_t* _comma1,
-    parsed_register_t* rn,
+    parsed_register_t* reg_n,
     parsed_comma_t* _comma2,
     parsed_immediate_t* imm,
     parsed_newline_t* _newline
@@ -93,8 +97,8 @@ static rule_result_t rs_rs_imm_no_shift(
     pet->kind                            = PARSED_PAYLOAD_rs_rs_imm_opt_shift;
     pet->payload.rs_rs_imm_opt_shift.imm = *imm;
     pet->payload.rs_rs_imm_opt_shift.has_shift = false;
-    pet->payload.rs_rs_imm_opt_shift.rn        = *rn;
-    pet->payload.rs_rs_imm_opt_shift.rd        = *rd;
+    pet->payload.rs_rs_imm_opt_shift.rn        = *reg_n;
+    pet->payload.rs_rs_imm_opt_shift.rd        = *reg_d;
 
     return RULE_MATCHED;
 }
@@ -112,7 +116,7 @@ RULEIFY(
 
 static rule_result_t rs_imm_with_shift(
     parsed_element_t* pet,
-    parsed_register_t* rn,
+    parsed_register_t* reg_n,
     parsed_comma_t* _comma1,
     parsed_immediate_t* imm,
     parsed_comma_t* _comma2,
@@ -126,7 +130,7 @@ static rule_result_t rs_imm_with_shift(
     pet->payload.rs_imm_opt_shift.imm       = *imm;
     pet->payload.rs_imm_opt_shift.has_shift = true;
     pet->payload.rs_imm_opt_shift.shift     = *shift;
-    pet->payload.rs_imm_opt_shift.rn        = *rn;
+    pet->payload.rs_imm_opt_shift.rn        = *reg_n;
 
     return RULE_MATCHED;
 }
@@ -144,7 +148,7 @@ RULEIFY(
 
 static rule_result_t rs_imm_no_shift(
     parsed_element_t* pet,
-    parsed_register_t* rn,
+    parsed_register_t* reg_n,
     parsed_comma_t* _comma1,
     parsed_immediate_t* imm,
     parsed_newline_t* _newline
@@ -154,7 +158,7 @@ static rule_result_t rs_imm_no_shift(
     pet->kind                               = PARSED_PAYLOAD_rs_imm_opt_shift;
     pet->payload.rs_imm_opt_shift.imm       = *imm;
     pet->payload.rs_imm_opt_shift.has_shift = false;
-    pet->payload.rs_imm_opt_shift.rn        = *rn;
+    pet->payload.rs_imm_opt_shift.rn        = *reg_n;
 
     return RULE_MATCHED;
 }
@@ -170,11 +174,11 @@ RULEIFY(
 
 static rule_result_t reg_reg_reg_with_shift(
     parsed_element_t* pet,
-    parsed_register_t* rd,
+    parsed_register_t* reg_d,
     parsed_comma_t* _comma1,
-    parsed_register_t* rn,
+    parsed_register_t* reg_n,
     parsed_comma_t* _comma2,
-    parsed_register_t* rm,
+    parsed_register_t* reg_m,
     parsed_comma_t* _comma3,
     parsed_shift_t* shift,
     parsed_newline_t* _newline
@@ -186,9 +190,9 @@ static rule_result_t reg_reg_reg_with_shift(
     pet->kind = PARSED_PAYLOAD_reg_reg_reg_opt_shift;
     pet->payload.reg_reg_reg_opt_shift.has_shift = true;
     pet->payload.reg_reg_reg_opt_shift.shift     = *shift;
-    pet->payload.reg_reg_reg_opt_shift.rn        = *rn;
-    pet->payload.reg_reg_reg_opt_shift.rd        = *rd;
-    pet->payload.reg_reg_reg_opt_shift.rm        = *rm;
+    pet->payload.reg_reg_reg_opt_shift.rn        = *reg_n;
+    pet->payload.reg_reg_reg_opt_shift.rd        = *reg_d;
+    pet->payload.reg_reg_reg_opt_shift.rm        = *reg_m;
 
     return RULE_MATCHED;
 }
@@ -208,11 +212,11 @@ RULEIFY(
 
 static rule_result_t reg_reg_reg_no_shift(
     parsed_element_t* pet,
-    parsed_register_t* rd,
+    parsed_register_t* reg_d,
     parsed_comma_t* _comma1,
-    parsed_register_t* rn,
+    parsed_register_t* reg_n,
     parsed_comma_t* _comma2,
-    parsed_register_t* rm,
+    parsed_register_t* reg_m,
     parsed_newline_t* _newline
 ) {
     UNUSED(_comma1);
@@ -220,9 +224,9 @@ static rule_result_t reg_reg_reg_no_shift(
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_reg_reg_reg_opt_shift;
     pet->payload.reg_reg_reg_opt_shift.has_shift = false;
-    pet->payload.reg_reg_reg_opt_shift.rn        = *rn;
-    pet->payload.reg_reg_reg_opt_shift.rd        = *rd;
-    pet->payload.reg_reg_reg_opt_shift.rm        = *rm;
+    pet->payload.reg_reg_reg_opt_shift.rn        = *reg_n;
+    pet->payload.reg_reg_reg_opt_shift.rd        = *reg_d;
+    pet->payload.reg_reg_reg_opt_shift.rm        = *reg_m;
 
     return RULE_MATCHED;
 }
@@ -240,9 +244,9 @@ RULEIFY(
 
 static rule_result_t reg_reg_with_shift(
     parsed_element_t* pet,
-    parsed_register_t* rn,
+    parsed_register_t* reg_n,
     parsed_comma_t* _comma1,
-    parsed_register_t* rm,
+    parsed_register_t* reg_m,
     parsed_comma_t* _comma2,
     parsed_shift_t* shift,
     parsed_newline_t* _newline
@@ -253,8 +257,8 @@ static rule_result_t reg_reg_with_shift(
     pet->kind                                = PARSED_PAYLOAD_reg_reg_opt_shift;
     pet->payload.reg_reg_opt_shift.has_shift = true;
     pet->payload.reg_reg_opt_shift.shift     = *shift;
-    pet->payload.reg_reg_opt_shift.rn        = *rn;
-    pet->payload.reg_reg_opt_shift.rm        = *rm;
+    pet->payload.reg_reg_opt_shift.rn        = *reg_n;
+    pet->payload.reg_reg_opt_shift.rm        = *reg_m;
 
     return RULE_MATCHED;
 }
@@ -272,17 +276,17 @@ RULEIFY(
 
 static rule_result_t reg_reg_no_shift(
     parsed_element_t* pet,
-    parsed_register_t* rn,
+    parsed_register_t* reg_n,
     parsed_comma_t* _comma1,
-    parsed_register_t* rm,
+    parsed_register_t* reg_m,
     parsed_newline_t* _newline
 ) {
     UNUSED(_comma1);
     UNUSED(_newline);
     pet->kind                                = PARSED_PAYLOAD_reg_reg_opt_shift;
     pet->payload.reg_reg_opt_shift.has_shift = false;
-    pet->payload.reg_reg_opt_shift.rn        = *rn;
-    pet->payload.reg_reg_opt_shift.rm        = *rm;
+    pet->payload.reg_reg_opt_shift.rn        = *reg_n;
+    pet->payload.reg_reg_opt_shift.rm        = *reg_m;
 
     return RULE_MATCHED;
 }

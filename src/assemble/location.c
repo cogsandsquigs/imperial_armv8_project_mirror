@@ -1,4 +1,3 @@
-
 #include "assemble/location.h"
 
 location_t join_location(location_t const* loc_1, location_t const* loc_2) {
