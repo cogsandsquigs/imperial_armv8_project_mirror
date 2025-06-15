@@ -1,16 +1,13 @@
+#include "assemble/compile_instruction.h"
 #include "assemble/parsed_content.h"
 #include "assemble/tokens.h"
 #include "common/bitints.h"
 #include <stdint.h>
-#include "assemble/compile_instruction.h"
-
 
 // helper to return zero reg with arbitrary location
-static parsed_register_t zero_reg(bool is_64_bit){ return (parsed_register_t) {
-    is_64_bit,
-    0b11111,
-    (location_t) {0, 0, 0, 0}                          
-}; }
+static parsed_register_t zero_reg(bool is_64_bit) {
+    return (parsed_register_t){is_64_bit, 0b11111, (location_t){0, 0, 0, 0}};
+}
 
 // ########## data processing instructions ##########
 
@@ -23,66 +20,83 @@ static uint32_t compile_parsed_add_family_instruction(
     if (instruction.is_immediate_form) {
         if (!instruction.imm_form.has_shift) {
             instruction.imm_form.shift.shift_type = 0;
-            instruction.imm_form.shift.distance = 0;
+            instruction.imm_form.shift.distance   = 0;
         }
 
-        bin = bin | (uint32_t) (is_64_bit << 31); // setting sf
+        bin          = bin | (uint32_t)(is_64_bit << 31); // setting sf
 
         uint32_t opc = 0b00;
-        if (instruction.opcode == ADD) {opc = 0b00;}
-        if (instruction.opcode == ADDS) {opc = 0b01;}
-        if (instruction.opcode == SUB) {opc = 0b10;}
-        if (instruction.opcode == SUBS) {opc = 0b11;}
-        bin = bin | (uint32_t) (opc << 29);
+        if (instruction.opcode == ADD) {
+            opc = 0b00;
+        }
+        if (instruction.opcode == ADDS) {
+            opc = 0b01;
+        }
+        if (instruction.opcode == SUB) {
+            opc = 0b10;
+        }
+        if (instruction.opcode == SUBS) {
+            opc = 0b11;
+        }
+        bin = bin | (uint32_t)(opc << 29);
 
-        bin = bin | (uint32_t) ((uint32_t) 0b100 << 26); // bits 28-26 always 0b100
+        bin =
+            bin | (uint32_t)((uint32_t)0b100 << 26); // bits 28-26 always 0b100
 
-        bin = bin | (uint32_t) ((uint32_t) 0b010 << 23); // opi is 0b010 for imm arith
+        bin = bin |
+              (uint32_t)((uint32_t)0b010 << 23); // opi is 0b010 for imm arith
 
-        bool sh = instruction.imm_form.has_shift
-            && instruction.imm_form.shift.distance == 12;
-        uint18_t operand = (uint18_t) sh << 17;
-        uint12_t imm12 = instruction.imm_form.imm.unsigned_val;
-        operand = operand | (uint18_t) (imm12 << 5);
-        uint5_t rn = instruction.imm_form.rn.reg_idx;
-        operand = operand | (uint18_t) rn;
-        bin = bin | (uint32_t) ((uint32_t) operand << 5);
+        bool sh = instruction.imm_form.has_shift &&
+                  instruction.imm_form.shift.distance == 12;
+        uint18_t operand = (uint18_t)sh << 17;
+        uint12_t imm12   = instruction.imm_form.imm.unsigned_val;
+        operand          = operand | (uint18_t)(imm12 << 5);
+        uint5_t rn       = instruction.imm_form.rn.reg_idx;
+        operand          = operand | (uint18_t)rn;
+        bin              = bin | (uint32_t)((uint32_t)operand << 5);
 
-        bin = bin | (uint32_t) instruction.imm_form.rd.reg_idx;
+        bin              = bin | (uint32_t)instruction.imm_form.rd.reg_idx;
 
         return bin;
-    }
-    else {
+    } else {
         if (!instruction.reg_form.has_shift) {
             instruction.reg_form.shift.shift_type = 0;
-            instruction.reg_form.shift.distance = 0;
+            instruction.reg_form.shift.distance   = 0;
         }
 
-        bin = bin | (uint32_t) (is_64_bit << 31); // setting sf
+        bin          = bin | (uint32_t)(is_64_bit << 31); // setting sf
 
         uint32_t opc = 0b00;
-        if (instruction.opcode == ADD) {opc = 0b00;}
-        if (instruction.opcode == ADDS) {opc = 0b01;}
-        if (instruction.opcode == SUB) {opc = 0b10;}
-        if (instruction.opcode == SUBS) {opc = 0b11;}
-        bin = bin | (uint32_t) (opc << 29);
+        if (instruction.opcode == ADD) {
+            opc = 0b00;
+        }
+        if (instruction.opcode == ADDS) {
+            opc = 0b01;
+        }
+        if (instruction.opcode == SUB) {
+            opc = 0b10;
+        }
+        if (instruction.opcode == SUBS) {
+            opc = 0b11;
+        }
+        bin = bin | (uint32_t)(opc << 29);
 
         // M = 0, bits 27-25 = 0b101, opr = 0b1xx0
-        bin = bin | (uint32_t) (0b01011000 << 21);
+        bin = bin | (uint32_t)(0b01011000 << 21);
 
         // set the above xx bits in opr to shift type
-        bin = bin | (uint32_t) (instruction.reg_form.shift.shift_type << 22);
+        bin = bin | (uint32_t)(instruction.reg_form.shift.shift_type << 22);
 
-        uint32_t rm = instruction.reg_form.rm.reg_idx;
-        bin = bin | (uint32_t) (rm << 16);
+        uint32_t rm      = instruction.reg_form.rm.reg_idx;
+        bin              = bin | (uint32_t)(rm << 16);
 
         uint32_t operand = instruction.reg_form.shift.distance;
-        bin = bin | (uint32_t) (operand << 10);
+        bin              = bin | (uint32_t)(operand << 10);
 
-        uint32_t rn = instruction.reg_form.rn.reg_idx;
-        bin = bin | (uint32_t) (rn << 5);
+        uint32_t rn      = instruction.reg_form.rn.reg_idx;
+        bin              = bin | (uint32_t)(rn << 5);
 
-        bin = bin | (uint32_t) instruction.reg_form.rd.reg_idx;
+        bin              = bin | (uint32_t)instruction.reg_form.rd.reg_idx;
 
         return bin;
     }
@@ -95,133 +109,101 @@ static uint32_t compile_parsed_cmp_neg_family_instruction(
     if (instruction.opcode == CMP) {
         if (instruction.is_immediate_form) {
             return compile_parsed_add_family_instruction(
-                (parsed_add_family_instruction_t) {
-                    SUBS,
-                    true,
-                    .imm_form = {
-                        zero_reg(is_64_bit),
-                        instruction.imm_form.rn,
-                        instruction.imm_form.imm,
-                        instruction.imm_form.has_shift,
-                        instruction.imm_form.shift
-                    }
-                },
+                (
+                    parsed_add_family_instruction_t
+                ){SUBS, true,
+                  .imm_form =
+                      {zero_reg(is_64_bit), instruction.imm_form.rn,
+                       instruction.imm_form.imm, instruction.imm_form.has_shift,
+                       instruction.imm_form.shift}},
                 is_64_bit
             );
         }
         return compile_parsed_add_family_instruction(
-            (parsed_add_family_instruction_t) {
-                SUBS,
-                false,
-                .reg_form = {
-                    zero_reg(is_64_bit),
-                    instruction.reg_form.rn,
-                    instruction.reg_form.rm,
-                    instruction.reg_form.has_shift,
-                    instruction.reg_form.shift
-                }
+            (parsed_add_family_instruction_t){
+                SUBS, false,
+                .reg_form =
+                    {zero_reg(is_64_bit), instruction.reg_form.rn,
+                     instruction.reg_form.rm, instruction.reg_form.has_shift,
+                     instruction.reg_form.shift}
             },
             is_64_bit
-        );       
+        );
     }
 
     if (instruction.opcode == CMN) {
         if (instruction.is_immediate_form) {
             return compile_parsed_add_family_instruction(
-                (parsed_add_family_instruction_t) {
-                    ADDS,
-                    true,
-                    .imm_form = {
-                        zero_reg(is_64_bit),
-                        instruction.imm_form.rn,
-                        instruction.imm_form.imm,
-                        instruction.imm_form.has_shift,
-                        instruction.imm_form.shift
-                    }
-                },
+                (
+                    parsed_add_family_instruction_t
+                ){ADDS, true,
+                  .imm_form =
+                      {zero_reg(is_64_bit), instruction.imm_form.rn,
+                       instruction.imm_form.imm, instruction.imm_form.has_shift,
+                       instruction.imm_form.shift}},
                 is_64_bit
             );
         }
         return compile_parsed_add_family_instruction(
-            (parsed_add_family_instruction_t) {
-                ADDS,
-                false,
-                .reg_form = {
-                    zero_reg(is_64_bit),
-                    instruction.reg_form.rn,
-                    instruction.reg_form.rm,
-                    instruction.reg_form.has_shift,
-                    instruction.reg_form.shift
-                }
+            (parsed_add_family_instruction_t){
+                ADDS, false,
+                .reg_form =
+                    {zero_reg(is_64_bit), instruction.reg_form.rn,
+                     instruction.reg_form.rm, instruction.reg_form.has_shift,
+                     instruction.reg_form.shift}
             },
             is_64_bit
-        );       
+        );
     }
 
     if (instruction.opcode == NEG) {
         if (instruction.is_immediate_form) {
             return compile_parsed_add_family_instruction(
-                (parsed_add_family_instruction_t) {
-                    SUB,
-                    true,
-                    .imm_form = {
-                        instruction.imm_form.rn,
-                        zero_reg(is_64_bit),
-                        instruction.imm_form.imm,
-                        instruction.imm_form.has_shift,
-                        instruction.imm_form.shift
-                    }
-                },
+                (
+                    parsed_add_family_instruction_t
+                ){SUB, true,
+                  .imm_form =
+                      {instruction.imm_form.rn, zero_reg(is_64_bit),
+                       instruction.imm_form.imm, instruction.imm_form.has_shift,
+                       instruction.imm_form.shift}},
                 is_64_bit
             );
         }
         return compile_parsed_add_family_instruction(
-            (parsed_add_family_instruction_t) {
-                SUB,
-                false,
-                .reg_form = {
-                    instruction.reg_form.rn,
-                    zero_reg(is_64_bit),
-                    instruction.reg_form.rm,
-                    instruction.reg_form.has_shift,
-                    instruction.reg_form.shift
-                }
+            (parsed_add_family_instruction_t){
+                SUB, false,
+                .reg_form =
+                    {instruction.reg_form.rn, zero_reg(is_64_bit),
+                     instruction.reg_form.rm, instruction.reg_form.has_shift,
+                     instruction.reg_form.shift}
             },
             is_64_bit
-        );       
+        );
     }
 
     // final case opcode == NEGS
     if (instruction.is_immediate_form) {
         return compile_parsed_add_family_instruction(
-            (parsed_add_family_instruction_t) {
-                SUBS,
-                true,
-                .imm_form = {
-                    instruction.imm_form.rn,
-                    zero_reg(is_64_bit),
-                    instruction.imm_form.imm,
-                    instruction.imm_form.has_shift,
-                    instruction.imm_form.shift
-                }
+            (parsed_add_family_instruction_t){
+                SUBS, true,
+                .imm_form =
+                    {instruction.imm_form.rn, zero_reg(is_64_bit),
+                     instruction.imm_form.imm, instruction.imm_form.has_shift,
+                     instruction.imm_form.shift}
             },
             is_64_bit
         );
     }
     return compile_parsed_add_family_instruction(
-        (parsed_add_family_instruction_t) {
-            SUBS,
-            false,
-            .reg_form = {
-                instruction.reg_form.rn,
-                zero_reg(is_64_bit),
-                instruction.reg_form.rm,
-                instruction.reg_form.has_shift,
-                instruction.reg_form.shift
-            }
+        (parsed_add_family_instruction_t){
+            SUBS, false,
+            .reg_form =
+                {instruction.reg_form.rn, zero_reg(is_64_bit),
+                 instruction.reg_form.rm, instruction.reg_form.has_shift,
+                 instruction.reg_form.shift}
         },
         is_64_bit
-    );       
+    );
 }
 
 static uint32_t compile_parsed_and_family_instruction(
@@ -230,40 +212,64 @@ static uint32_t compile_parsed_and_family_instruction(
 ) {
     if (!instruction.payload.has_shift) {
         instruction.payload.shift.shift_type = 0;
-        instruction.payload.shift.distance = 0;
+        instruction.payload.shift.distance   = 0;
     }
 
-    uint32_t bin = (uint32_t) (is_64_bit << 31); // setting sf
+    uint32_t bin = (uint32_t)(is_64_bit << 31); // setting sf
 
     uint32_t opc = 0b00;
-    uint32_t n = 0;
-    if (instruction.opcode == AND) {opc = 0b00; n = 0;}
-    if (instruction.opcode == BIC) {opc = 0b00; n = 1;}
-    if (instruction.opcode == ORR) {opc = 0b01; n = 0;}
-    if (instruction.opcode == ORN) {opc = 0b01; n = 1;}
-    if (instruction.opcode == EOR) {opc = 0b10; n = 0;}
-    if (instruction.opcode == EON) {opc = 0b10; n = 1;}
-    if (instruction.opcode == ANDS) {opc = 0b11; n = 0;}
-    if (instruction.opcode == BICS) {opc = 0b11; n = 1;}
-    bin = bin | (uint32_t) (opc << 29);
+    uint32_t n   = 0;
+    if (instruction.opcode == AND) {
+        opc = 0b00;
+        n   = 0;
+    }
+    if (instruction.opcode == BIC) {
+        opc = 0b00;
+        n   = 1;
+    }
+    if (instruction.opcode == ORR) {
+        opc = 0b01;
+        n   = 0;
+    }
+    if (instruction.opcode == ORN) {
+        opc = 0b01;
+        n   = 1;
+    }
+    if (instruction.opcode == EOR) {
+        opc = 0b10;
+        n   = 0;
+    }
+    if (instruction.opcode == EON) {
+        opc = 0b10;
+        n   = 1;
+    }
+    if (instruction.opcode == ANDS) {
+        opc = 0b11;
+        n   = 0;
+    }
+    if (instruction.opcode == BICS) {
+        opc = 0b11;
+        n   = 1;
+    }
+    bin = bin | (uint32_t)(opc << 29);
 
     // M = 0, bits 27-25 = 0b101
-    bin = bin | (uint32_t) (0b0101 << 25);
+    bin = bin | (uint32_t)(0b0101 << 25);
 
     // setting opr = 0b0xxn, with xx being the shift type
-    bin = bin | (uint32_t) (instruction.payload.shift.shift_type << 22);
-    bin = bin | (uint32_t) (n << 21);
+    bin         = bin | (uint32_t)(instruction.payload.shift.shift_type << 22);
+    bin         = bin | (uint32_t)(n << 21);
 
     uint32_t rm = instruction.payload.rm.reg_idx;
-    bin = bin | (uint32_t) (rm << 16);
+    bin         = bin | (uint32_t)(rm << 16);
 
     uint32_t operand = instruction.payload.shift.distance;
-    bin = bin | (uint32_t) (operand << 10);
+    bin              = bin | (uint32_t)(operand << 10);
 
-    uint32_t rn = instruction.payload.rn.reg_idx;
-    bin = bin | (uint32_t) (rn << 5);
+    uint32_t rn      = instruction.payload.rn.reg_idx;
+    bin              = bin | (uint32_t)(rn << 5);
 
-    bin = bin | (uint32_t) instruction.payload.rd.reg_idx;
+    bin              = bin | (uint32_t)instruction.payload.rd.reg_idx;
 
     return bin;
 }
@@ -273,16 +279,13 @@ static uint32_t compile_parsed_tst_family_instruction(
     bool is_64_bit
 ) { // TST is the same as ANDS without storing the result
     return compile_parsed_and_family_instruction(
-        (parsed_and_family_instruction_t) {
-            ANDS,
-            (reg_reg_reg_opt_shift_t) {
-                zero_reg(is_64_bit),
-                instruction.payload.rn,
-                instruction.payload.rm,
-                instruction.payload.has_shift,
-                instruction.payload.shift
-            }
-        },
+        (
+            parsed_and_family_instruction_t
+        ){ANDS,
+          (reg_reg_reg_opt_shift_t){zero_reg(is_64_bit), instruction.payload.rn,
+                                    instruction.payload.rm,
+                                    instruction.payload.has_shift,
+                                    instruction.payload.shift}},
         is_64_bit
     );
 }
@@ -298,22 +301,28 @@ static uint32_t compile_parsed_movk_family_instruction(
     uint32_t bin = is_64_bit << 31; // setting sf
 
     uint32_t opc = 0b00;
-    if (instruction.opcode == MOVN) {opc = 0b00;}
-    if (instruction.opcode == MOVZ) {opc = 0b10;}
-    if (instruction.opcode == MOVK) {opc = 0b11;}
-    bin = bin | (uint32_t) (opc << 29);
+    if (instruction.opcode == MOVN) {
+        opc = 0b00;
+    }
+    if (instruction.opcode == MOVZ) {
+        opc = 0b10;
+    }
+    if (instruction.opcode == MOVK) {
+        opc = 0b11;
+    }
+    bin = bin | (uint32_t)(opc << 29);
 
-    bin = bin | (uint32_t) ((uint32_t) 0b100 << 26); // bits 28-26 always 0b100
+    bin = bin | (uint32_t)((uint32_t)0b100 << 26); // bits 28-26 always 0b100
 
-    bin = bin | (uint32_t) ((uint32_t) 0b101 << 23); // opi is 0b010 for wide move
+    bin = bin | (uint32_t)((uint32_t)0b101 << 23); // opi is 0b010 for wide move
 
-    uint32_t hw = instruction.payload.shift.distance / 16;
-    uint18_t operand = (uint18_t) hw << 16;
-    uint18_t imm16 = instruction.payload.imm.unsigned_val;
-    operand = operand | imm16;
-    bin = bin | (uint32_t) ((uint32_t) operand << 5);
+    uint32_t hw      = instruction.payload.shift.distance / 16;
+    uint18_t operand = (uint18_t)hw << 16;
+    uint18_t imm16   = instruction.payload.imm.unsigned_val;
+    operand          = operand | imm16;
+    bin              = bin | (uint32_t)((uint32_t)operand << 5);
 
-    bin = bin | (uint32_t) instruction.payload.rn.reg_idx;
+    bin              = bin | (uint32_t)instruction.payload.rn.reg_idx;
 
     return bin;
 }
@@ -324,15 +333,11 @@ static uint32_t compile_parsed_mov_movn_instruction(
 ) {
     if (instruction.opcode == MOV) {
         return compile_parsed_and_family_instruction(
-            (parsed_and_family_instruction_t) {
-                ORR,
-                (reg_reg_reg_opt_shift_t) {
-                    instruction.payload.rn,
-                    zero_reg(is_64_bit),
-                    instruction.payload.rm,
-                    false,
-                    instruction.payload.shift
-                }
+            (parsed_and_family_instruction_t){
+                ORR, (reg_reg_reg_opt_shift_t){instruction.payload.rn,
+                                               zero_reg(is_64_bit),
+                                               instruction.payload.rm, false,
+                                               instruction.payload.shift}
             },
             is_64_bit
         );
@@ -340,16 +345,13 @@ static uint32_t compile_parsed_mov_movn_instruction(
 
     // if opcode == MVN
     return compile_parsed_and_family_instruction(
-        (parsed_and_family_instruction_t) {
-            ORN,
-            (reg_reg_reg_opt_shift_t) {
-                instruction.payload.rn,
-                zero_reg(is_64_bit),
-                instruction.payload.rm,
-                instruction.payload.has_shift,
-                instruction.payload.shift
-            }
-        },
+        (
+            parsed_and_family_instruction_t
+        ){ORN,
+          (reg_reg_reg_opt_shift_t){instruction.payload.rn, zero_reg(is_64_bit),
+                                    instruction.payload.rm,
+                                    instruction.payload.has_shift,
+                                    instruction.payload.shift}},
         is_64_bit
     );
 }
@@ -361,21 +363,21 @@ static uint32_t compile_parsed_madd_msub_instruction(
     uint32_t bin = is_64_bit << 31; // setting sf
 
     // bits 30-21 are always this for a multiplication
-    bin = bin | (uint32_t) (0b0011011000 << 21);
+    bin         = bin | (uint32_t)(0b0011011000 << 21);
 
     uint32_t rm = instruction.payload.rm.reg_idx;
-    bin = bin | (uint32_t) (rm << 16);
+    bin         = bin | (uint32_t)(rm << 16);
 
-    bool x = instruction.opcode == MSUB; // 1 for MSUB, 0 for MADD
-    bin = bin | (uint32_t) (x << 15);
+    bool x      = instruction.opcode == MSUB; // 1 for MSUB, 0 for MADD
+    bin         = bin | (uint32_t)(x << 15);
 
     uint32_t ra = instruction.payload.ra.reg_idx;
-    bin = bin | (uint32_t) (ra << 10);
+    bin         = bin | (uint32_t)(ra << 10);
 
     uint32_t rn = instruction.payload.rn.reg_idx;
-    bin = bin | (uint32_t) (rn << 5);
+    bin         = bin | (uint32_t)(rn << 5);
 
-    bin = bin | (uint32_t) instruction.payload.rd.reg_idx;
+    bin         = bin | (uint32_t)instruction.payload.rd.reg_idx;
 
     return bin;
 }
@@ -386,14 +388,11 @@ static uint32_t compile_parsed_mul_mneg_instruction(
 ) {
     if (instruction.opcode == MUL) {
         return compile_parsed_madd_msub_instruction(
-            (parsed_madd_msub_instruction_t) {
+            (parsed_madd_msub_instruction_t){
                 MADD,
-                (reg_reg_reg_reg_t) {
-                    instruction.payload.rd,
-                    instruction.payload.rn,
-                    instruction.payload.rm,
-                    zero_reg(is_64_bit)
-                }
+                (reg_reg_reg_reg_t){instruction.payload.rd,
+                                    instruction.payload.rn,
+                                    instruction.payload.rm, zero_reg(is_64_bit)}
             },
             is_64_bit
         );
@@ -401,14 +400,10 @@ static uint32_t compile_parsed_mul_mneg_instruction(
 
     // if opcode == MNEG
     return compile_parsed_madd_msub_instruction(
-        (parsed_madd_msub_instruction_t) {
+        (parsed_madd_msub_instruction_t){
             MSUB,
-            (reg_reg_reg_reg_t) {
-                instruction.payload.rd,
-                instruction.payload.rn,
-                instruction.payload.rm,
-                zero_reg(is_64_bit)
-            }
+            (reg_reg_reg_reg_t){instruction.payload.rd, instruction.payload.rn,
+                                instruction.payload.rm, zero_reg(is_64_bit)}
         },
         is_64_bit
     );
@@ -416,17 +411,16 @@ static uint32_t compile_parsed_mul_mneg_instruction(
 
 // ########## branching instructions ##########
 
-static uint32_t compile_parsed_b_family_instruction(
-    parsed_b_family_instruction_t instruction
-) {
+static uint32_t
+compile_parsed_b_family_instruction(parsed_b_family_instruction_t instruction) {
     if (instruction.opcode == B) {
         uint32_t bin = 0b000101 << 26; // unconditional branch starts with this
-        bin = bin | (uint26_t) instruction.literal.value;
+        bin          = bin | (uint26_t)instruction.literal.value;
     }
 
     // all conditional branches considered below
     uint32_t bin = 0b01010100 << 24; // conditional branch starts with this
-    bin = bin | (uint23_t) ((uint19_t) instruction.literal.value << 5);
+    bin          = bin | (uint23_t)((uint19_t)instruction.literal.value << 5);
 
     // bit 4 always 0
     if (instruction.opcode == BEQ) {
@@ -452,11 +446,10 @@ static uint32_t compile_parsed_b_family_instruction(
     }
 }
 
-static uint32_t compile_parsed_br_instruction(
-    parsed_br_instruction_t instruction
-) {
+static uint32_t
+compile_parsed_br_instruction(parsed_br_instruction_t instruction) {
     uint32_t bin = 0b1101011000011111000000 << 10;
-    return bin | (uint32_t) ((uint10_t) instruction.reg.reg_idx << 5);
+    return bin | (uint32_t)((uint10_t)instruction.reg.reg_idx << 5);
 }
 
 // ########## load/store instructions ##########
@@ -465,73 +458,81 @@ static uint32_t compile_parsed_str_ldr_instruction(
     parsed_str_ldr_instruction_t instruction,
     bool is_64_bit
 ) {
-    if (instruction.kind == PREINDEX
-        || instruction.kind == POSTINDEX) {
-        uint32_t bin = 0b1 << 31; // 1 for sdt
-        bin = bin | (uint32_t) (is_64_bit << 30); // set sf
-        bin = bin | (uint32_t) (0b1110000 << 23); // U = 0 (signed offset)
-        bool is_ldr = instruction.opcode == LDR;
-        bin = bin | (uint32_t) (is_ldr << 22);
+    if (instruction.kind == PREINDEX || instruction.kind == POSTINDEX) {
+        uint32_t bin = 0b1 << 31;                         // 1 for sdt
+        bin          = bin | (uint32_t)(is_64_bit << 30); // set sf
+        bin = bin | (uint32_t)(0b1110000 << 23); // U = 0 (signed offset)
+        bool is_ldr   = instruction.opcode == LDR;
+        bin           = bin | (uint32_t)(is_ldr << 22);
 
-        bool is_pre = (instruction.kind == PREINDEX);
+        bool is_pre   = (instruction.kind == PREINDEX);
         uint9_t simm9 = 0;
-        if (is_pre) {simm9 = instruction.preindex_form.simm.value;}
-        else {simm9 = instruction.postindex_form.simm.value;}
+        if (is_pre) {
+            simm9 = instruction.preindex_form.simm.value;
+        } else {
+            simm9 = instruction.postindex_form.simm.value;
+        }
         uint12_t offset = simm9 << 2;
-        offset = offset | (uint12_t) (is_pre << 1);
-        offset = offset | 0b1;
-        bin = bin | ((uint32_t) offset << 10);
+        offset          = offset | (uint12_t)(is_pre << 1);
+        offset          = offset | 0b1;
+        bin             = bin | ((uint32_t)offset << 10);
 
-        uint32_t xn = 0;
-        if (is_pre) {xn = instruction.preindex_form.xs.reg_idx;}
-        else {xn = instruction.postindex_form.xs.reg_idx;}
-        bin = bin | (xn << 5);
+        uint32_t xn     = 0;
+        if (is_pre) {
+            xn = instruction.preindex_form.xs.reg_idx;
+        } else {
+            xn = instruction.postindex_form.xs.reg_idx;
+        }
+        bin         = bin | (xn << 5);
 
         uint32_t rt = 0;
-        if (is_pre) {rt = instruction.preindex_form.rt.reg_idx;}
-        else {rt = instruction.postindex_form.rt.reg_idx;}
+        if (is_pre) {
+            rt = instruction.preindex_form.rt.reg_idx;
+        } else {
+            rt = instruction.postindex_form.rt.reg_idx;
+        }
         bin = bin | rt;
         return bin;
     }
     if (instruction.kind == REG_WITH_UNSIGNED_OFFSET) {
-        uint32_t bin = 0b1 << 31; // 1 for sdt
-        bin = bin | (uint32_t) (is_64_bit << 30); // set sf
-        bin = bin | (uint32_t) (0b1110010 << 23); // U = 1 (unsigned offset)
-        bool is_ldr = instruction.opcode == LDR;
-        bin = bin | (uint32_t) (is_ldr << 22);
+        uint32_t bin = 0b1 << 31;                         // 1 for sdt
+        bin          = bin | (uint32_t)(is_64_bit << 30); // set sf
+        bin = bin | (uint32_t)(0b1110010 << 23); // U = 1 (unsigned offset)
+        bool is_ldr    = instruction.opcode == LDR;
+        bin            = bin | (uint32_t)(is_ldr << 22);
         uint12_t imm12 = 0;
         if (instruction.unsigned_offset_form.has_offset) {
             imm12 = instruction.unsigned_offset_form.imm.unsigned_val;
         }
-        bin = bin | ((uint32_t) imm12 << 10);
+        bin         = bin | ((uint32_t)imm12 << 10);
         uint32_t xn = instruction.unsigned_offset_form.xs.reg_idx;
-        bin = bin | (xn << 5);
-        bin = bin | instruction.unsigned_offset_form.rt.reg_idx;
+        bin         = bin | (xn << 5);
+        bin         = bin | instruction.unsigned_offset_form.rt.reg_idx;
         return bin;
     }
     if (instruction.kind == REG_OFFSET) {
-        uint32_t bin = 0b1 << 31; // 1 for sdt
-        bin = bin | (uint32_t) (is_64_bit << 30); // set sf
-        bin = bin | (uint32_t) (0b1110010 << 23); // U = 1 (unsigned offset)
-        bool is_ldr = instruction.opcode == LDR;
-        bin = bin | (uint32_t) (is_ldr << 22);
+        uint32_t bin = 0b1 << 31;                         // 1 for sdt
+        bin          = bin | (uint32_t)(is_64_bit << 30); // set sf
+        bin = bin | (uint32_t)(0b1110010 << 23); // U = 1 (unsigned offset)
+        bool is_ldr     = instruction.opcode == LDR;
+        bin             = bin | (uint32_t)(is_ldr << 22);
         uint12_t offset = 0b1 << 11;
-        uint12_t xm = instruction.reg_form.xm.reg_idx;
-        offset = offset | (xm << 6);
-        offset = offset | 0b011010;
-        bin = bin | ((uint32_t) offset << 10);
-        uint32_t xn = instruction.reg_form.xs.reg_idx;
-        bin = bin | (xn << 5);
-        bin = bin | instruction.reg_form.rt.reg_idx;
+        uint12_t xm     = instruction.reg_form.xm.reg_idx;
+        offset          = offset | (xm << 6);
+        offset          = offset | 0b011010;
+        bin             = bin | ((uint32_t)offset << 10);
+        uint32_t xn     = instruction.reg_form.xs.reg_idx;
+        bin             = bin | (xn << 5);
+        bin             = bin | instruction.reg_form.rt.reg_idx;
         return bin;
     }
     if (instruction.kind == LITERAL_FORM) {
-        uint32_t bin = 0; // 0 for load literal
-        bin = bin | (uint32_t) (is_64_bit << 30); // set sf
-        bin = bin | (0b011000 << 24);
+        uint32_t bin    = 0; // 0 for load literal
+        bin             = bin | (uint32_t)(is_64_bit << 30); // set sf
+        bin             = bin | (0b011000 << 24);
         uint19_t simm19 = instruction.literal_form.literal.value;
-        bin = bin | ((uint32_t) simm19 << 5);
-        bin = bin | instruction.literal_form.rt.reg_idx;
+        bin             = bin | ((uint32_t)simm19 << 5);
+        bin             = bin | instruction.literal_form.rt.reg_idx;
         return bin;
     }
 }
@@ -539,112 +540,102 @@ static uint32_t compile_parsed_str_ldr_instruction(
 // ########## general compile_instruction ##########
 
 uint32_t compile_instruction(parsed_instruction_t instruction) {
-    if (
-        instruction.opcode == ADD
-        || instruction.opcode == ADDS
-        || instruction.opcode == SUB
-        || instruction.opcode == SUBS
-    ) {
-        return compile_parsed_add_family_instruction(
-            instruction.add_family_instruction,
-            instruction.is_64_bit
-        );
-    }
-    if (
-        instruction.opcode == CMP
-        || instruction.opcode == CMN
-        || instruction.opcode == NEG
-        || instruction.opcode == NEGS
-    ) {
-        return compile_parsed_cmp_neg_family_instruction(
-            instruction.cmp_neg_family_instruction,
-            instruction.is_64_bit
-        );
-    }
-    if (
-        instruction.opcode == AND
-        || instruction.opcode == ANDS
-        || instruction.opcode == BIC
-        || instruction.opcode == BICS
-        || instruction.opcode == EOR
-        || instruction.opcode == ORR
-        || instruction.opcode == EON
-        || instruction.opcode == ORN
-    ) {
-        return compile_parsed_and_family_instruction(
-            instruction.and_family_instruction,
-            instruction.is_64_bit
-        );
-    }
-    if (instruction.opcode == TST) {
-        return compile_parsed_tst_family_instruction(
-            instruction.tst_family_instruction,
-            instruction.is_64_bit
-        );
-    }
-    if (
-        instruction.opcode == MOVK
-        || instruction.opcode == MOVN
-        || instruction.opcode == MOVZ
-    ) {
-        return compile_parsed_movk_family_instruction(
-            instruction.movk_family_instruction,
-            instruction.is_64_bit
-        );
-    }
-    if (
-        instruction.opcode == MOV
-        || instruction.opcode == MVN
-    ) {
-        return compile_parsed_mov_movn_instruction(
-            instruction.mov_movn_instruction,
-            instruction.is_64_bit
-        );
-    }
-    if (
-        instruction.opcode == MADD
-        || instruction.opcode == MSUB
-    ) {
-        return compile_parsed_madd_msub_instruction(
-            instruction.madd_msub_instruction,
-            instruction.is_64_bit
-        );
-    }
-    if (
-        instruction.opcode == MUL
-        || instruction.opcode == MNEG
-    ) {
-        return compile_parsed_mul_mneg_instruction(
-            instruction.mul_mneg_instruction,
-            instruction.is_64_bit
-        );
-    }
-    if (
-        instruction.opcode == B
-        || instruction.opcode == BEQ
-        || instruction.opcode == BNE
-        || instruction.opcode == BGE
-        || instruction.opcode == BLT
-        || instruction.opcode == BGT
-        || instruction.opcode == BLE
-        || instruction.opcode == BAL
-    ) {
-        return compile_parsed_b_family_instruction(
-            instruction.b_family_instruction
-        );
-    }
-    if (instruction.opcode == BR) {
-        return compile_parsed_br_instruction(
-            instruction.br_instruction
-        );
-    }
-    if (
-        instruction.opcode == STR
-        || instruction.opcode == LDR
-    ) {
-        return compile_parsed_str_ldr_instruction(
-            instruction.str_ldr_instruction,
-            instruction.is_64_bit
-        );
+    // WARN: We don't need to put `break` statements in the case clauses, since
+    // we just immedately return the result of the compilation. However, if we
+    // were to not immediately return in the clause, we would need `break`,
+    // since otherwise the code would fall through to trying to evaluate next
+    // case.
+    switch (instruction.opcode) {
+        case ADD:
+        case ADDS:
+        case SUB:
+        case SUBS:
+            return compile_parsed_add_family_instruction(
+                instruction.add_family_instruction, instruction.is_64_bit
+            );
+
+        case CMP:
+        case CMN:
+        case NEG:
+        case NEGS:
+            return compile_parsed_cmp_neg_family_instruction(
+                instruction.cmp_neg_family_instruction, instruction.is_64_bit
+            );
+
+        case AND:
+        case ANDS:
+        case BIC:
+        case BICS:
+        case EOR:
+        case ORR:
+        case EON:
+        case ORN:
+            return compile_parsed_and_family_instruction(
+                instruction.and_family_instruction, instruction.is_64_bit
+            );
+
+        case TST:
+            return compile_parsed_tst_family_instruction(
+                instruction.tst_family_instruction, instruction.is_64_bit
+            );
+
+        case MOVK:
+        case MOVN:
+        case MOVZ:
+            return compile_parsed_movk_family_instruction(
+                instruction.movk_family_instruction, instruction.is_64_bit
+            );
+
+        case MOV:
+        case MVN:
+            return compile_parsed_mov_movn_instruction(
+                instruction.mov_movn_instruction, instruction.is_64_bit
+            );
+
+        case MADD:
+        case MSUB:
+            return compile_parsed_madd_msub_instruction(
+                instruction.madd_msub_instruction, instruction.is_64_bit
+            );
+
+        case MUL:
+        case MNEG:
+            return compile_parsed_mul_mneg_instruction(
+                instruction.mul_mneg_instruction, instruction.is_64_bit
+            );
+
+        case B:
+        case BEQ:
+        case BNE:
+        case BGE:
+        case BLT:
+        case BGT:
+        case BLE:
+        case BAL:
+            return compile_parsed_b_family_instruction(
+                instruction.b_family_instruction
+            );
+
+        case BR:
+            return compile_parsed_br_instruction(instruction.br_instruction);
+
+        case STR:
+        case LDR:
+            return compile_parsed_str_ldr_instruction(
+                instruction.str_ldr_instruction, instruction.is_64_bit
+            );
+
+        // These are to cover `IMMEDIATE`, `RAWINT`, etc.
+        // NOTE: These should never be hit, since the parser should only
+        // give
+        /// instructions here, and not directives or other tokens.
+        //
+        // We return -1 to indicate that something's odd.
+        //
+        // WARN: This doesn't reliably guarantee that the instruction is
+        // invalid, since we can have a valid instruction with -1 as its binary
+        // representation (e.g.: `.int 4294967295`).
+        default:
+            return (uint32_t)(-1);
     }
 }
