@@ -1,4 +1,5 @@
 #include "assemble/parsed_content.h"
+#include "common/bitints.h"
 #include <stdint.h>
 #include "assemble/compile_instruction.h"
 
@@ -455,4 +456,81 @@ static uint32_t compile_parsed_br_instruction(
 ) {
     uint32_t bin = 0b1101011000011111000000 << 10;
     return bin | (uint32_t) ((uint10_t) instruction.reg.reg_idx << 5);
+}
+
+// ########## load/store instructions ##########
+
+static uint32_t compile_parsed_str_ldr_instruction(
+    parsed_str_ldr_instruction_t instruction,
+    bool is_64_bit
+) {
+    if (instruction.kind == PREINDEX
+        || instruction.kind == POSTINDEX) {
+        uint32_t bin = 0b1 << 31; // 1 for sdt
+        bin = bin | (uint32_t) (is_64_bit << 30); // set sf
+        bin = bin | (uint32_t) (0b1110000 << 23); // U = 0 (signed offset)
+        bool is_ldr = instruction.opcode == LDR;
+        bin = bin | (uint32_t) (is_ldr << 22);
+
+        bool is_pre = (instruction.kind == PREINDEX);
+        uint9_t simm9 = 0;
+        if (is_pre) {simm9 = instruction.preindex_form.simm.value;}
+        else {simm9 = instruction.postindex_form.simm.value;}
+        uint12_t offset = simm9 << 2;
+        offset = offset | (uint12_t) (is_pre << 1);
+        offset = offset | 0b1;
+        bin = bin | ((uint32_t) offset << 10);
+
+        uint32_t xn = 0;
+        if (is_pre) {xn = instruction.preindex_form.xs.reg_idx;}
+        else {xn = instruction.postindex_form.xs.reg_idx;}
+        bin = bin | (xn << 5);
+
+        uint32_t rt = 0;
+        if (is_pre) {rt = instruction.preindex_form.rt.reg_idx;}
+        else {rt = instruction.postindex_form.rt.reg_idx;}
+        bin = bin | rt;
+        return bin;
+    }
+    if (instruction.kind == REG_WITH_UNSIGNED_OFFSET) {
+        uint32_t bin = 0b1 << 31; // 1 for sdt
+        bin = bin | (uint32_t) (is_64_bit << 30); // set sf
+        bin = bin | (uint32_t) (0b1110010 << 23); // U = 1 (unsigned offset)
+        bool is_ldr = instruction.opcode == LDR;
+        bin = bin | (uint32_t) (is_ldr << 22);
+        uint12_t imm12 = 0;
+        if (instruction.unsigned_offset_form.has_offset) {
+            imm12 = instruction.unsigned_offset_form.imm.unsigned_val;
+        }
+        bin = bin | ((uint32_t) imm12 << 10);
+        uint32_t xn = instruction.unsigned_offset_form.xs.reg_idx;
+        bin = bin | (xn << 5);
+        bin = bin | instruction.unsigned_offset_form.rt.reg_idx;
+        return bin;
+    }
+    if (instruction.kind == REG_OFFSET) {
+        uint32_t bin = 0b1 << 31; // 1 for sdt
+        bin = bin | (uint32_t) (is_64_bit << 30); // set sf
+        bin = bin | (uint32_t) (0b1110010 << 23); // U = 1 (unsigned offset)
+        bool is_ldr = instruction.opcode == LDR;
+        bin = bin | (uint32_t) (is_ldr << 22);
+        uint12_t offset = 0b1 << 11;
+        uint12_t xm = instruction.reg_form.xm.reg_idx;
+        offset = offset | (xm << 6);
+        offset = offset | 0b011010;
+        bin = bin | ((uint32_t) offset << 10);
+        uint32_t xn = instruction.reg_form.xs.reg_idx;
+        bin = bin | (xn << 5);
+        bin = bin | instruction.reg_form.rt.reg_idx;
+        return bin;
+    }
+    if (instruction.kind == LITERAL_FORM) {
+        uint32_t bin = 0; // 0 for load literal
+        bin = bin | (uint32_t) (is_64_bit << 30); // set sf
+        bin = bin | (0b011000 << 24);
+        uint19_t simm19 = instruction.literal_form.literal.value;
+        bin = bin | ((uint32_t) simm19 << 5);
+        bin = bin | instruction.literal_form.rt.reg_idx;
+        return bin;
+    }
 }
