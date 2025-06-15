@@ -2,11 +2,15 @@
 #include <stdint.h>
 #include "assemble/compile_instruction.h"
 
+
+// helper to return zero reg with arbitrary location
 static parsed_register_t zero_reg(bool is_64_bit){ return (parsed_register_t) {
     is_64_bit,
     0b11111,
     (location_t) {0, 0, 0, 0}                          
 }; }
+
+// ########## data processing instructions ##########
 
 static uint32_t compile_parsed_add_family_instruction(
     parsed_add_family_instruction_t instruction,
@@ -406,4 +410,49 @@ static uint32_t compile_parsed_mul_mneg_instruction(
         },
         is_64_bit
     );
+}
+
+// ########## branching instructions ##########
+
+static uint32_t compile_parsed_b_family_instruction(
+    parsed_b_family_instruction_t instruction
+) {
+    if (instruction.opcode == B) {
+        uint32_t bin = 0b000101 << 26; // unconditional branch starts with this
+        bin = bin | (uint26_t) instruction.literal.value;
+    }
+
+    // all conditional branches considered below
+    uint32_t bin = 0b01010100 << 24; // conditional branch starts with this
+    bin = bin | (uint23_t) ((uint19_t) instruction.literal.value << 5);
+
+    // bit 4 always 0
+    if (instruction.opcode == BEQ) {
+        return bin; // cond = 0b0000, no need for operation
+    }
+    if (instruction.opcode == BNE) {
+        return bin | 0b0001;
+    }
+    if (instruction.opcode == BGE) {
+        return bin | 0b1010;
+    }
+    if (instruction.opcode == BLT) {
+        return bin | 0b1011;
+    }
+    if (instruction.opcode == BGT) {
+        return bin | 0b1100;
+    }
+    if (instruction.opcode == BLE) {
+        return bin | 0b1101;
+    }
+    if (instruction.opcode == BAL) {
+        return bin | 0b1110;
+    }
+}
+
+static uint32_t compile_parsed_br_instruction(
+    parsed_br_instruction_t instruction
+) {
+    uint32_t bin = 0b1101011000011111000000 << 10;
+    return bin | (uint32_t) ((uint10_t) instruction.reg.reg_idx << 5);
 }
