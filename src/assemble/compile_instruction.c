@@ -1,4 +1,5 @@
 #include "assemble/parsed_content.h"
+#include "assemble/tokens.h"
 #include "common/bitints.h"
 #include <stdint.h>
 #include "assemble/compile_instruction.h"
@@ -47,7 +48,7 @@ static uint32_t compile_parsed_add_family_instruction(
         operand = operand | (uint18_t) rn;
         bin = bin | (uint32_t) ((uint32_t) operand << 5);
 
-        bin = bin  (uint32_t) instruction.imm_form.rd.reg_idx;
+        bin = bin | (uint32_t) instruction.imm_form.rd.reg_idx;
 
         return bin;
     }
@@ -532,5 +533,118 @@ static uint32_t compile_parsed_str_ldr_instruction(
         bin = bin | ((uint32_t) simm19 << 5);
         bin = bin | instruction.literal_form.rt.reg_idx;
         return bin;
+    }
+}
+
+// ########## general compile_instruction ##########
+
+uint32_t compile_instruction(parsed_instruction_t instruction) {
+    if (
+        instruction.opcode == ADD
+        || instruction.opcode == ADDS
+        || instruction.opcode == SUB
+        || instruction.opcode == SUBS
+    ) {
+        return compile_parsed_add_family_instruction(
+            instruction.add_family_instruction,
+            instruction.is_64_bit
+        );
+    }
+    if (
+        instruction.opcode == CMP
+        || instruction.opcode == CMN
+        || instruction.opcode == NEG
+        || instruction.opcode == NEGS
+    ) {
+        return compile_parsed_cmp_neg_family_instruction(
+            instruction.cmp_neg_family_instruction,
+            instruction.is_64_bit
+        );
+    }
+    if (
+        instruction.opcode == AND
+        || instruction.opcode == ANDS
+        || instruction.opcode == BIC
+        || instruction.opcode == BICS
+        || instruction.opcode == EOR
+        || instruction.opcode == ORR
+        || instruction.opcode == EON
+        || instruction.opcode == ORN
+    ) {
+        return compile_parsed_and_family_instruction(
+            instruction.and_family_instruction,
+            instruction.is_64_bit
+        );
+    }
+    if (instruction.opcode == TST) {
+        return compile_parsed_tst_family_instruction(
+            instruction.tst_family_instruction,
+            instruction.is_64_bit
+        );
+    }
+    if (
+        instruction.opcode == MOVK
+        || instruction.opcode == MOVN
+        || instruction.opcode == MOVZ
+    ) {
+        return compile_parsed_movk_family_instruction(
+            instruction.movk_family_instruction,
+            instruction.is_64_bit
+        );
+    }
+    if (
+        instruction.opcode == MOV
+        || instruction.opcode == MVN
+    ) {
+        return compile_parsed_mov_movn_instruction(
+            instruction.mov_movn_instruction,
+            instruction.is_64_bit
+        );
+    }
+    if (
+        instruction.opcode == MADD
+        || instruction.opcode == MSUB
+    ) {
+        return compile_parsed_madd_msub_instruction(
+            instruction.madd_msub_instruction,
+            instruction.is_64_bit
+        );
+    }
+    if (
+        instruction.opcode == MUL
+        || instruction.opcode == MNEG
+    ) {
+        return compile_parsed_mul_mneg_instruction(
+            instruction.mul_mneg_instruction,
+            instruction.is_64_bit
+        );
+    }
+    if (
+        instruction.opcode == B
+        || instruction.opcode == BEQ
+        || instruction.opcode == BNE
+        || instruction.opcode == BGE
+        || instruction.opcode == BLT
+        || instruction.opcode == BGT
+        || instruction.opcode == BLE
+        || instruction.opcode == BAL
+    ) {
+        return compile_parsed_b_family_instruction(
+            instruction.b_family_instruction
+        );
+    }
+    if (instruction.opcode == BR) {
+        return compile_parsed_br_instruction(
+            instruction.br_instruction
+        );
+    }
+    if (
+        instruction.opcode == STR
+        || instruction.opcode == LDR
+    ) {
+        return compile_parsed_str_ldr_instruction(
+            instruction.str_ldr_instruction,
+            instruction.is_64_bit
+        );
     }
 }
