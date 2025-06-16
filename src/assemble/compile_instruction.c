@@ -421,11 +421,12 @@ static uint32_t compile_parsed_b_family_instruction(
     compiler_t* compiler
 ) {
 
+    int32_t byte_offset = 0;
     known_label_t* label =
         map_find(compiler->known_labels, instruction.identifier.name);
     if (label) {
-        int32_t byte_offset =
-            (int32_t)label->idx - ((int32_t)compiler->output.len * 4);
+        byte_offset =
+            ((int32_t)label->idx - ((int32_t)compiler->output.len * 4)) / 4;
         // AURELIA: please put this byte offset into the instruction somehow
         // probably needs to be divided by 4
     } else {
@@ -434,18 +435,27 @@ static uint32_t compile_parsed_b_family_instruction(
         todo->name            = strdup(instruction.identifier.name);
         todo->instruction_idx = compiler->output.len;
         // AURELIA: please fill out these bottom two idk what to put here
-        todo->bit_offs = 0;
-        todo->bit_len  = 0;
+        if (instruction.opcode == B) {
+            todo->bit_len = 26;
+            todo->bit_offs = 0;
+        }
+        else {
+            todo->bit_len = 19;
+            todo->bit_offs = 5;
+        }
         // I think this should be 4
         todo->divisor = 4;
     }
 
     if (instruction.opcode == B) {
         uint32_t bin = 0b000101 << 26; // unconditional branch starts with this
+        return bin | (uint26_t) byte_offset;
     }
 
     // all conditional branches considered below
     uint32_t bin = 0b01010100 << 24; // conditional branch starts with this
+
+    bin = bin | (uint32_t) ((uint19_t) byte_offset << 5);
 
     // bit 4 always 0
     if (instruction.opcode == BEQ) {
@@ -556,9 +566,10 @@ static uint32_t compile_parsed_str_ldr_instruction(
         known_label_t* label = map_find(
             compiler->known_labels, instruction.identifier_form.identifier.name
         );
+        int32_t byte_offset = 0;
         if (label) {
-            int32_t byte_offset =
-                (int32_t)label->idx - ((int32_t)compiler->output.len * 4);
+            byte_offset =
+                ((int32_t)label->idx - ((int32_t)compiler->output.len * 4)) / 4;
             // AURELIA: please put this byte offset into the instruction somehow
             // probably needs to be divided by 4
         } else {
@@ -567,15 +578,15 @@ static uint32_t compile_parsed_str_ldr_instruction(
             todo->name = strdup(instruction.identifier_form.identifier.name);
             todo->instruction_idx = compiler->output.len;
             // AURELIA: please fill out these bottom two idk what to put here
-            todo->bit_offs = 0;
-            todo->bit_len  = 0;
+            todo->bit_offs = 5;
+            todo->bit_len  = 19;
             // I think this should be 4
             todo->divisor = 4;
         }
         uint32_t bin    = 0; // 0 for load literal
         bin             = bin | (uint32_t)(is_64_bit << 30); // set sf
         bin             = bin | (0b011000 << 24);
-        uint19_t simm19 = 0; // this one needs doing
+        uint19_t simm19 = byte_offset; // this one needs doing
         bin             = bin | ((uint32_t)simm19 << 5);
         bin             = bin | instruction.identifier_form.rt.reg_idx;
         return bin;
