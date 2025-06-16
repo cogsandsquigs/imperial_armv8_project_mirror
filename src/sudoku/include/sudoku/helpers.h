@@ -1,5 +1,5 @@
-#ifndef HELPERS_H
-#define HELPERS_H
+#ifndef EXT_HELPERS_H
+#define EXT_HELPERS_H
 
 #include "puzzle.h"
 
