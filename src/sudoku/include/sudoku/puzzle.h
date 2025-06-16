@@ -2,31 +2,14 @@
 #define PUZZLE_H
 
 #include "common/bitints.h"
+#include <stddef.h>
 
 typedef enum difficulty {
-    EASY,
-    MEDIUM,
-    HARD,
-    EXPERT
+    EASY   = 0,
+    MEDIUM = 1,
+    HARD   = 2,
+    EXPERT = 3,
 } difficulty_t;
-
-/// A square can take the value of any digit 1-9.
-/// Square emptiness is instead defined by a boolean in square_t.
-typedef enum square_value {
-    ONE,
-    TWO,
-    THREE,
-    FOUR,
-    FIVE,
-    SIX,
-    SEVEN,
-    EIGHT,
-    NINE
-} square_value_t;
-
-typedef square_value_t square_row_t;
-typedef square_value_t square_column_t;
-typedef square_value_t square_box_t;
 
 /// An individual square of a sudoku puzzle.
 /// When marked as empty (is_empty), the value field is arbitrary.
@@ -39,21 +22,32 @@ typedef square_value_t square_box_t;
 /// row of boxes left to right.
 typedef struct square {
     bool is_empty;
-    square_value_t value;
-    square_value_t* candidates;
-    uint4_t candidates_size; // this should never exceed 9
-    square_row_t row;
-    square_column_t column;
-    square_box_t box;
+    int value;
+    int* candidates;
+    size_t candidates_size;
 } square_t;
 
 /// A sudoku puzzle, which should have 81 squares.
-/// The array may not be in order, but the visual representation can be
-/// constructed based on the row and column of each square.
+/// The array must be in dimension-zero-major order, i.e. squares[0] is at (0,
+/// 0, 0, ...), squares[1] is at (1, 0, 0, ...), squares[size] is at (0, 1, 0,
+/// ...) and more generally squares[a + b*size + c*(size^2) + d*(size^3)...] is
+/// at (a, b, c, ...).
+///
+/// Visually, (0, 0) is in the top-left corner and proceeds
+/// first left, then downwards.
+///
+/// dimensions defines the length of the side_lengths array, and
+/// side_lengths defines the lengths of the boxes' sides, such that the overall
+/// dimension is the product of the side lengths (known as size)
+///
+/// For instance, the classic 9x9 would have dimension = 2, and side_lengths =
+/// [3, 3]
 typedef struct puzzle {
     difficulty_t difficulty;
     square_t* squares;
-    uint7_t squares_size; // should always be 81
+    size_t squares_size;
+    size_t dimension;
+    size_t* side_lengths;
 } puzzle_t;
 
 /// An array of solutions, to be returned by solve_puzzle().

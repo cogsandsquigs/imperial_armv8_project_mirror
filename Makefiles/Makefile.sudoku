@@ -1,0 +1,9 @@
+CFILES_SUDOKU := $(wildcard $(SRC_DIR)/sudoku/*.c)
+OFILES_SUDOKU := $(CFILES_SUDOKU:$(SRC_DIR)/sudoku/%.c=$(BUILD_DIR)/sudoku/%.o)
+
+$(BUILD_DIR)/sudoku/sudoku: $(OFILES_SUDOKU) $(BUILD_DIR)/common/libcommon.a
+	$(CC) $(LFLAGS) $^ -o $@ 
+
+$(BUILD_DIR)/sudoku/%.o: $(SRC_DIR)/sudoku/%.c 
+	@mkdir -p $(BUILD_DIR)/sudoku
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/sudoku/include -I$(SRC_DIR)/common/include -c $< -o $@
