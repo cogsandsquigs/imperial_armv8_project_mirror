@@ -9,8 +9,8 @@ typedef enum token_type {
      * VALUES *
      **********/
 
-    IMMEDIATE,
     RAWINT,
+    HEXINT,
     IDENTIFIER,
 
     /*************

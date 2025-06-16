@@ -59,6 +59,17 @@ char peek_char(lexer_t* lexer) {
     return (char)ch;
 }
 
+char peek_next_char(lexer_t* lexer) {
+    if (lexer->file == NULL) {
+        return EOF; // No file to read from
+    }
+    int current_ch = fgetc(lexer->file);
+    int next_ch = fgetc(lexer->file);
+    ungetc(next_ch, lexer->file);
+    ungetc(current_ch, lexer->file);
+    return (char)next_ch;
+}
+
 int skip_whitespace(lexer_t* lexer, lex_error_t* error) {
     char ch = peek_char(lexer);
 
