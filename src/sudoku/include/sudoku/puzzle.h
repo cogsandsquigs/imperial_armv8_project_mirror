@@ -20,11 +20,12 @@ typedef enum difficulty {
 /// Columns are numbered 1-9 from left to right.
 /// Boxes are numbered 1-9 starting from the top left and going through each
 /// row of boxes left to right.
+///
+/// The length of candidates is the size of the puzzle.
 typedef struct square {
     bool is_empty;
     int value;
-    int* candidates;
-    size_t candidates_size;
+    bool* candidates;
 } square_t;
 
 /// A sudoku puzzle, which should have 81 squares.
@@ -45,9 +46,12 @@ typedef struct square {
 typedef struct puzzle {
     difficulty_t difficulty;
     square_t* squares;
-    size_t squares_size;
     size_t dimension;
     size_t* side_lengths;
+
+    // these values are calculated and cached
+    size_t _size;
+    size_t _squares_size;
 } puzzle_t;
 
 /// An array of solutions, to be returned by solve_puzzle().

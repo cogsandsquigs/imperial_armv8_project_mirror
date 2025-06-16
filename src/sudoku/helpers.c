@@ -1,41 +1,114 @@
 #include "include/sudoku/helpers.h"
+#include "common/errors.h"
+#include "common/math.h"
 #include "include/sudoku/puzzle.h"
+#include <stdarg.h>
+#include <stdlib.h>
 
-static void remove_array_elem(
-    square_value_t* arr, 
-    uint4_t size, 
-    square_value_t remove
-) {
-    bool found = false;
-    for (uint4_t i = 0; i < size; i++) {
-        if (found) {
-            arr[i - 1] = arr[i];
-        }
-        if (arr[i] == remove) {
-            found = true;
-        }
+// helper function
+size_t compute_index(puzzle_t* puzzle, size_t* indexes) {
+    size_t result = indexes[0];
+    for (size_t i = 1; i < puzzle->dimension; i++) {
+        result *= puzzle->_size;
+        result += indexes[i];
     }
-    if (found) {
-        size--;
-    }
+    return result;
 }
 
-void find_square_candidates(puzzle_t puzzle, square_t *square) {
-    square_value_t newcs[9] = {ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE};
-    uint4_t newsize = 9;
-    for (
-        square_t *s = puzzle.squares;
-        s < puzzle.squares + puzzle.squares_size;
-        s += 1
-    ) {
-        if (
-            s->row == square->row
-            || s->column == square->column
-            || s->box == square->box
-        ) {
-            if (!s->is_empty) {
-                remove_array_elem(newcs, newsize, s->value);
+size_t get_position_along_dimension(
+    puzzle_t* puzzle,
+    size_t square_idx,
+    size_t dimension_idx
+) {
+    if (dimension_idx > puzzle->dimension) {
+        PANIC("function misused");
+    }
+    return (square_idx / spow(puzzle->_size, dimension_idx)) % puzzle->_size;
+}
+
+size_t get_box_position_along_dimension(
+    puzzle_t* puzzle,
+    size_t square_idx,
+    size_t dimension_idx
+) {
+    if (dimension_idx > puzzle->dimension) {
+        PANIC("function misused");
+    }
+    return get_position_along_dimension(puzzle, square_idx, dimension_idx) /
+           puzzle->side_lengths[dimension_idx];
+}
+
+size_t get_box_index(puzzle_t* puzzle, size_t square_idx) {
+    size_t result = get_box_position_along_dimension(puzzle, square_idx, 0);
+    for (size_t i = 1; i < puzzle->dimension; i++) {
+        result *= puzzle->side_lengths[i - 1];
+        result += get_box_position_along_dimension(puzzle, square_idx, i);
+    }
+    return result;
+}
+
+void update_square_candidates(puzzle_t* puzzle, size_t square_idx) {
+    bool* candidates = puzzle->squares[square_idx].candidates;
+    for (size_t i = 0; i < puzzle->_size; i++) {
+        candidates[i] = true;
+    }
+    // pick a dimension. hold it the same, and then check the others along the
+    // same place
+    //
+    // this makes it O(dim * (size ^ (dim - 1))) instead of O(size ^ dim),
+    // so better when dim < size; which i hope is true else what puzzle are you
+    // solvin
+    size_t max_iter  = spow(puzzle->_size, puzzle->dimension - 1);
+    size_t* location = malloc(sizeof(size_t) * puzzle->dimension);
+    for (size_t dim = 0; dim < puzzle->dimension; dim++) {
+        for (size_t idx = 0; idx < max_iter; idx++) {
+            // build the location
+            for (size_t i = 0; i < puzzle->dimension; i++) {
+                if (i == dim) {
+                    location[i] =
+                        get_position_along_dimension(puzzle, square_idx, dim);
+                    continue;
+                }
+                location[i] = idx % puzzle->dimension;
+                idx /= puzzle->_size;
+            }
+            size_t idx = compute_index(puzzle, location);
+            if (idx == square_idx) {
+                continue;
+            }
+            // check the square
+            square_t square = puzzle->squares[idx];
+            if (!square.is_empty) {
+                candidates[square.value] = false;
             }
         }
     }
+
+    // get the position of the first square in the box
+    for (size_t i = 0; i < puzzle->dimension; i++) {
+        location[i] = get_box_position_along_dimension(puzzle, square_idx, i) *
+                      puzzle->side_lengths[i];
+    }
+
+    // for each dimension
+    for (size_t dim = 0; dim < puzzle->dimension; dim++) {
+        // test the other squares in this box
+        for (size_t i = 0; i < puzzle->side_lengths[dim]; i++) {
+            // consider the square's value
+            // shift the box position
+            location[dim]++;
+            // get the index
+            size_t idx = compute_index(puzzle, location);
+            if (idx == square_idx) {
+                continue;
+            }
+            square_t square = puzzle->squares[idx];
+            if (!square.is_empty) {
+                candidates[square.value] = false;
+            }
+        }
+    }
+
+    // cool! free our memory
+    free(location);
 }
