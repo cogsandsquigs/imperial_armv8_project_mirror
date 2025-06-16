@@ -85,30 +85,35 @@ void update_square_candidates(puzzle_t* puzzle, size_t square_idx) {
     }
 
     // get the position of the first square in the box
+    size_t* box_base_loc = malloc(sizeof(size_t) * puzzle->dimension);
     for (size_t i = 0; i < puzzle->dimension; i++) {
-        location[i] = get_box_position_along_dimension(puzzle, square_idx, i) *
-                      puzzle->side_lengths[i];
+        box_base_loc[i] =
+            get_box_position_along_dimension(puzzle, square_idx, i) *
+            puzzle->side_lengths[i];
     }
 
-    // for each dimension
-    for (size_t dim = 0; dim < puzzle->dimension; dim++) {
-        // test the other squares in this box
-        for (size_t i = 0; i < puzzle->side_lengths[dim]; i++) {
-            // consider the square's value
-            // shift the box position
-            location[dim]++;
-            // get the index
-            size_t idx = compute_index(puzzle, location);
-            if (idx == square_idx) {
-                continue;
-            }
-            square_t square = puzzle->squares[idx];
-            if (!square.is_empty) {
-                candidates[square.value] = false;
-            }
+    // test the other squares in this box
+    for (size_t sub_idx = 0; sub_idx < puzzle->_size; sub_idx++) {
+        // weird variable-base-logic would be so nice to have
+        // decompose to location
+        size_t curr_sub_idx = sub_idx;
+        for (size_t dim = 0; dim < puzzle->dimension; dim++) {
+            location[dim] =
+                (curr_sub_idx % puzzle->side_lengths[dim]) + box_base_loc[dim];
+            curr_sub_idx /= puzzle->side_lengths[dim];
+        }
+        // check square
+        size_t idx = compute_index(puzzle, location);
+        if (idx == square_idx) {
+            continue;
+        }
+        square_t square = puzzle->squares[idx];
+        if (!square.is_empty) {
+            candidates[square.value] = false;
         }
     }
 
     // cool! free our memory
     free(location);
+    free(box_base_loc);
 }
