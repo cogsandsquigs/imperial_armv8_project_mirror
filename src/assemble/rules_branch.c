@@ -6,11 +6,12 @@
 
 // ########## coercers ##########
 
-static parsed_literal_t* coerce_to_parsed_literal_t(parsed_element_t* elem) {
-    if (elem->kind != PARSED_PAYLOAD_literal_t) {
+static parsed_payload_identifier_t*
+coerce_to_parsed_payload_identifier_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_PAYLOAD_identifier_t) {
         return nullptr;
     }
-    return &(elem->literal);
+    return &(elem->payload.identifier);
 }
 
 static parsed_register_t*
@@ -23,19 +24,19 @@ coerce_to_parsed_payload_xn_t(parsed_element_t* elem) {
 
 // ########## rule defs ##########
 
-static rule_result_t literal(
+static rule_result_t identifier(
     parsed_element_t* pet,
-    parsed_literal_t* literal,
+    parsed_identifier_t* identifier,
     parsed_newline_t* _newline
 ) {
     UNUSED(_newline);
-    pet->kind            = PARSED_PAYLOAD_literal_t;
-    pet->payload.literal = *literal;
+    pet->kind               = PARSED_PAYLOAD_identifier_t;
+    pet->payload.identifier = *identifier;
 
     return RULE_MATCHED;
 }
 
-RULEIFY(literal, 2, parsed_literal_t, parsed_newline_t)
+RULEIFY(identifier, 2, parsed_identifier_t, parsed_newline_t)
 
 static rule_result_t
 xn(parsed_element_t* pet,
@@ -50,8 +51,11 @@ xn(parsed_element_t* pet,
 
 RULEIFY(xn, 2, parsed_register_t, parsed_newline_t)
 
-static rule_result_t
-b_family(parsed_element_t* pet, token_t* token, parsed_literal_t* literal) {
+static rule_result_t b_family(
+    parsed_element_t* pet,
+    token_t* token,
+    parsed_payload_identifier_t* identifier
+) {
     switch (token->type) {
         case B:
         case BEQ:
@@ -67,16 +71,16 @@ b_family(parsed_element_t* pet, token_t* token, parsed_literal_t* literal) {
             return RULE_FAILED;
         }
     }
-    pet->kind                                     = PARSED_ELEMENT_INSTRUCTION;
-    pet->instruction.opcode                       = token->type;
-    pet->instruction.location                     = token->loc;
-    pet->instruction.b_family_instruction.opcode  = token->type;
-    pet->instruction.b_family_instruction.literal = *literal;
+    pet->kind                                    = PARSED_ELEMENT_INSTRUCTION;
+    pet->instruction.opcode                      = token->type;
+    pet->instruction.location                    = token->loc;
+    pet->instruction.b_family_instruction.opcode = token->type;
+    pet->instruction.b_family_instruction.identifier = *identifier;
 
     return RULE_MATCHED;
 }
 
-RULEIFY(b_family, 2, token_t, parsed_literal_t)
+RULEIFY(b_family, 2, token_t, parsed_payload_identifier_t)
 
 static rule_result_t
 br_family(parsed_element_t* pet, token_t* token, parsed_payload_xn_t* reg_xn) {
@@ -95,7 +99,7 @@ RULEIFY(br_family, 2, token_t, parsed_payload_xn_t)
 
 // Adding rules
 void add_branch_rules(parser_t* parser) {
-    add_rule(parser, literal_rule);
+    add_rule(parser, identifier_rule);
     add_rule(parser, xn_rule);
     add_rule(parser, b_family_rule);
     add_rule(parser, br_family_rule);

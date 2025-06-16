@@ -1,9 +1,13 @@
 #include "assemble/compile_instruction.h"
+#include "assemble/compiler.h"
 #include "assemble/parsed_content.h"
 #include "assemble/tokens.h"
 #include "common/bitints.h"
 #include "common/errors.h"
+#include "common/map.h"
 #include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 
 // helper to return zero reg with arbitrary location
 static parsed_register_t zero_reg(bool is_64_bit) {
@@ -412,16 +416,36 @@ static uint32_t compile_parsed_mul_mneg_instruction(
 
 // ########## branching instructions ##########
 
-static uint32_t
-compile_parsed_b_family_instruction(parsed_b_family_instruction_t instruction) {
+static uint32_t compile_parsed_b_family_instruction(
+    parsed_b_family_instruction_t instruction,
+    compiler_t* compiler
+) {
+
+    known_label_t* label =
+        map_find(compiler->known_labels, instruction.identifier.name);
+    if (label) {
+        int32_t byte_offset =
+            (int32_t)label->idx - ((int32_t)compiler->output.len * 4);
+        // AURELIA: please put this byte offset into the instruction somehow
+        // probably needs to be divided by 4
+    } else {
+        needs_linking_t* todo = malloc(sizeof(needs_linking_t));
+
+        todo->name            = strdup(instruction.identifier.name);
+        todo->instruction_idx = compiler->output.len;
+        // AURELIA: please fill out these bottom two idk what to put here
+        todo->bit_offs = 0;
+        todo->bit_len  = 0;
+        // I think this should be 4
+        todo->divisor = 4;
+    }
+
     if (instruction.opcode == B) {
         uint32_t bin = 0b000101 << 26; // unconditional branch starts with this
-        bin          = bin | (uint26_t)instruction.literal.value;
     }
 
     // all conditional branches considered below
     uint32_t bin = 0b01010100 << 24; // conditional branch starts with this
-    bin          = bin | (uint23_t)((uint19_t)instruction.literal.value << 5);
 
     // bit 4 always 0
     if (instruction.opcode == BEQ) {
@@ -457,7 +481,8 @@ compile_parsed_br_instruction(parsed_br_instruction_t instruction) {
 
 static uint32_t compile_parsed_str_ldr_instruction(
     parsed_str_ldr_instruction_t instruction,
-    bool is_64_bit
+    bool is_64_bit,
+    compiler_t* compiler
 ) {
     if (instruction.kind == PREINDEX || instruction.kind == POSTINDEX) {
         uint32_t bin = 0b1 << 31;                         // 1 for sdt
@@ -527,20 +552,40 @@ static uint32_t compile_parsed_str_ldr_instruction(
         bin             = bin | instruction.reg_form.rt.reg_idx;
         return bin;
     }
-    if (instruction.kind == LITERAL_FORM) {
+    if (instruction.kind == LABEL_FORM) {
+        known_label_t* label = map_find(
+            compiler->known_labels, instruction.identifier_form.identifier.name
+        );
+        if (label) {
+            int32_t byte_offset =
+                (int32_t)label->idx - ((int32_t)compiler->output.len * 4);
+            // AURELIA: please put this byte offset into the instruction somehow
+            // probably needs to be divided by 4
+        } else {
+            needs_linking_t* todo = malloc(sizeof(needs_linking_t));
+
+            todo->name = strdup(instruction.identifier_form.identifier.name);
+            todo->instruction_idx = compiler->output.len;
+            // AURELIA: please fill out these bottom two idk what to put here
+            todo->bit_offs = 0;
+            todo->bit_len  = 0;
+            // I think this should be 4
+            todo->divisor = 4;
+        }
         uint32_t bin    = 0; // 0 for load literal
         bin             = bin | (uint32_t)(is_64_bit << 30); // set sf
         bin             = bin | (0b011000 << 24);
-        uint19_t simm19 = instruction.literal_form.literal.value;
+        uint19_t simm19 = 0; // this one needs doing
         bin             = bin | ((uint32_t)simm19 << 5);
-        bin             = bin | instruction.literal_form.rt.reg_idx;
+        bin             = bin | instruction.identifier_form.rt.reg_idx;
         return bin;
     }
 }
 
 // ########## general compile_instruction ##########
 
-uint32_t compile_instruction(parsed_instruction_t instruction) {
+uint32_t
+compile_instruction(compiler_t* compiler, parsed_instruction_t instruction) {
     // WARN: We don't need to put `break` statements in the case clauses, since
     // we just immedately return the result of the compilation. However, if we
     // were to not immediately return in the clause, we would need `break`,
@@ -614,7 +659,7 @@ uint32_t compile_instruction(parsed_instruction_t instruction) {
         case BLE:
         case BAL:
             return compile_parsed_b_family_instruction(
-                instruction.b_family_instruction
+                instruction.b_family_instruction, compiler
             );
 
         case BR:
@@ -623,7 +668,7 @@ uint32_t compile_instruction(parsed_instruction_t instruction) {
         case STR:
         case LDR:
             return compile_parsed_str_ldr_instruction(
-                instruction.str_ldr_instruction, instruction.is_64_bit
+                instruction.str_ldr_instruction, instruction.is_64_bit, compiler
             );
 
         // These are to cover `IMMEDIATE`, `RAWINT`, etc.

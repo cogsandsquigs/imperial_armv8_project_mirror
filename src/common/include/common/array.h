@@ -7,12 +7,11 @@ enum { ARRAY_DEFAULT_CAPACITY = 16 };
 typedef struct array {
     size_t length;
     size_t capacity;
-    unsigned long element_size;
-    void* data;
+    void** data;
 } array_t;
 
 /// Creates a new array.
-array_t new_array(unsigned long element_size);
+array_t new_array();
 
 /// Deallocates (frees) the array. You must free each element individually if
 /// needed first!!
@@ -30,7 +29,7 @@ int ensure_array_capacity(array_t* array, unsigned long requested_capacity);
 /// Returns non-zero on internal errors, for example a realloc failure.
 int trim_array_capacity(array_t* array);
 
-/// Adds *element (important! it's memcpy'd) to the end of array.
+/// Adds *element to the end of array.
 int array_append(array_t* array, void* element);
 
 #endif // !COMMON_ARRAY_H

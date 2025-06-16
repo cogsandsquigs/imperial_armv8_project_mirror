@@ -6,15 +6,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-array_t new_array(unsigned long element_size) {
-    return (array_t){.length       = 0,
-                     .capacity     = ARRAY_DEFAULT_CAPACITY,
-                     .element_size = element_size,
-                     .data = malloc(element_size * ARRAY_DEFAULT_CAPACITY)};
+array_t new_array() {
+    return (array_t){
+        .length   = 0,
+        .capacity = ARRAY_DEFAULT_CAPACITY,
+        .data     = (void**)malloc(sizeof(void*) * ARRAY_DEFAULT_CAPACITY)
+    };
 }
 
 void free_array(array_t array) {
-    free(array.data);
+    free((void*)array.data);
 }
 
 int ensure_array_extended_by(
@@ -29,7 +30,8 @@ int ensure_array_capacity(array_t* array, unsigned long requested_capacity) {
         return 0;
     }
     size_t new_cap = max(requested_capacity, array->capacity * 2);
-    void* new_data = realloc(array->data, new_cap * array->element_size);
+    void** new_data =
+        (void**)realloc((void*)array->data, new_cap * sizeof(void*));
     if (new_data == nullptr) {
         return errno;
     }
@@ -39,7 +41,8 @@ int ensure_array_capacity(array_t* array, unsigned long requested_capacity) {
 }
 
 int trim_array_capacity(array_t* array) {
-    void* new_data = realloc(array->data, array->length * array->element_size);
+    void** new_data =
+        (void**)realloc((void*)array->data, array->length * sizeof(void*));
     if (new_data == nullptr) {
         return errno;
     }
@@ -53,11 +56,7 @@ int array_append(array_t* array, void* element) {
     if (res != 0) {
         return res;
     }
-    memcpy(
-        ((char*)array->data) + // NOLINT
-            (array->length * array->element_size),
-        element, array->element_size
-    );
+    array->data[array->length] = element;
     array->length++;
     return 0;
 }

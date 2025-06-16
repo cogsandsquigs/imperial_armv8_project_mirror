@@ -16,7 +16,7 @@ int new_asm_output(int file_descriptor, asm_output_t* output) {
     TRY_NOPTR(ftruncate(
         file_descriptor, ARRAY_DEFAULT_CAPACITY * sizeof(instruction_t)
     ));
-    instruction_t* output_ptr = mmap(
+    uint32_t* output_ptr = mmap(
         nullptr, ARRAY_DEFAULT_CAPACITY * sizeof(instruction_t),
         PROT_READ | PROT_WRITE, MAP_SHARED, file_descriptor, 0
     );
@@ -30,7 +30,7 @@ int new_asm_output(int file_descriptor, asm_output_t* output) {
     return 0;
 }
 
-int append_instruction(asm_output_t* output, instruction_t instruction) {
+int append_instruction(asm_output_t* output, uint32_t instruction) {
     if (output->cap == output->len) {
         TRY_NOPTR(ftruncate(
             output->file_descriptor, output->cap * sizeof(instruction_t) * 2

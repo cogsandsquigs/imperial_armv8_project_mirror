@@ -5,13 +5,6 @@
 
 // ########## coercers ##########
 
-static parsed_literal_t* coerce_to_parsed_literal_t(parsed_element_t* elem) {
-    if (elem->kind != PARSED_LITERAL) {
-        return nullptr;
-    }
-    return &(elem->literal);
-}
-
 static parsed_bracket_open_t*
 coerce_to_parsed_bracket_open_t(parsed_element_t* elem) {
     if (elem->kind != PARSED_BRACKET_OPEN) {
@@ -86,11 +79,11 @@ static reg_xs_xreg_t* coerce_to_reg_xs_xreg_t(parsed_element_t* elem) {
     return &(elem->payload.addr_reg_xs_xreg);
 }
 
-static reg_literal_t* coerce_to_reg_literal_t(parsed_element_t* elem) {
-    if (elem->kind != PARSED_PAYLOAD_reg_literal_ldr) {
+static reg_identifier_t* coerce_to_reg_identifier_t(parsed_element_t* elem) {
+    if (elem->kind != PARSED_PAYLOAD_reg_identifier_ldr) {
         return nullptr;
     }
-    return &(elem->payload.addr_reg_literal);
+    return &(elem->payload.addr_reg_identifier);
 }
 
 // ########## rule defs ##########
@@ -288,28 +281,28 @@ RULEIFY(
     parsed_newline_t
 )
 
-static rule_result_t reg_literal(
+static rule_result_t reg_identifier(
     parsed_element_t* pet,
     parsed_register_t* reg_t,
     parsed_comma_t* _comma,
-    parsed_literal_t* literal,
+    parsed_identifier_t* identifier,
     parsed_newline_t* _newline
 ) {
     UNUSED(_comma);
     UNUSED(_newline);
-    pet->kind                             = PARSED_PAYLOAD_reg_literal_ldr;
-    pet->payload.addr_reg_literal.rt      = *reg_t;
-    pet->payload.addr_reg_literal.literal = *literal;
+    pet->kind                           = PARSED_PAYLOAD_reg_identifier_ldr;
+    pet->payload.addr_reg_identifier.rt = *reg_t;
+    pet->payload.addr_reg_identifier.identifier = *identifier;
 
     return RULE_MATCHED;
 }
 
 RULEIFY(
-    reg_literal,
+    reg_identifier,
     4,
     parsed_register_t,
     parsed_comma_t,
-    parsed_literal_t,
+    parsed_identifier_t,
     parsed_newline_t
 )
 
@@ -397,8 +390,11 @@ static rule_result_t str_ldr_reg_offset(
 
 RULEIFY(str_ldr_reg_offset, 2, token_t, reg_xs_xreg_t)
 
-static rule_result_t
-ldr_literal(parsed_element_t* pet, token_t* token, reg_literal_t* payload) {
+static rule_result_t ldr_identifier(
+    parsed_element_t* pet,
+    token_t* token,
+    reg_identifier_t* payload
+) {
     if (token->type != LDR) {
         return RULE_FAILED;
     }
@@ -408,12 +404,12 @@ ldr_literal(parsed_element_t* pet, token_t* token, reg_literal_t* payload) {
     pet->instruction.opcode                     = token->type;
     pet->instruction.str_ldr_instruction.opcode = token->type;
     pet->instruction.str_ldr_instruction.kind   = REG_OFFSET;
-    pet->instruction.str_ldr_instruction.literal_form = *payload;
+    pet->instruction.str_ldr_instruction.identifier_form = *payload;
 
     return RULE_MATCHED;
 }
 
-RULEIFY(ldr_literal, 2, token_t, reg_literal_t)
+RULEIFY(ldr_identifier, 2, token_t, reg_identifier_t)
 
 // Adding rules
 void add_load_store_rules(parser_t* parser) {
@@ -422,8 +418,9 @@ void add_load_store_rules(parser_t* parser) {
     add_rule(parser, reg_xs_with_offset_rule);
     add_rule(parser, reg_xs_rule);
     add_rule(parser, reg_xs_xreg_rule);
+    add_rule(parser, reg_identifier_rule);
 
-    add_rule(parser, ldr_literal_rule);
+    add_rule(parser, ldr_identifier_rule);
     add_rule(parser, str_ldr_postindex_rule);
     add_rule(parser, str_ldr_preindex_rule);
     add_rule(parser, str_ldr_reg_offset_rule);
