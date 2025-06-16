@@ -3,6 +3,7 @@
 #include "assemble/parser.h"
 #include "common/argparse.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 int main(int argc, const char** argv) {
@@ -17,6 +18,9 @@ int main(int argc, const char** argv) {
 
     while (result == 0) {
         result = parse_line(&parser, &line);
+    }
+    if (result != EOF) {
+        return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;
 }

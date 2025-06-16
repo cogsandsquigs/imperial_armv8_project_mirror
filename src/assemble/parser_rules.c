@@ -7,6 +7,7 @@
 #include "assemble/rules_move.h"
 #include "assemble/rules_special.h"
 #include "assemble/tokens.h"
+#include "common/stack.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -52,6 +53,25 @@ newline_eater(parsed_element_t* pet, parsed_file_t* file, token_t* tok) {
 
 RULEIFY(newline_eater, 2, parsed_file_t, token_t)
 
+static rule_result_t
+immediate(parsed_element_t* pet, token_t* hash, token_t* number) {
+    if (hash->type != HASHTAG || number->type != RAWINT) {
+        return RULE_FAILED;
+    }
+
+    pet->kind          = PARSED_IMMEDIATE;
+    pet->imm.is_signed = *(number->value) == '-';
+    if (pet->imm.is_signed) {
+        pet->imm.signed_val = strtol(number->value, nullptr, 0);
+    } else {
+        pet->imm.unsigned_val = strtoul(number->value, nullptr, 0);
+    }
+
+    return RULE_MATCHED;
+}
+
+RULEIFY(immediate, 2, token_t, token_t)
+
 static int parse_register(const char* input, bool* is_64bit, int* idx) {
     size_t len = strlen(input);
     if (len != 2 && len != 3) {
@@ -96,13 +116,15 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
             break;
         }
         case IMMEDIATE: {
+            // skip the '#'
+            char* value            = token->value + 1;
             element->kind          = PARSED_IMMEDIATE;
             element->imm.location  = token->loc;
-            element->imm.is_signed = *(token->value) == '-';
+            element->imm.is_signed = *(value) == '-';
             if (element->imm.is_signed) {
-                element->imm.signed_val = strtol(token->value, nullptr, 0);
+                element->imm.signed_val = strtol(value, nullptr, 0);
             } else {
-                element->imm.unsigned_val = strtoul(token->value, nullptr, 0);
+                element->imm.unsigned_val = strtoul(value, nullptr, 0);
             }
             break;
         }
@@ -139,7 +161,7 @@ line_promoter(parsed_element_t* pet, parsed_element_t* elem) {
     switch (elem->kind) {
         case PARSED_ELEMENT_INSTRUCTION: {
             pet->line->kind        = PARSED_INSTRUCTION;
-            pet->line->instruction = pet->instruction;
+            pet->line->instruction = elem->instruction;
             break;
         }
         case PARSED_ELEMENT_DIRECTIVE: {
@@ -202,6 +224,7 @@ void add_rules_to_parser(parser_t* parser) {
     add_rule(parser, token_promoter_rule);
     add_rule(parser, line_promoter_rule);
     add_rule(parser, shift_parser_rule);
+    add_rule(parser, immediate_rule);
 
     //  add_rule(parser, rs_rs_imm_with_shift_rule);
     // NOTE: ^ Now in `rules_arith_logic.h`

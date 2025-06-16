@@ -54,4 +54,160 @@
     )
 #define MAP16(f, ...) M_CONCAT(BASE, COUNT16(__VA_ARGS__))(f, __VA_ARGS__)
 
+#define BASE0_SEMI(fn)
+#define BASE1_SEMI(fn, a) fn(a)
+#define BASE2_SEMI(fn, a, b)                                                   \
+    fn(a);                                                                     \
+    fn(b)
+#define BASE3_SEMI(fn, a, b, c)                                                \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c)
+#define BASE4_SEMI(fn, a, b, c, d)                                             \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d)
+#define BASE5_SEMI(fn, a, b, c, d, e)                                          \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e)
+#define BASE6_SEMI(fn, a, b, c, d, e, f)                                       \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f)
+#define BASE7_SEMI(fn, a, b, c, d, e, f, g)                                    \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g)
+#define BASE8_SEMI(fn, a, b, c, d, e, f, g, h)                                 \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g);                                                                     \
+    fn(h)
+#define BASE9_SEMI(fn, a, b, c, d, e, f, g, h, i)                              \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g);                                                                     \
+    fn(h);                                                                     \
+    fn(i)
+#define BASE10_SEMI(fn, a, b, c, d, e, f, g, h, i, j)                          \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g);                                                                     \
+    fn(h);                                                                     \
+    fn(i);                                                                     \
+    fn(j)
+#define BASE11_SEMI(fn, a, b, c, d, e, f, g, h, i, j, k)                       \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g);                                                                     \
+    fn(h);                                                                     \
+    fn(i);                                                                     \
+    fn(j);                                                                     \
+    fn(k)
+#define BASE12_SEMI(fn, a, b, c, d, e, f, g, h, i, j, k, l)                    \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g);                                                                     \
+    fn(h);                                                                     \
+    fn(i);                                                                     \
+    fn(j);                                                                     \
+    fn(k);                                                                     \
+    fn(l)
+#define BASE13_SEMI(fn, a, b, c, d, e, f, g, h, i, j, k, l, m)                 \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g);                                                                     \
+    fn(h);                                                                     \
+    fn(i);                                                                     \
+    fn(j);                                                                     \
+    fn(k);                                                                     \
+    fn(l);                                                                     \
+    fn(m)
+#define BASE14_SEMI(fn, a, b, c, d, e, f, g, h, i, j, k, l, m, n)              \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g);                                                                     \
+    fn(h);                                                                     \
+    fn(i);                                                                     \
+    fn(j);                                                                     \
+    fn(k);                                                                     \
+    fn(l);                                                                     \
+    fn(m);                                                                     \
+    fn(n)
+#define BASE15_SEMI(fn, a, b, c, d, e, f, g, h, i, j, k, l, m, n, o)           \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g);                                                                     \
+    fn(h);                                                                     \
+    fn(i);                                                                     \
+    fn(j);                                                                     \
+    fn(k);                                                                     \
+    fn(l);                                                                     \
+    fn(m);                                                                     \
+    fn(n);                                                                     \
+    fn(o)
+#define BASE16_SEMI(fn, a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p)        \
+    fn(a);                                                                     \
+    fn(b);                                                                     \
+    fn(c);                                                                     \
+    fn(d);                                                                     \
+    fn(e);                                                                     \
+    fn(f);                                                                     \
+    fn(g);                                                                     \
+    fn(h);                                                                     \
+    fn(i);                                                                     \
+    fn(j);                                                                     \
+    fn(k);                                                                     \
+    fn(l);                                                                     \
+    fn(m);                                                                     \
+    fn(n);                                                                     \
+    fn(o);                                                                     \
+    fn(p)
+
+#define MAP16_SEMI(f, ...)                                                     \
+    M_CONCAT(M_CONCAT(BASE, COUNT16(__VA_ARGS__)), _SEMI)(f, __VA_ARGS__)
+
 #endif // !COMMON_UTILS_H

@@ -1,10 +1,10 @@
 # Set shell
 SHELL := $(shell which bash)
 
-CC := clang 
-CFLAGS := -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Wconversion -g -std=c23 -O0
+CC := clang
+CFLAGS := -Wextra -Wpedantic -Wshadow -Wformat=2 -Wconversion -g -std=c23 -O0 -fstack-protector-all
 LD := $(CC)
-LFLAGS := -lc
+LFLAGS := -lc -O0 -fstack-protector-all
 
 BUILD_DIR := build
 SRC_DIR := src

@@ -74,8 +74,10 @@ int parse_line(parser_t* parser, parsed_line_t* line) {
         // if we have a line to pull, pull it!
         if (parser->stack.len == 1 &&
             ((parsed_element_t*)(parser->stack.base[0]))->kind == PARSED_LINE) {
-            *line = *(((parsed_element_t*)(parser->stack.base[0]))->line);
-            stack_pop(&(parser->stack));
+            parsed_element_t* elem =
+                (parsed_element_t*)stack_pop(&(parser->stack));
+            *line = *elem->line;
+            free(elem);
             return 0;
         }
 

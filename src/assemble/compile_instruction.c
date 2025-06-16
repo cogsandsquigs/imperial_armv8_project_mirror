@@ -2,6 +2,7 @@
 #include "assemble/parsed_content.h"
 #include "assemble/tokens.h"
 #include "common/bitints.h"
+#include "common/errors.h"
 #include <stdint.h>
 
 // helper to return zero reg with arbitrary location
@@ -629,13 +630,8 @@ uint32_t compile_instruction(parsed_instruction_t instruction) {
         // NOTE: These should never be hit, since the parser should only
         // give
         /// instructions here, and not directives or other tokens.
-        //
-        // We return -1 to indicate that something's odd.
-        //
-        // WARN: This doesn't reliably guarantee that the instruction is
-        // invalid, since we can have a valid instruction with -1 as its binary
-        // representation (e.g.: `.int 4294967295`).
-        default:
-            return (uint32_t)(-1);
+        default: {
+            PANIC("fell off switch");
+        }
     }
 }

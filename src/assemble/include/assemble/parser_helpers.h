@@ -1,9 +1,24 @@
 #ifndef PARSER_HELPERS_H
 #define PARSER_HELPERS_H
 
+#include <stdlib.h>
+
 #include "common/utils.h"
 
 #define TO_COERCE(x) M_CONCAT(coerce_to_, x)
+#define WHACK(v)                                                               \
+    stack_pull = (parsed_element_t*)stack_get_at(stack, local_n - idx - 1);    \
+    if (stack_pull == nullptr) {                                               \
+        return RULE_FAILED;                                                    \
+    }                                                                          \
+    args[idx] = TO_COERCE(v)(stack_pull);                                      \
+    if (args[idx] == nullptr) {                                                \
+        return RULE_FAILED;                                                    \
+    }                                                                          \
+    idx++;
+
+#define PTR(v) v*
+#define CALLIFY(v) (args[idx++])
 
 // Given some function f(parsed_element_t*, alpha_t*, beta_t*, ...) (n alphas),
 // that doesn't take ownership of any parameters
@@ -13,10 +28,24 @@
 // Invoke this as RULEIFY(f, n, alpha_t, beta_t, ...)
 #define RULEIFY(f, n, ...)                                                     \
     rule_result_t M_CONCAT(f, _rule_func)(parser_stack_t * stack) {            \
-        return ruleify(                                                        \
-            (rule_result_t (*)(parsed_element_t*, ...))f, stack, n,            \
-            MAP16(TO_COERCE, __VA_ARGS__)                                      \
-        );                                                                     \
+        void* args[n] = {nullptr};                                             \
+        parsed_element_t* stack_pull;                                          \
+        int idx     = 0;                                                       \
+        int local_n = n;                                                       \
+        MAP16_SEMI(WHACK, __VA_ARGS__);                                        \
+        parsed_element_t* pet =                                                \
+            (parsed_element_t*)malloc(sizeof(parsed_element_t));               \
+        idx                  = 0;                                              \
+        rule_result_t result = f(pet, MAP16(CALLIFY, __VA_ARGS__));            \
+        if (result == RULE_FAILED) {                                           \
+            free(pet);                                                         \
+            return RULE_FAILED;                                                \
+        }                                                                      \
+        for (int i = 0; i < n; i++) {                                          \
+            free_parsed_elem_no_content(stack_pop(stack));                     \
+        }                                                                      \
+        stack_push(stack, pet);                                                \
+        return RULE_MATCHED;                                                   \
     }                                                                          \
     const parser_rule_entry_t M_CONCAT(                                        \
         f, _rule                                                               \
@@ -25,6 +54,7 @@
 #include "assemble/parsed_content.h"
 #include "assemble/parser.h"
 
+void free_parsed_elem_no_content(parsed_element_t* elem);
 parsed_register_t* coerce_to_parsed_register_t(parsed_element_t* elem);
 parsed_file_t* coerce_to_parsed_file_t(parsed_element_t* elem);
 parsed_line_t* coerce_to_parsed_line_t(parsed_element_t* elem);
@@ -46,12 +76,5 @@ typedef struct parser_rule_entry {
     int length;
     rule_result_t (*func)(parser_stack_t*);
 } parser_rule_entry_t;
-
-rule_result_t ruleify(
-    rule_result_t (*func)(parsed_element_t*, ...),
-    parser_stack_t* stack,
-    int n,
-    ...
-);
 
 #endif // !PARSER_HELPERS_H

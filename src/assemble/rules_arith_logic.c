@@ -297,14 +297,70 @@ static rule_result_t reg_reg_no_shift(
     return RULE_MATCHED;
 }
 
-RULEIFY(
-    reg_reg_no_shift,
-    4,
-    parsed_register_t,
-    parsed_comma_t,
-    parsed_register_t,
-    parsed_newline_t
-)
+rule_result_t reg_reg_no_shift_rule_func(parser_stack_t* stack) {
+    void* args[4] = {nullptr};
+    parsed_element_t* stack_pull;
+    int idx     = 0;
+    int local_n = 4;
+    stack_pull  = (parsed_element_t*)stack_get_at(stack, local_n - idx - 1);
+    if (stack_pull == nullptr) {
+        return RULE_FAILED;
+    }
+    args[idx] = coerce_to_parsed_register_t(stack_pull);
+    if (args[idx] == nullptr) {
+        return RULE_FAILED;
+    }
+    idx++;
+    ;
+    stack_pull = (parsed_element_t*)stack_get_at(stack, local_n - idx - 1);
+    if (stack_pull == nullptr) {
+        return RULE_FAILED;
+    }
+    args[idx] = coerce_to_parsed_comma_t(stack_pull);
+    if (args[idx] == nullptr) {
+        return RULE_FAILED;
+    }
+    idx++;
+    ;
+    stack_pull = (parsed_element_t*)stack_get_at(stack, local_n - idx - 1);
+    if (stack_pull == nullptr) {
+        return RULE_FAILED;
+    }
+    args[idx] = coerce_to_parsed_register_t(stack_pull);
+    if (args[idx] == nullptr) {
+        return RULE_FAILED;
+    }
+    idx++;
+    ;
+    stack_pull = (parsed_element_t*)stack_get_at(stack, local_n - idx - 1);
+    if (stack_pull == nullptr) {
+        return RULE_FAILED;
+    }
+    args[idx] = coerce_to_parsed_newline_t(stack_pull);
+    if (args[idx] == nullptr) {
+        return RULE_FAILED;
+    }
+    idx++;
+    ;
+    parsed_element_t* pet = (parsed_element_t*)malloc(sizeof(parsed_element_t));
+    idx                   = 0;
+    rule_result_t result  = reg_reg_no_shift(
+        pet, (args[idx++]), (args[idx++]), (args[idx++]), (args[idx++])
+    );
+    if (result == RULE_FAILED) {
+        free(pet);
+        return RULE_FAILED;
+    }
+    for (int i = 0; i < 4; i++) {
+        free_parsed_elem_no_content(stack_pop(stack));
+    }
+    stack_push(stack, pet);
+    return RULE_MATCHED;
+}
+const parser_rule_entry_t reg_reg_no_shift_rule = {
+    .length = 4,
+    .func   = reg_reg_no_shift_rule_func
+};
 
 static rule_result_t add_family_imm(
     parsed_element_t* pet,

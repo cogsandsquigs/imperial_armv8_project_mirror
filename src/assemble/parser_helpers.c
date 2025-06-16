@@ -7,7 +7,7 @@
 #include <stdarg.h>
 #include <stdlib.h>
 
-static void free_parsed_elem_no_content(parsed_element_t* elem) {
+void free_parsed_elem_no_content(parsed_element_t* elem) {
     if ((int)elem->kind < TOKEN_TYPE_MAX) {
         // tis a token
         free(elem->token.value);
@@ -69,11 +69,15 @@ parsed_immediate_t* coerce_to_parsed_immediate_t(parsed_element_t* elem) {
 }
 
 parsed_comma_t* coerce_to_parsed_comma_t(parsed_element_t* elem) {
-    if ((token_type_t)elem->kind != COMMA) {
+    if (elem->kind != PARSED_COMMA) {
         return nullptr;
     }
 
     return &(elem->token.loc);
+}
+
+parsed_element_t* coerce_to_parsed_element_t(parsed_element_t* elem) {
+    return elem;
 }
 parsed_newline_t* coerce_to_parsed_newline_t(parsed_element_t* elem) {
     if (elem->kind != PARSED_NEWLINE) {
@@ -129,59 +133,4 @@ reg_reg_opt_shift_t* coerce_to_reg_reg_opt_shift_t(parsed_element_t* elem) {
     }
 
     return &(elem->payload.reg_reg_opt_shift);
-}
-
-parsed_element_t* coerce_to_parsed_element_t(parsed_element_t* elem) {
-    return elem;
-}
-
-rule_result_t ruleify(
-    rule_result_t (*func)(parsed_element_t*, ...),
-    parser_stack_t* stack,
-    int n,
-    ...
-) {
-    va_list args;
-    va_start(args, n);
-    void* result[16] = {nullptr}; // NOLINT
-    if (n > 16) {                 // NOLINT
-        PANIC("too big n!");
-    }
-    if (n > (int)stack->len) {
-        va_end(args);
-        return RULE_FAILED;
-    }
-    for (int i = 0; i < n; i++) {
-        parsed_element_t* stack_pull =
-            (parsed_element_t*)stack_get_at(stack, n - i - 1);
-        if (!stack_pull) {
-            va_end(args);
-            return RULE_FAILED;
-        }
-        void* (*convert)(parsed_element_t*) =
-            va_arg(args, void* (*)(parsed_element_t*));
-
-        result[i] = convert(stack_pull);
-        if (!result[i]) {
-            va_end(args);
-            return RULE_FAILED;
-        }
-    }
-    va_end(args);
-    parsed_element_t* pet = (parsed_element_t*)malloc(sizeof(parsed_element_t));
-    // no nice way to unpack from array to variadic function, so we just do this
-    if (func(
-            pet, result[0], result[1], result[2], result[3], result[4],
-            result[5], result[6], result[7], result[8], result[9], // NOLINT
-            result[10], result[11], result[12], result[13],        // NOLINT
-            result[14], result[15]                                 // NOLINT
-        ) == RULE_FAILED) {
-        free(pet);
-        return RULE_FAILED;
-    }
-    for (int i = 0; i < n; i++) {
-        free_parsed_elem_no_content((parsed_element_t*)stack_pop(stack));
-    }
-    stack_push(stack, pet);
-    return RULE_MATCHED;
 }
