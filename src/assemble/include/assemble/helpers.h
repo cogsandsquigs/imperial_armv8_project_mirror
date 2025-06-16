@@ -13,8 +13,12 @@ char next_char(lexer_t* lexer);
 /// character returned by `next_char`!
 location_t peek_location(lexer_t* lexer);
 
-/// Peek the next character from the lexer without consuming it.
+/// Peek the current character from the lexer without consuming it.
 char peek_char(lexer_t* lexer);
+
+/// Peek the next character from the lexer without consuming it or the current
+/// char.
+char peek_next_char(lexer_t* lexer);
 
 /// Skips whitespace characters in the lexer. If you call `next_char` or
 /// `peek_char` after this, it will return the next non-whitespace character or
