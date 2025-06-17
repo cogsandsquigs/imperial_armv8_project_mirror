@@ -10,6 +10,18 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+compiler_t new_compiler(FILE* input, int fd_output) {
+    compiler_t result;
+    if (new_asm_output(fd_output, &(result.output)) != 0) {
+        PANIC("");
+    }
+    result.parser = new_parser(input);
+    new_map(nullptr, &(result.known_labels));
+    new_map(nullptr, &(result.needs_linking));
+
+    return result;
+}
+
 int compile(compiler_t* compiler) {
     int result = 0;
     parsed_line_t line;
@@ -25,7 +37,7 @@ int compile(compiler_t* compiler) {
                 &(compiler->output),
                 compile_instruction(compiler, line.instruction)
             );
-            break;
+            return 0;
         }
         case PARSED_LABEL: {
             known_label_t* label =
@@ -52,7 +64,7 @@ int compile(compiler_t* compiler) {
         }
         case PARSED_DIRECTIVE: {
             if (compile_directive(compiler, &(line.directive)) != 0) {
-                return -1;
+                return 1;
             }
             return 0;
         }
@@ -61,5 +73,5 @@ int compile(compiler_t* compiler) {
         }
     }
 
-    return -1;
+    return 1;
 }

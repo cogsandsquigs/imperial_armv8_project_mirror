@@ -135,6 +135,21 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
             element->dot  = token->loc;
             break;
         }
+        case EXCLAMATION: {
+            element->kind        = PARSED_EXCLAMATION;
+            element->exclamation = token->loc;
+            break;
+        }
+        case BRACKET_OPEN: {
+            element->kind         = PARSED_BRACKET_OPEN;
+            element->bracket_open = token->loc;
+            break;
+        }
+        case BRACKET_CLOSE: {
+            element->kind          = PARSED_BRACKET_CLOSE;
+            element->bracket_close = token->loc;
+            break;
+        }
 
         default: {
             return RULE_FAILED;

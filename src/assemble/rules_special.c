@@ -68,8 +68,27 @@ RULEIFY(
     parsed_payload_signed_immediate_t
 )
 
+static rule_result_t label(
+    parsed_element_t* pet,
+    parsed_identifier_t* identifier,
+    token_t* token,
+    parsed_newline_t* newline
+) {
+    if (token->type != COLON) {
+        return RULE_FAILED;
+    }
+    // label get
+    pet->kind           = PARSED_ELEMENT_LABEL;
+    pet->label.location = identifier->location;
+    pet->label.name     = strdup(identifier->name);
+    return RULE_MATCHED;
+}
+
+RULEIFY(label, 3, parsed_identifier_t, token_t, parsed_newline_t)
+
 // Adding rules
 void add_special_rules(parser_t* parser) {
     add_rule(parser, simm_rule);
     add_rule(parser, int_directive_rule);
+    add_rule(parser, label_rule);
 }
