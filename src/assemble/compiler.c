@@ -35,7 +35,7 @@ int compile(compiler_t* compiler) {
             // go back through the old bits
             array_t* needs_linking =
                 map_find((compiler->needs_linking), line.label.name);
-            if (!needs_linking) {
+            if (needs_linking) {
                 for (size_t i = 0; i < needs_linking->length; i++) {
                     needs_linking_t* todo = needs_linking->data[i];
                     uint32_t value        = ((int32_t)label->idx -
@@ -48,13 +48,14 @@ int compile(compiler_t* compiler) {
                     compiler->output.output[todo->instruction_idx] |= value;
                 }
             }
+            return 0;
         }
-        case PARSED_DIRECTIVE:
+        case PARSED_DIRECTIVE: {
             if (compile_directive(compiler, &(line.directive)) != 0) {
                 return -1;
             }
-
-            break;
+            return 0;
+        }
         default: {
             PANIC("fell off switch");
         }

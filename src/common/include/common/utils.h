@@ -208,17 +208,6 @@
     fn(p)
 
 #define MAP16_SEMI(f, ...)                                                     \
-    M_CONCAT(M_CONCAT(BASE, COint ipow(int base, int exp)
-{
-    int result = 1;
-    for (;;) {
-        if (exp & 1) result *= base;
-        exp >>= 1;
-        if (!exp) break;
-        base *= base;
-    }
-
-    return result;
-}UNT16(__VA_ARGS__)), _SEMI)(f, __VA_ARGS__)
+    M_CONCAT(M_CONCAT(BASE, COUNT16(__VA_ARGS__)), _SEMI)(f, __VA_ARGS__)
 
 #endif // !COMMON_UTILS_H
