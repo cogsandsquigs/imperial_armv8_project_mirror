@@ -8,6 +8,6 @@
 /// solutions or how many there are, except for the fact there are multiple.
 /// Therefore, discard anything after the second solution found and just return
 /// the array of two solutions.
-puzzle_solutions_t solve_puzzle(puzzle_t initial);
+puzzle_solutions_t solve_puzzle(puzzle_t* initial);
 
 #endif // !SOLVE_H

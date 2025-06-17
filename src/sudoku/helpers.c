@@ -70,16 +70,19 @@ bool intersects(puzzle_t *puzzle, size_t square1_idx, size_t square2_idx) {
 }
 
 void update_square_candidates(puzzle_t* puzzle, size_t square_idx) {
-    bool candidates[puzzle->side_length] = {true};
+    for (size_t c = 0; c < puzzle->side_length; c++) {
+        puzzle->squares[square_idx].candidates[c] = true;
+    }
     for (size_t i = 0; i < puzzle->_squares_size; i++) {
         if (
             intersects(puzzle, square_idx, i)
             && !puzzle->squares[i].is_empty
         ) {
-            candidates[puzzle->squares[i].value - 1] = false;
+            puzzle->squares[square_idx]
+                .candidates[puzzle->squares[i].value - 1] 
+                = false;
         }
     }
-    puzzle->squares[square_idx].candidates = candidates;
 }
 
 void add_value(puzzle_t* puzzle, size_t square_idx, int value) {

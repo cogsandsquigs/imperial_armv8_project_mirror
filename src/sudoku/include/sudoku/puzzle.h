@@ -48,4 +48,17 @@ typedef struct puzzle_solutions {
     uint2_t solutions_size;
 } puzzle_solutions_t;
 
+/// A tree for both generation and solving can be constructed with this struct.
+/// exhausted should be set to true after all possible children have been
+/// considered, or if the state in question is invalid.
+typedef struct tree_node {
+    size_t square;
+    size_t value;
+    bool exhausted;
+    size_t max_branches;
+    struct tree_node* parent;
+    struct tree_node* children;
+    size_t children_size;
+} tree_node_t;
+
 #endif // !PUZZLE_H
