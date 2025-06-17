@@ -436,11 +436,10 @@ static uint32_t compile_parsed_b_family_instruction(
         todo->instruction_idx = compiler->output.len;
         // AURELIA: please fill out these bottom two idk what to put here
         if (instruction.opcode == B) {
-            todo->bit_len = 26;
+            todo->bit_len  = 26;
             todo->bit_offs = 0;
-        }
-        else {
-            todo->bit_len = 19;
+        } else {
+            todo->bit_len  = 19;
             todo->bit_offs = 5;
         }
         // I think this should be 4
@@ -449,13 +448,13 @@ static uint32_t compile_parsed_b_family_instruction(
 
     if (instruction.opcode == B) {
         uint32_t bin = 0b000101 << 26; // unconditional branch starts with this
-        return bin | (uint26_t) byte_offset;
+        return bin | (uint26_t)byte_offset;
     }
 
     // all conditional branches considered below
     uint32_t bin = 0b01010100 << 24; // conditional branch starts with this
 
-    bin = bin | (uint32_t) ((uint19_t) byte_offset << 5);
+    bin          = bin | (uint32_t)((uint19_t)byte_offset << 5);
 
     // bit 4 always 0
     if (instruction.opcode == BEQ) {
@@ -504,9 +503,13 @@ static uint32_t compile_parsed_str_ldr_instruction(
         bool is_pre   = (instruction.kind == PREINDEX);
         uint9_t simm9 = 0;
         if (is_pre) {
-            simm9 = instruction.preindex_form.simm.value;
+            simm9 = (int)instruction.preindex_form.imm.is_signed
+                        ? instruction.preindex_form.imm.signed_val
+                        : instruction.preindex_form.imm.unsigned_val;
         } else {
-            simm9 = instruction.postindex_form.simm.value;
+            simm9 = (int)instruction.postindex_form.imm.is_signed
+                        ? instruction.postindex_form.imm.signed_val
+                        : instruction.postindex_form.imm.unsigned_val;
         }
         uint12_t offset = simm9 << 2;
         offset          = offset | (uint12_t)(is_pre << 1);

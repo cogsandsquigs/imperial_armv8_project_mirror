@@ -161,7 +161,7 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
         token->value   = strdup(phrase);
         return 0;
     } else if (isalpha(ch) || ch == '_') {
-        while (isalnum(ch) || ch == '_') {
+        while (isalnum(ch) || ch == '_' || ch == '.') {
             phrase[i++] = ch;
             next_char(lexer);
             ch = peek_char(lexer);
@@ -172,15 +172,16 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
             const char* name;
             token_type_t type;
         } keywords[] = {
-            {"add", ADD},   {"adds", ADDS}, {"sub", SUB},   {"subs", SUBS},
-            {"cmp", CMP},   {"cmn", CMN},   {"neg", NEG},   {"negs", NEGS},
-            {"and", AND},   {"ands", ANDS}, {"bic", BIC},   {"bics", BICS},
-            {"eor", EOR},   {"eon", EON},   {"orr", ORR},   {"orn", ORN},
-            {"tst", TST},   {"mvn", MVN},   {"mov", MOV},   {"movn", MOVN},
-            {"movk", MOVK}, {"movz", MOVZ}, {"madd", MADD}, {"msub", MSUB},
-            {"mul", MUL},   {"mneg", MNEG}, {"b", B},       {"br", BR},
-            {"beq", BEQ},   {"bne", BNE},   {"bge", BGE},   {"blt", BLT},
-            {"bgt", BGT},   {"ble", BLE},   {"bal", BAL},   {NULL, IDENTIFIER}
+            {"add", ADD},   {"adds", ADDS},    {"sub", SUB},   {"subs", SUBS},
+            {"cmp", CMP},   {"cmn", CMN},      {"neg", NEG},   {"negs", NEGS},
+            {"and", AND},   {"ands", ANDS},    {"bic", BIC},   {"bics", BICS},
+            {"str", STR},   {"ldr", LDR},      {"eor", EOR},   {"eon", EON},
+            {"orr", ORR},   {"orn", ORN},      {"tst", TST},   {"mvn", MVN},
+            {"mov", MOV},   {"movn", MOVN},    {"movk", MOVK}, {"movz", MOVZ},
+            {"madd", MADD}, {"msub", MSUB},    {"mul", MUL},   {"mneg", MNEG},
+            {"b", B},       {"br", BR},        {"b.eq", BEQ},  {"b.ne", BNE},
+            {"b.ge", BGE},  {"b.lt", BLT},     {"b.gt", BGT},  {"b.le", BLE},
+            {"b.al", BAL},  {NULL, IDENTIFIER}
         };
         for (int j = 0; keywords[j].name != NULL; j++) {
             if (strcmp(phrase, keywords[j].name) == 0) {

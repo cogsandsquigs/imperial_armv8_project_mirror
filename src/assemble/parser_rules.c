@@ -55,6 +55,7 @@ RULEIFY(newline_eater, 2, parsed_file_t, token_t)
 
 static rule_result_t
 immediate(parsed_element_t* pet, token_t* hash, token_t* number) {
+    // TODO: hexints
     if (hash->type != HASHTAG || number->type != RAWINT) {
         return RULE_FAILED;
     }
@@ -90,6 +91,10 @@ static int parse_register(const char* input, bool* is_64bit, int* idx) {
             return 1;
         }
     }
+    if (strcmp(input + 1, "zr") == 0) {
+        *idx = -1;
+        return 0;
+    }
     if (isdigit(*(input + 1)) && (len == 2 || isdigit(*(input + 2)))) {
         *idx = (int)strtol(input + 1, nullptr, 10); // NOLINT
         return 0;
@@ -115,19 +120,6 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
             element->identifier.name     = strdup(token->value);
             break;
         }
-        case IMMEDIATE: {
-            // skip the '#'
-            char* value            = token->value + 1;
-            element->kind          = PARSED_IMMEDIATE;
-            element->imm.location  = token->loc;
-            element->imm.is_signed = *(value) == '-';
-            if (element->imm.is_signed) {
-                element->imm.signed_val = strtol(value, nullptr, 0);
-            } else {
-                element->imm.unsigned_val = strtoul(value, nullptr, 0);
-            }
-            break;
-        }
         case COMMA: {
             element->kind  = PARSED_COMMA;
             element->comma = token->loc;
@@ -141,6 +133,21 @@ static rule_result_t token_promoter(parsed_element_t* element, token_t* token) {
         case DOT: {
             element->kind = PARSED_DOT;
             element->dot  = token->loc;
+            break;
+        }
+        case EXCLAMATION: {
+            element->kind        = PARSED_EXCLAMATION;
+            element->exclamation = token->loc;
+            break;
+        }
+        case BRACKET_OPEN: {
+            element->kind         = PARSED_BRACKET_OPEN;
+            element->bracket_open = token->loc;
+            break;
+        }
+        case BRACKET_CLOSE: {
+            element->kind          = PARSED_BRACKET_CLOSE;
+            element->bracket_close = token->loc;
             break;
         }
 

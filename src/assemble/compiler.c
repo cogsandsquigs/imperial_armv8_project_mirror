@@ -10,6 +10,18 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+compiler_t new_compiler(FILE* input, int fd_output) {
+    compiler_t result;
+    if (new_asm_output(fd_output, &(result.output)) != 0) {
+        PANIC("");
+    }
+    result.parser = new_parser(input);
+    new_map(nullptr, &(result.known_labels));
+    new_map(nullptr, &(result.needs_linking));
+
+    return result;
+}
+
 int compile(compiler_t* compiler) {
     int result = 0;
     parsed_line_t line;
@@ -25,7 +37,7 @@ int compile(compiler_t* compiler) {
                 &(compiler->output),
                 compile_instruction(compiler, line.instruction)
             );
-            break;
+            return 0;
         }
         case PARSED_LABEL: {
             known_label_t* label =
@@ -35,7 +47,7 @@ int compile(compiler_t* compiler) {
             // go back through the old bits
             array_t* needs_linking =
                 map_find((compiler->needs_linking), line.label.name);
-            if (!needs_linking) {
+            if (needs_linking) {
                 for (size_t i = 0; i < needs_linking->length; i++) {
                     needs_linking_t* todo = needs_linking->data[i];
                     uint32_t value        = ((int32_t)label->idx -
@@ -48,17 +60,18 @@ int compile(compiler_t* compiler) {
                     compiler->output.output[todo->instruction_idx] |= value;
                 }
             }
+            return 0;
         }
-        case PARSED_DIRECTIVE:
+        case PARSED_DIRECTIVE: {
             if (compile_directive(compiler, &(line.directive)) != 0) {
-                return -1;
+                return 1;
             }
-
-            break;
+            return 0;
+        }
         default: {
             PANIC("fell off switch");
         }
     }
 
-    return -1;
+    return 1;
 }

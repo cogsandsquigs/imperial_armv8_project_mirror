@@ -410,7 +410,7 @@ static rule_result_t add_family_reg(
     pet->instruction.location                      = token->loc;
     pet->instruction.opcode                        = token->type;
     pet->instruction.add_family_instruction.opcode = token->type;
-    pet->instruction.add_family_instruction.is_immediate_form = true;
+    pet->instruction.add_family_instruction.is_immediate_form = false;
     pet->instruction.add_family_instruction.reg_form          = *payload;
 
     return RULE_MATCHED;
@@ -424,10 +424,8 @@ static rule_result_t cmp_neg_family_imm(
     rs_imm_opt_shift_t* payload
 ) {
     switch (token->type) {
-        case ADD:
-        case ADDS:
-        case SUB:
-        case SUBS: {
+        case NEG:
+        case CMP: {
             break;
         }
         default: {
@@ -452,10 +450,8 @@ static rule_result_t cmp_neg_family_reg(
     reg_reg_opt_shift_t* payload
 ) {
     switch (token->type) {
-        case ADD:
-        case ADDS:
-        case SUB:
-        case SUBS: {
+        case CMP:
+        case NEG: {
             break;
         }
         default: {
@@ -530,11 +526,44 @@ static rule_result_t mul_mneg(
 
 RULEIFY(mul_mneg, 2, token_t, reg_reg_reg_opt_shift_t)
 
+static rule_result_t and_family(
+    parsed_element_t* pet,
+    token_t* token,
+    reg_reg_reg_opt_shift_t* payload
+) {
+    switch (token->type) {
+        case AND:
+        case ANDS:
+        case BIC:
+        case BICS:
+        case EOR:
+        case ORR:
+        case EON:
+        case ORN: {
+            break;
+        }
+        default: {
+            return RULE_FAILED;
+        }
+    }
+    pet->kind                                      = PARSED_ELEMENT_INSTRUCTION;
+    pet->instruction.location                      = token->loc;
+    pet->instruction.opcode                        = token->type;
+    pet->instruction.and_family_instruction.opcode = token->type;
+    pet->instruction.and_family_instruction.payload = *payload;
+
+    return RULE_MATCHED;
+}
+
+RULEIFY(and_family, 2, token_t, reg_reg_reg_opt_shift_t)
+
 void add_arith_logic_rules_to_parser(parser_t* parser) {
     add_rule(parser, rs_rs_imm_with_shift_rule);
     add_rule(parser, rs_rs_imm_no_shift_rule);
     add_rule(parser, rs_imm_with_shift_rule);
     add_rule(parser, rs_imm_no_shift_rule);
+    add_rule(parser, and_family_rule);
+    add_rule(parser, reg_reg_reg_reg_rule);
     add_rule(parser, reg_reg_reg_with_shift_rule);
     add_rule(parser, reg_reg_reg_no_shift_rule);
     add_rule(parser, reg_reg_with_shift_rule);

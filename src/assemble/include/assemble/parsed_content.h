@@ -93,7 +93,7 @@ typedef struct reg_reg_reg_reg {
 typedef struct reg_xs_simm_preindex {
     parsed_register_t rt;
     parsed_register_t xs;
-    parsed_payload_signed_immediate_t simm;
+    parsed_immediate_t imm;
     bool is_post_index;
 } reg_xs_simm_preindex_t;
 

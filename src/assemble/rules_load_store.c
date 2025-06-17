@@ -96,35 +96,32 @@ static rule_result_t reg_xs_simm_postindex(
     parsed_register_t* reg_xs,
     parsed_bracket_close_t* _closebr,
     parsed_comma_t* _comma2,
-    parsed_hashtag_t* _hashtag,
-    parsed_payload_signed_immediate_t* simm,
+    parsed_immediate_t* imm,
     parsed_newline_t* _newline
 ) {
     UNUSED(_comma1);
     UNUSED(_openbr);
     UNUSED(_closebr);
     UNUSED(_comma2);
-    UNUSED(_hashtag);
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_reg_xs_simm_postindex;
-    pet->payload.addr_reg_xs_simm_postindex.rt   = *reg_t;
-    pet->payload.addr_reg_xs_simm_postindex.xs   = *reg_xs;
-    pet->payload.addr_reg_xs_simm_postindex.simm = *simm;
+    pet->payload.addr_reg_xs_simm_postindex.rt  = *reg_t;
+    pet->payload.addr_reg_xs_simm_postindex.xs  = *reg_xs;
+    pet->payload.addr_reg_xs_simm_postindex.imm = *imm;
 
     return RULE_MATCHED;
 }
 
 RULEIFY(
     reg_xs_simm_postindex,
-    9,
+    8,
     parsed_register_t,
     parsed_comma_t,
     parsed_bracket_open_t,
     parsed_register_t,
     parsed_bracket_close_t,
     parsed_comma_t,
-    parsed_hashtag_t,
-    parsed_signed_immediate_t,
+    parsed_immediate_t,
     parsed_newline_t
 )
 
@@ -135,8 +132,7 @@ static rule_result_t reg_xs_simm_preindex(
     parsed_bracket_open_t* _openbr,
     parsed_register_t* reg_xs,
     parsed_comma_t* _comma2,
-    parsed_hashtag_t* _hashtag,
-    parsed_payload_signed_immediate_t* simm,
+    parsed_immediate_t* imm,
     parsed_bracket_close_t* _closebr,
     parsed_exclamation_t* _exclamation,
     parsed_newline_t* _newline
@@ -144,28 +140,26 @@ static rule_result_t reg_xs_simm_preindex(
     UNUSED(_comma1);
     UNUSED(_openbr);
     UNUSED(_comma2);
-    UNUSED(_hashtag);
     UNUSED(_closebr);
     UNUSED(_exclamation);
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_reg_xs_simm_preindex;
-    pet->payload.addr_reg_xs_simm_preindex.rt   = *reg_t;
-    pet->payload.addr_reg_xs_simm_preindex.xs   = *reg_xs;
-    pet->payload.addr_reg_xs_simm_preindex.simm = *simm;
+    pet->payload.addr_reg_xs_simm_preindex.rt  = *reg_t;
+    pet->payload.addr_reg_xs_simm_preindex.xs  = *reg_xs;
+    pet->payload.addr_reg_xs_simm_preindex.imm = *imm;
 
     return RULE_MATCHED;
 }
 
 RULEIFY(
     reg_xs_simm_preindex,
-    10,
+    9,
     parsed_register_t,
     parsed_comma_t,
     parsed_bracket_open_t,
     parsed_register_t,
     parsed_comma_t,
-    parsed_hashtag_t,
-    parsed_signed_immediate_t,
+    parsed_immediate_t,
     parsed_bracket_close_t,
     parsed_exclamation_t,
     parsed_newline_t
@@ -178,7 +172,6 @@ static rule_result_t reg_xs_with_offset(
     parsed_bracket_open_t* _openbr,
     parsed_register_t* reg_xs,
     parsed_comma_t* _comma2,
-    parsed_hashtag_t* _hashtag,
     parsed_immediate_t* imm,
     parsed_bracket_close_t* _closebr,
     parsed_newline_t* _newline
@@ -186,7 +179,6 @@ static rule_result_t reg_xs_with_offset(
     UNUSED(_comma1);
     UNUSED(_openbr);
     UNUSED(_comma2);
-    UNUSED(_hashtag);
     UNUSED(_closebr);
     UNUSED(_newline);
     pet->kind = PARSED_PAYLOAD_reg_xs_opt_shift_unsigned_offset;
@@ -200,14 +192,13 @@ static rule_result_t reg_xs_with_offset(
 
 RULEIFY(
     reg_xs_with_offset,
-    9,
+    8,
     parsed_register_t,
     parsed_comma_t,
     parsed_bracket_open_t,
     parsed_register_t,
     parsed_comma_t,
-    parsed_hashtag_t,
-    parsed_signed_immediate_t,
+    parsed_immediate_t,
     parsed_bracket_close_t,
     parsed_newline_t
 )
