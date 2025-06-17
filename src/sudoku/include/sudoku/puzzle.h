@@ -29,28 +29,13 @@ typedef struct square {
 } square_t;
 
 /// A sudoku puzzle, which should have 81 squares.
-/// The array must be in dimension-zero-major order, i.e. squares[0] is at (0,
-/// 0, 0, ...), squares[1] is at (1, 0, 0, ...), squares[size] is at (0, 1, 0,
-/// ...) and more generally squares[a + b*size + c*(size^2) + d*(size^3)...] is
-/// at (a, b, c, ...).
-///
-/// Visually, (0, 0) is in the top-left corner and proceeds
-/// first left, then downwards.
-///
-/// dimensions defines the length of the side_lengths array, and
-/// side_lengths defines the lengths of the boxes' sides, such that the overall
-/// dimension is the product of the side lengths (known as size)
-///
-/// For instance, the classic 9x9 would have dimension = 2, and side_lengths =
-/// [3, 3]
 typedef struct puzzle {
     difficulty_t difficulty;
     square_t* squares;
-    size_t dimension;
-    size_t* side_lengths;
-
+    size_t side_length;
+    size_t box_width;
+    size_t box_height;
     // these values are calculated and cached
-    size_t _size;
     size_t _squares_size;
 } puzzle_t;
 
@@ -62,5 +47,18 @@ typedef struct puzzle_solutions {
     puzzle_t* solutions;
     uint2_t solutions_size;
 } puzzle_solutions_t;
+
+/// A tree for both generation and solving can be constructed with this struct.
+/// exhausted should be set to true after all possible children have been
+/// considered, or if the state in question is invalid.
+typedef struct tree_node {
+    size_t square;
+    size_t value;
+    bool exhausted;
+    size_t max_branches;
+    struct tree_node* parent;
+    struct tree_node* children;
+    size_t children_size;
+} tree_node_t;
 
 #endif // !PUZZLE_H
