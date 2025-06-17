@@ -199,7 +199,6 @@ typedef struct parsed_str_ldr_instruction {
 
 typedef struct parsed_instruction {
     token_type_t opcode;
-    bool is_64_bit;
     union {
         parsed_add_family_instruction_t add_family_instruction;
         parsed_cmp_neg_family_instruction_t cmp_neg_family_instruction;
