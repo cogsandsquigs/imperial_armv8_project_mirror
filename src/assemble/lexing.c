@@ -161,7 +161,7 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
         token->value   = strdup(phrase);
         return 0;
     } else if (isalpha(ch) || ch == '_') {
-        while (isalnum(ch) || ch == '_') {
+        while (isalnum(ch) || ch == '_' || ch == '.') {
             phrase[i++] = ch;
             next_char(lexer);
             ch = peek_char(lexer);
@@ -179,8 +179,8 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
             {"tst", TST},   {"mvn", MVN},   {"mov", MOV},   {"movn", MOVN},
             {"movk", MOVK}, {"movz", MOVZ}, {"madd", MADD}, {"msub", MSUB},
             {"mul", MUL},   {"mneg", MNEG}, {"b", B},       {"br", BR},
-            {"beq", BEQ},   {"bne", BNE},   {"bge", BGE},   {"blt", BLT},
-            {"bgt", BGT},   {"ble", BLE},   {"bal", BAL},   {NULL, IDENTIFIER}
+            {"b.eq", BEQ},   {"b.ne", BNE},   {"b.ge", BGE},   {"b.lt", BLT},
+            {"b.gt", BGT},   {"b.le", BLE},   {"b.al", BAL},   {NULL, IDENTIFIER}
         };
         for (int j = 0; keywords[j].name != NULL; j++) {
             if (strcmp(phrase, keywords[j].name) == 0) {
