@@ -53,10 +53,10 @@ int compile(compiler_t* compiler) {
                     uint32_t value        = ((int32_t)label->idx -
                                       ((int32_t)todo->instruction_idx * 4)) /
                                      (int32_t)todo->divisor;
-                    value &= (2U << todo->bit_len) - 1;
-                    value <<= todo->bit_offs;
+                    value &= (1U << todo->bit_len) - 1;
+                    value = value << todo->bit_offs;
                     compiler->output.output[todo->instruction_idx] &=
-                        ~(((2U << todo->bit_len) - 1) << todo->bit_offs);
+                        ~(((1U << todo->bit_len) - 1) << todo->bit_offs);
                     compiler->output.output[todo->instruction_idx] |= value;
                 }
             }

@@ -131,7 +131,7 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
         next_char(lexer);
         next_char(lexer);
         ch = peek_char(lexer);
-        while (isdigit(ch)) {
+        while (isxdigit(ch)) {
             phrase[i++] = ch;
             next_char(lexer);
             ch = peek_char(lexer);
@@ -139,7 +139,7 @@ int next_token(token_t* token, lexer_t* lexer, lex_error_t* error) {
         phrase[i]      = '\0';
         token->loc     = location;
         token->loc.end = lexer->next_char_idx;
-        token->type    = HEXINT;
+        token->type    = RAWINT;
         token->value   = strdup(phrase);
         return 0;
     }

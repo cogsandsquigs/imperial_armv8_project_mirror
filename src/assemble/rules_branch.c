@@ -3,6 +3,7 @@
 #include "assemble/parser_helpers.h"
 #include "assemble/tokens.h"
 #include <stdarg.h>
+#include <string.h>
 
 // ########## coercers ##########
 
@@ -30,8 +31,9 @@ static rule_result_t identifier(
     parsed_newline_t* _newline
 ) {
     UNUSED(_newline);
-    pet->kind               = PARSED_PAYLOAD_identifier_t;
-    pet->payload.identifier = *identifier;
+    pet->kind                    = PARSED_PAYLOAD_identifier_t;
+    pet->payload.identifier      = *identifier;
+    pet->payload.identifier.name = strdup(identifier->name);
 
     return RULE_MATCHED;
 }

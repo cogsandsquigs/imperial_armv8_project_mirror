@@ -425,6 +425,8 @@ static rule_result_t cmp_neg_family_imm(
 ) {
     switch (token->type) {
         case NEG:
+        case NEGS:
+        case CMN:
         case CMP: {
             break;
         }
@@ -451,6 +453,8 @@ static rule_result_t cmp_neg_family_reg(
 ) {
     switch (token->type) {
         case CMP:
+        case CMN:
+        case NEGS:
         case NEG: {
             break;
         }

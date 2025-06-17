@@ -2,6 +2,7 @@
 #include "assemble/compiler.h"
 #include "assemble/parsed_content.h"
 #include "assemble/tokens.h"
+#include "common/array.h"
 #include "common/bitints.h"
 #include "common/errors.h"
 #include "common/map.h"
@@ -444,6 +445,14 @@ static uint32_t compile_parsed_b_family_instruction(
         }
         // I think this should be 4
         todo->divisor = 4;
+        array_t* arr =
+            map_find(compiler->needs_linking, instruction.identifier.name);
+        if (!arr) {
+            arr  = malloc(sizeof(array_t));
+            *arr = new_array();
+            map_insert(&(compiler->needs_linking), todo->name, arr);
+        }
+        array_append(arr, todo);
     }
 
     if (instruction.opcode == B) {
@@ -585,6 +594,16 @@ static uint32_t compile_parsed_str_ldr_instruction(
             todo->bit_len  = 19;
             // I think this should be 4
             todo->divisor = 4;
+            array_t* arr  = map_find(
+                compiler->needs_linking,
+                instruction.identifier_form.identifier.name
+            );
+            if (!arr) {
+                arr  = malloc(sizeof(array_t));
+                *arr = new_array();
+                map_insert(&(compiler->needs_linking), todo->name, arr);
+            }
+            array_append(arr, todo);
         }
         uint32_t bin    = 0; // 0 for load literal
         bin             = bin | (uint32_t)(is_64_bit << 30); // set sf
