@@ -1,10 +1,10 @@
 ldr x0, gpio_fsel0
 ldr w1, [x0]
-bic w1, w1, #0x1C0
-orr w1, w1, #0x40
+bic w1, w1, #0x7000
+orr w1, w1, #0x1000
 str w1, [x0]
 mov w1, #0
-mov w2, #4
+mov w2, #0x10
 led_on:
     str w2, [x0, #0x1C]
     str w1, [x0, #0x1C]
