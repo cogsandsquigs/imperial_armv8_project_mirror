@@ -90,7 +90,7 @@ int parse_line(parser_t* parser, parsed_line_t* line) {
     // just read an EOF; push a newline token onto the stack if there isn't
     // already one to signify the end
     parsed_element_t* possible_newline_elem =
-        stack_get_at(&(parser->stack), parser->stack.len);
+        stack_get_at(&(parser->stack), parser->stack.len - 1);
     if (possible_newline_elem) {
         if ((int)possible_newline_elem->kind != NEWLINE &&
             possible_newline_elem->kind != PARSED_NEWLINE) {

@@ -553,7 +553,6 @@ static uint32_t compile_parsed_str_ldr_instruction(
         return bin;
     }
     if (instruction.kind == LABEL_FORM) {
-        printf("kaka");
         known_label_t* label = map_find(
             compiler->known_labels, instruction.identifier_form.identifier.name
         );
