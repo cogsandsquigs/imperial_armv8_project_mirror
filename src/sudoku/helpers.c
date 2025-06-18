@@ -124,18 +124,18 @@ void print_state(puzzle_t *puzzle) {
         ) {
             printf("| ");
         }
-        if (
-            row_count % puzzle->box_height == 0
-            && col_count == puzzle->side_length
-        ) {
+        if (col_count == puzzle->side_length) {
             printf("\n");
-            for (
-                size_t j = 0; 
-                j < (puzzle->side_length 
-                    + (puzzle->side_length / puzzle->box_width)); 
-                j++
-            ) {
-                printf("--");
+            if (row_count % puzzle->box_height == 0) {
+                for (
+                    size_t j = 0; 
+                    j < (puzzle->side_length 
+                        + (puzzle->side_length / puzzle->box_width)); 
+                    j++
+                ) {
+                    printf("--");
+                }
+                printf("\n");
             }
         }
     }
