@@ -57,7 +57,7 @@ static uint32_t compile_parsed_add_family_instruction(
         bool sh = instruction.imm_form.has_shift &&
                   instruction.imm_form.shift.distance == 12;
         uint18_t operand = (uint18_t)sh << 17;
-        uint12_t imm12   = instruction.imm_form.imm.unsigned_val;
+        uint18_t imm12   = instruction.imm_form.imm.unsigned_val;
         operand          = operand | (uint18_t)(imm12 << 5);
         uint5_t rn       = instruction.imm_form.rn.reg_idx;
         operand          = operand | (uint18_t)rn;
@@ -591,6 +591,7 @@ static uint32_t compile_parsed_str_ldr_instruction(
         return bin;
     }
     if (instruction.kind == LABEL_FORM) {
+        printf("kaka");
         known_label_t* label = map_find(
             compiler->known_labels, instruction.identifier_form.identifier.name
         );
