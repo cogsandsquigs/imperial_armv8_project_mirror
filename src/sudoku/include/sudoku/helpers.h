@@ -18,6 +18,9 @@ void add_value(puzzle_t* puzzle, size_t square_idx, int value);
 /// where relevant.
 void remove_value(puzzle_t* puzzle, size_t square_idx);
 
+/// Print the current state of the given puzzle.
+void print_state(puzzle_t* puzzle);
+
 size_t get_position_along_dimension(
     puzzle_t* puzzle,
     size_t square_idx,

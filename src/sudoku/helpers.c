@@ -1,7 +1,9 @@
 #include "include/sudoku/helpers.h"
 #include "include/sudoku/puzzle.h"
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 // i dont really want to delete these rn, but i dont think we are gonna end up
 // using them
@@ -100,6 +102,41 @@ void remove_value(puzzle_t* puzzle, size_t square_idx) {
     for (size_t i = 0; i < puzzle->_squares_size; i++) {
         if (intersects(puzzle, square_idx, i)) {
             update_square_candidates(puzzle, i);
+        }
+    }
+}
+
+void print_state(puzzle_t *puzzle) {
+    size_t row_count = 0;
+    size_t col_count = 0;
+    for (size_t i = 0; i < puzzle->_squares_size; i++) {
+        row_count = (i / puzzle->_squares_size) + 1;
+        col_count = (i % puzzle->_squares_size) + 1;
+        if (puzzle->squares[i].is_empty) {
+            printf(". ");
+        }
+        else {
+            printf("%d ", puzzle->squares[i].value);
+        }
+        if (
+            col_count % puzzle->box_width == 0
+            && col_count != puzzle->side_length
+        ) {
+            printf("| ");
+        }
+        if (
+            row_count % puzzle->box_height == 0
+            && col_count == puzzle->side_length
+        ) {
+            printf("\n");
+            for (
+                size_t j = 0; 
+                j < (puzzle->side_length 
+                    + (puzzle->side_length / puzzle->box_width)); 
+                j++
+            ) {
+                printf("--");
+            }
         }
     }
 }
