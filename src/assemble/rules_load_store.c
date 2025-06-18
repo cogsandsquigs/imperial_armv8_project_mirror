@@ -394,7 +394,7 @@ static rule_result_t ldr_identifier(
     pet->instruction.location                   = token->loc;
     pet->instruction.opcode                     = token->type;
     pet->instruction.str_ldr_instruction.opcode = token->type;
-    pet->instruction.str_ldr_instruction.kind   = REG_OFFSET;
+    pet->instruction.str_ldr_instruction.kind   = LABEL_FORM;
     pet->instruction.str_ldr_instruction.identifier_form = *payload;
 
     return RULE_MATCHED;
