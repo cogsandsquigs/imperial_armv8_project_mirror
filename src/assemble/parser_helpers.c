@@ -13,11 +13,11 @@ void free_parsed_elem_no_content(parsed_element_t* elem) {
         free(elem->token.value);
     } else {
         switch (elem->kind) {
-
-            case PARSED_IDENTIFIER: {
-                free(elem->identifier.name);
-                break;
-            }
+                /*
+                            case PARSED_IDENTIFIER: {
+                                free(elem->identifier.name);
+                                break;
+                            } */
             default: {
                 break;
             }

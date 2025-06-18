@@ -9,7 +9,7 @@
 
 typedef struct parsed_register {
     bool is_64bit;
-    int reg_idx;
+    uint5_t reg_idx;
     location_t location;
 } parsed_register_t;
 
@@ -94,7 +94,6 @@ typedef struct reg_xs_simm_preindex {
     parsed_register_t rt;
     parsed_register_t xs;
     parsed_immediate_t imm;
-    bool is_post_index;
 } reg_xs_simm_preindex_t;
 
 // <Rt>, [<Xn|SP>], #<simm> (post-index)
