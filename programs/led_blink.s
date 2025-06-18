@@ -32,4 +32,4 @@ set_sel:
 set_pin:
     .int 0x00020000
 delay_value:
-    .int 0x20000000
+    .int 0x100000
