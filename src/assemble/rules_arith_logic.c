@@ -466,7 +466,7 @@ static rule_result_t cmp_neg_family_reg(
     pet->instruction.location = token->loc;
     pet->instruction.opcode   = token->type;
     pet->instruction.cmp_neg_family_instruction.opcode            = token->type;
-    pet->instruction.cmp_neg_family_instruction.is_immediate_form = true;
+    pet->instruction.cmp_neg_family_instruction.is_immediate_form = false;
     pet->instruction.cmp_neg_family_instruction.reg_form          = *payload;
 
     return RULE_MATCHED;

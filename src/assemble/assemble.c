@@ -1,15 +1,15 @@
 #define _GNU_SOURCE
-#define _POSIX_C_SOURCE 1
 #include "assemble/assemble.h"
 #include "assemble/compiler.h"
-#include "assemble/parsed_content.h"
-#include "assemble/parser.h"
+#include "assemble/mmap_file.h"
 #include "common/argparse.h"
+#include <fcntl.h>
 #include <stdint.h>
-#include <unistd.h>
-
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 int main(int argc, const char** argv) {
     argparse_t argparse;
@@ -30,15 +30,5 @@ int main(int argc, const char** argv) {
     ftruncate(
         compiler.output.file_descriptor, compiler.output.len * sizeof(uint32_t)
     );
-    return 0;
-    parsed_line_t line;
-    parser_t parser = new_parser(argparse.input);
-
-    while (result == 0) {
-        result = parse_line(&parser, &line);
-    }
-    if (result != EOF) {
-        return EXIT_FAILURE;
-    }
     return EXIT_SUCCESS;
 }
