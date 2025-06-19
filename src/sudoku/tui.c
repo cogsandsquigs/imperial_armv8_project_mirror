@@ -2,7 +2,7 @@
 #include "common/errors.h"
 #include "common/utils.h"
 #include "sudoku/components.h"
-#include <asm-generic/ioctls.h>
+// #include <asm-generic/ioctls.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <sys/ioctl.h>
