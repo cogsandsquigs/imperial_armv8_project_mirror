@@ -1,12 +1,13 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include "include/sudoku/puzzle.h"
+#include "include/sudoku/helpers.h"
 
 static bool is_valid(puzzle_t* puzzle, size_t index, int value) {
     size_t row = index / puzzle->side_length;
     size_t col = index % puzzle->side_length;
-    size_t box_row = (row / puzzle->box_height) * puzzle->box_height;
-    size_t box_col = (col / puzzle->box_width) * puzzle->box_width;
+    size_t box_row_start = (row / puzzle->box_height) * puzzle->box_height;
+    size_t box_col_start = (col / puzzle->box_width) * puzzle->box_width;
     for (size_t i = 0; i < puzzle->side_length; i++) {
         size_t row_index = row * puzzle->side_length + i;
         if (!puzzle->squares[row_index].is_empty &&
@@ -21,7 +22,7 @@ static bool is_valid(puzzle_t* puzzle, size_t index, int value) {
     }
     for (size_t i = 0; i < puzzle->box_height; i++) {
         for (size_t j = 0; j < puzzle->box_width; j++) {
-            size_t box_index = (box_row + i) * puzzle->side_length + (box_col + j);
+            size_t box_index = (box_row_start + i) * puzzle->side_length + (box_col_start + j);
             if (!puzzle->squares[box_index].is_empty &&
                 puzzle->squares[box_index].value == value && box_index != index) {
                 return false;
@@ -64,11 +65,8 @@ static puzzle_t* copy_puzzle(const puzzle_t* original) {
             }
         }
     }
-
     return copy;
 }
-
-
 static void solve_recursive(puzzle_t* puzzle, puzzle_solutions_t* solutions, size_t index) {
     if (solutions->solutions_size >= 2) {
         return;
@@ -90,10 +88,9 @@ static void solve_recursive(puzzle_t* puzzle, puzzle_solutions_t* solutions, siz
     }
     for (int value = 1; value <= (int)puzzle->side_length; value++) {
         if (is_valid(puzzle, index, value)) {
-            puzzle->squares[index].is_empty = false;
-            puzzle->squares[index].value = value;
+            add_value(puzzle, index, value);  // Use helper function instead of direct assignment
             solve_recursive(puzzle, solutions, index + 1);
-            puzzle->squares[index].is_empty = true;
+            remove_value(puzzle, index);      // Use helper function to undo the move
             if (solutions->solutions_size >= 2) {
                 return;
             }
