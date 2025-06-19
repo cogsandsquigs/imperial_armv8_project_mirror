@@ -3,8 +3,6 @@
 #include "sudoku/tui.h"
 #include <signal.h>
 #include <stddef.h>
-#include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -14,8 +12,6 @@
 
 component_t* root;
 screen_t screen;
-
-void solve_puzzle() {}
 
 // this is probably ub, however, skill issue
 void sigwinch_handler(int signo) {
@@ -40,7 +36,6 @@ int main(int argc, const char** argv) {
     new_border_box(box2, box1);
     root = box2;
     render_as_root(root, &screen);
-    __fpurge(stdin);
     input_t input = read_input(stdin);
     while ((int)input.is_utf8 || input.functional_key != KEY_ESCAPE) {
         root->accept_input(&screen, root, &input);
