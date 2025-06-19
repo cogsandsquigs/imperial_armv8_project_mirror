@@ -1,14 +1,8 @@
-#include "sudoku/tui.h"
 #include "common/errors.h"
 #include "common/utils.h"
 #include "sudoku/components.h"
-// #include <asm-generic/ioctls.h>
+#include "sudoku/tui.h"
 #include <ctype.h>
-#include <stdio.h>
-#include <sys/ioctl.h>
-#include <termios.h>
-#include <uchar.h>
-#include <unistd.h>
 
 input_t read_kitty_key(FILE* stream) {
     // read <number>
