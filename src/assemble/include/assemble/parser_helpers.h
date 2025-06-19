@@ -6,7 +6,7 @@
 #include "common/utils.h"
 
 #define TO_COERCE(x) M_CONCAT(coerce_to_, x)
-#define WHACK(v)                                                               \
+#define COERCE_INDIVIDUAL(v)                                                   \
     stack_pull = (parsed_element_t*)stack_get_at(stack, local_n - idx - 1);    \
     if (stack_pull == nullptr) {                                               \
         return RULE_FAILED;                                                    \
@@ -32,7 +32,7 @@
         parsed_element_t* stack_pull;                                          \
         int idx     = 0;                                                       \
         int local_n = n;                                                       \
-        MAP16_SEMI(WHACK, __VA_ARGS__);                                        \
+        MAP16_SEMI(COERCE_INDIVIDUAL, __VA_ARGS__);                            \
         parsed_element_t* pet =                                                \
             (parsed_element_t*)malloc(sizeof(parsed_element_t));               \
         idx                  = 0;                                              \
