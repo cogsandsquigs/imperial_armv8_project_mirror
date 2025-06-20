@@ -1,21 +1,106 @@
-\documentclass[11pt]{article}
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
 
 \usepackage{fullpage}
+\usepackage{minted}
+\usepackage{dirtree}
+\usemintedstyle{vs}
+\usepackage{lipsum}
 
 \begin{document}
 
-\title{Our Extension...}
-\author{TODO}
+\title{\vspace{-2cm}ARM Final}
+\author{Group 22 - Aurelia, Noah, Ian and Abbas}
 
 \maketitle
 
-\section{Introduction}
+\vspace{-1.5cm}
 
-Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
-nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-culpa qui officia deserunt mollit anim id est laborum.
+\section{Assembler}
+
+\subsection{Design}
+The assembler was designed as a classical three-phase system - lexing, parsing, and then compilation. In order to minimize in-use memory, it was built (much like the emulator) in a streaming fashion - where reads to the input \texttt{FILE*} were deferred as long as possible, and the previous line would be fully compiled before the next line would be read. This had the advantage of more efficient code, however in the case of errors, a significant amount of work would be done when an early-exit would be preferable. This was a tradeoff we were happy to make, since the assembler need only operate upon valid input.
+\subsection{Lexer}
+The lexer was broken into two parts. The first part was creating a lexer structure which tracks where we are in the file. The rest of the lexer was designed to find the next token in the file. This is done simply by checking the next character in the file, and determining what the type of token it may be based off that. It could either be one of a few single character tokens, a hex value, a decimal value, or one of a few multiple character tokens. If the next character didn't match one of the single character tokens, then it had to be the leading character of one of the other types of tokens. Once the type of token was decided, we just went through characters until we reached the end of that type of character. For example if the next character was a digit or a '-', we would keep looping through characters until we stopped getting digits. Overall the lexer was very simple to make and there were no significant challenges in either making it or debugging it.
+\subsection{Parser}
+There were a few different possible designs for the parser, including classical LL, and LR. We ultimately went with a LR stack-based bottom-up design. The parser maintains a FILO stack, upon which tokens and higher constructs are pushed, and rules match from right to left and substitute the tail of the stack. Such rules are recursed until a specific kind of token (a \texttt{PARSED\_LINE}) sits alone in the stack, which is then handed off the compiler. \par
+This approach had the advantage of being able to write in a very declarative rules-based manner, simplifying the actual parsing logic and detaching the syntax from the implementation. The most significant drawback is potentially high memory usage if the stack is allowed to grow unchecked (it is not), and also sub-optimal error messaging, since specific locations can be harder to pin down, but since the parser need only operate on valid input we were happy to take this. \par
+The actual implementation of rules are written as typed functions taking the arguments corresponding to the tokens they which to match (and a pointer to write output to), and returning a status code. These are then passed to a macro (called \texttt{RULEIFY}), which takes the function, the number of arguments, and the requested types. \texttt{RULEIFY} generates a function taking in the parser's stack, possibly modifying it in-place, and returning a status code. It typechecks through various \texttt{coerce\_to\_*} functions, which return a pointer to a matching struct (or \texttt{nullptr}). \par
+This meant that the sections of the parser were less interdependent, since rules were mostly independent, which helped with splitting work.
+\subsection{Compilation}
+We created a function \texttt{compile\_instruction()} which compiles a single given \texttt{parsed\_instruction\_t} into a \texttt{uint32\_t} based on the opcode and payload. In most cases this is straightforward, since we only have to convert the given information into binary. However, in the case of a \texttt{b}, \texttt{b.cond} or some \texttt{ldr} instructions, we have to account for the possibility of the label not yet being known. To account for this, we clear the offset bits and use the \texttt{needs\_linking} structure (see below) to set the offset later on.
+\subsubsection{One-pass assembly}
+We opted to use one-pass assembly, since parsing the file and storing it in an in-memory array of structs has a significant memory and performance hit, and simply re-parsing the file would have been slow - one of the unfortunate side effects of the abstractions of the parser. We thus maintained two maps - \texttt{known\_labels} and \texttt{needs\_linking}, which kept labels we had already encountered, and locations that needed to be linked once we encountered the labels further on.
+\subsubsection{Memory-mapped files}
+One issue with one-pass assembly is the requirement to go-back and edit existing instructions. Editing a \texttt{FILE*} halfway through is a non-trivial task, and again we sought to avoid in-memory instruction copies to avoid expensive writes. The solution we opted for was to memory-map the output file, resizing it with \texttt{ftruncate} and \texttt{mremap} (or \texttt{munmap} and \texttt{mmap} again; for teammates on Apple silicon). This allowed us to handle what was in essence a FILE* in the way that an in-memory array would work, while letting the kernel handle the backing-file-writes, allowing us to take the best of both approaches.
+
+\section{Raspberry Pi}
+The task of making an LED blink via the raspberry pi was very thoroughly described in the spec, so there was not really any room for creativity in the design of the code. What we did was edit the bits in memory to make the chosen pin (GPIO 17 in our case) be in output mode, then continuously loop between setting the pin, waiting, resetting the pin, and waiting again. The waiting was done simply by looping through a function an arbitrary number of times. We chose the number of times the wait loop happened through trial and error. The main challenge of this section was debugging, since there is so little feedback when testing. One interesting bug we had along the way was that the assembler replaced any reference to a register with a reference to register 0, causing register 0 to be overwritten many times and not having the data we expected to be in it, and all other registers being empty. We still aren't quite sure what the error was, as simply running \texttt{make clean} and \texttt{make} again, without pulling any new code, fixed the issue.
+\section{Extension - Sudoku app}
+\subsection{Design}
+Sudoku is a popular puzzle where a 9x9 board of squares with some combination of starting values has to be filled in with the digits 1-9 such that no digit repeats in any row, column, or 3x3 box. Although this is the standard, puzzles of any NxN board are possible given a different box size. For our extension, we decided to develop an application to generate and solve sudoku puzzles with custom difficulty and size constraints.\par
+Puzzles are represented using custom structures for a single square and for the whole puzzle. A \texttt{square} is represented using three fields: a boolean to signify emptiness; the \texttt{square}'s value (which is arbitrary when flagged as empty); and an array of booleans to signify its candidates (the possible values it can take; arbitrary when flagged as not empty). The \texttt{puzzle} struct contains an array of \texttt{square}s in row-major order, in addition to extra information regarding difficulty and puzzle dimensions.\par
+The backend is split into two main parts, those being the solver and generator. Both of these utilise some form of backtracking to perform their tasks. There are also some defined helpers that are useful for both parts. The front-end is in the form of a command-line interface (CLI).
+\subsection{Solver}
+The solver uses backtracking to find candidates for empty squares, recursively testing valid placements. It makes a copy of the puzzle so that we do not accidentally edit the original input. We check the validity of a placement by checking each of the other squares in the box, row, and column of the square, making sure the number we want to use wasn't used already. We find empty squares by simply looping through the list of squares until we find the next empty one. The three outcomes of the solver are, no solutions are found, one unique solution is found, or two or more solutions are found. We stop at two solutions because all we care about is uniqueness, not the exact amount. The one downside to this solver, which is basically brute forcing the problem, is it can be quite slow. On nearly full or nearly empty puzzles it works fine, but on real example puzzles, such as the \textit{New York Times} daily Sudoku puzzle described below in the testing section, it took over a minute to solve. However, it consistently works quickly (within seconds for the hardest puzzles) on our own generated puzzles, given the nature of how it is used within the generator.
+
+\subsection{Generator}
+To generate puzzles, we implemented a wave-function-collapse-style algorithm to generate a complete puzzle, then repeatedly remove values until the desired constraints are reached. Within the scope of the project, there are three constraints: size; difficulty; and uniqueness of the solution. Firstly, we initialise a \texttt{puzzle\_t} of the given side length with no values filled in, and calculate a suitable box size based on the side length. The algorithm tries to keep the box dimensions as close to those of a square as possible (i.e., for a standard 9x9 puzzle, the box size will be 3x3). A number of values equal to the puzzle's side length are inserted at random, and the rest are then filled in by the solver, guaranteeing there will always be at least one solution. As long as the solution is still unique, it will continue to remove values from random squares. If it reaches a state where there are now multiple solutions, it will backtrack to the last puzzle state which has not yet been exhausted (verified to not yield a suitable puzzle), using a tree structure which stores information about insertions into the puzzle. Once the difficulty constraint is met and there is only one solution, the puzzle's current state will be returned.\par
+
+Initially, we tried to implement this the other way round, inserting values until the constraints were met, though we scrapped this idea given the significant performance hit from having to verify there are no solutions several times over. Since there is currently no mathematically proven generation algorithm which also exhausts all possible puzzles, we have to resort to using a degree of randomness to generate puzzles that have enough variety between them.
+\subsubsection{Calculating difficulty}
+We chose to determine difficulty of a puzzle using its average number of candidates, i.e., the average number of possible values that the empty squares can take. Although difficulty is subjective, this is a fairly accurate representation, since puzzles where the squares have more possible values are likely to require more complex techniques to be solved by a human.
+\subsubsection{Randomness}
+The seed for \texttt{rand()} is determined by the system clock inside \texttt{main}. Although this method does not exhaust all possibilities, it provides enough possibilities for a suitable simulation of randomness. Due to the nature of \texttt{rand()} and the modular arithmetic used, there is a very slight bias to lower indices, though this is so small that it is still functionally a uniform distribution.
+\subsection{Interface}
+The program is interfaced through a CLI, for example:
+
+\begin{center}
+    \texttt{sudoku generate easy 9} \\ 
+    \texttt{sudoku solve puzzle.txt}
+\end{center}
+
+In this case, the first example generates a puzzle of "easy" difficulty with a side length of 9, and displays it out to \texttt{stdout}. The second example solves a puzzle located at \texttt{puzzle.txt}.
+
+The specification for the CLI is as follows:
+
+\begin{center}
+    \texttt{sudoku generate [easy|medium|hard] [number] \{> [path]\}} \\
+    \texttt{sudoku solve [path]}
+\end{center}
+
+To output the generated puzzle to a file, simply pipe it into a file of your choice.
+
+Parsing and display are done line-by-line. In both cases, the sudoku is a number-matrix with spaces for spacing. Empty squares are represented by periods (\texttt{.}), and numbers represent sudoku numbers.
+
+\section{Testing}
+
+Initially, we used mainly unit-testing to guide our development. We did this through the \texttt{Unity} library, which is a C-only testing library. The unit testing helped us in the production of the Emulator initially, and some of the assembler. By writing tests that reflect specific design goals and implementation specifications, we were able to avoid the use of the specification test suite until the very end. Furthermore, the use of unit testing allows us to partially test implementations, leading to bugs being caught earlier than before.
+
+However, when we transitioned from CMake to Make, we dropped the unit tests in favor of the test suite, due to \texttt{Unity} requiring CMake to build. Running the tests is now handled by a script called by the Makefile. 
+
+Initially, we had some difficulty while transitioning to the test suite. Mainly, finding a Python version that worked, as well as installing the packages necessary through Virtualenv. Once that was working (and after dealing with the inconsistencies of the test server), testing became slightly easier due to not needing to write individual test cases. However, what internal system broke and when was a conundrum we needed to \par
+
+For the extension, we no longer had a provided test suite, and still did not have access to \texttt{Unity}, so we resorted to manually testing the main aspects of the program, i.e., solving and generation. To test the solver, we ran it on the \textit{New York Times} daily Sudoku puzzles (which are guaranteed to have a unique solution), and some of our own puzzles with either multiple or no solutions. For the generator, we tested by generating puzzles several times and visually inspecting for a suitable level of variety between puzzles, in addition to using the solver to verify that there is indeed a unique solution. We also ensured that the efficiency of these aspects were suitable, with generating/solving the hardest puzzles taking no more than a few seconds on average.
+
+\section{Reflections}
+\subsection{Group reflection}
+Our communication was almost always very clear and effective. We met in person at least once a week for several hours for the duration of the project, had multiple group calls a week, and constantly messaged on a discord group chat. It was rare that we couldn't get contact someone when we needed to ask that person a question. Everyone always knew what they were supposed to be working on. Our way of splitting the work, however, was possibly not optimal. The two group members who new C prior to this term got a head start on the emulator, and took the lead on the assembler too. This meant that, in an effort to balance out who did what, the other two members did most of the LED blinking and extension. The result was lopsided workloads, where while some people had a lot to do, others did not, and then vice versa. \par
+Due to the disparity in C experience among group members, we think it would have been hard, even in retrospect, to even out the work load into a more parallel fashion. We certainly would not change how we communicated, because we were all very pleased with that. The only thing we might have changed is setting out a better timeline. Some pieces of work, especially if there were unexpected bugs, took longer to finish, so giving some buffer time to each section of the project would have been nice, instead of assuming code would be faster to write than it actually was.
+\subsection{Individual reflections}
+\subsubsection{Noah}
+Before this term I had never programmed in C before, so at the start of the project I was certainly less equipped than my teammates, however, as time progressed and I learned more C, I think I produced quality code in a timely manner. Because of my lack of C experience, I volunteered to do part 3 as it was all in assembly, which I felt a bit more confident in. By debugging part 3 I also ended up having to look quite a bit at the parts of the assembler I did not write, which was written by someone with a lot more C experience than me, so I think that was a positive experience. \par Overall, the parts of the project I did were maybe some of the simpler parts, such as the lexer or the Sudoku puzzle solver, but because of my concise and almost completely bug-free code I think my teammates were able to consistently rely on my sections to perform their intended task.
+\subsubsection{Aurelia}
+Throughout the project, one of my strengths was consistently delivering working code on time, so that we could always meet our milestones as a group. I contributed ideas on simple yet efficient implementations for many aspects of the project, also being responsible for designing the backend of the extension. I took greatest responsibility for locating many of the bugs throughout the project by thoroughly examining incorrect test cases and debugging with \texttt{lldb}.\par
+
+On the other hand, my lack of prior knowledge regarding C tools was likely my greatest weakness, since configuring everything to work on my computer used up a significant amount of time at the start of the project, preventing me from contributing until I was able to run the programs locally. If I were to do this project again with my newfound knowledge, I feel that it would go a lot smoother, since having to learn as I went along slowed down the pace at which I was able to work.
+\subsubsection{Ian}
+My experience of C programming in previous years was very helpful in programming for this project. However, I think that my contributions to the project were lop-sided. I contributed far more initially to the project, specifically for the emulator, than to any other aspect of the project. Although we did attempt to "balance-out" the contributions, I still feel like I should've let everyone contribute more to the emulator than previously.
+
+I was the primary person in charge of setting up testing, both unit-testing back when we used CMake and the test-suite when we switched back to Make (for project specifications). In doing so, I was able to learn a lot about how both CMake's CTest utility, Unity, and the test-suite work, and was able to make them all work together in tandem to provide a comprenehsive test suite.
+\subsubsection{Abbas}
+I consistently found use in my strong understanding of C internals and debugging, which served me well in finding and eliminating the last few sneaky bugs and UBs of the assembler and emulator against the given test suite. I was also able to efficiently design a parsing system that worked well with the strengths and weaknesses of C itself, and then subsequently re-design it to avoid potential complications verging on UB, which overall (I hope) simplified the process of writing the parser for the rest of thr group. \par
+While a strong C foundation served me well, I found I had a tendency to assume the same strengths in others despite teaching them along the way, occasionally leading me to ideas or design proposals slightly too complex or ambitious, and often requiring more thorough explanations of concepts and implementation details than I anticipated. However, the other members did well to frequently reality-check me, and I ultimately found the sweet-spot between ambition and capabilities. \par
+Were I given a second take, I would maybe have communicated more towards the beginning in order to set concrete goals and timescales, but I maintain that some level of ambition is required to write code that is at the very least elegant and efficient, over purely ugly and functional.
 
 \end{document}
