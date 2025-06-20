@@ -2,6 +2,7 @@
 #include "include/sudoku/helpers.h"
 #include "include/sudoku/puzzle.h"
 #include "include/sudoku/solve.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -67,7 +68,7 @@ static bool matches_difficulty(puzzle_t* puzzle, difficulty_t difficulty) {
 /// the puzzle to have said box dimensions.
 /// Tries to keep the box as close to a geometric square as possible.
 void calculate_box_size(puzzle_t* puzzle) {
-    for (size_t box_height = (puzzle->side_length / 2) + 1; box_height > 0;
+    for (size_t box_height = pow(puzzle->side_length, 0.5) + 1; box_height > 0;
          box_height--) {
         if (puzzle->side_length % box_height == 0) {
             puzzle->box_height = box_height;
