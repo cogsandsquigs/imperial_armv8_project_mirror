@@ -1,6 +1,10 @@
 CFILES_SUDOKU := $(wildcard $(SRC_DIR)/sudoku/*.c)
 OFILES_SUDOKU := $(CFILES_SUDOKU:$(SRC_DIR)/sudoku/%.c=$(BUILD_DIR)/sudoku/%.o)
 
+.PHONY:
+run-sudoku: $(BUILD_DIR)/sudoku/sudoku
+	@$(BUILD_DIR)/sudoku/sudoku
+
 $(BUILD_DIR)/sudoku/sudoku: $(OFILES_SUDOKU) $(BUILD_DIR)/common/libcommon.a
 	$(CC) $(LFLAGS) $^ -o $@ 
 

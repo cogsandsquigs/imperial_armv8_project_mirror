@@ -24,4 +24,6 @@ size_t get_position_along_dimension(
     size_t dimention_idx
 );
 
+void print_state(puzzle_t* puzzle);
+
 #endif // !HELPERS_H

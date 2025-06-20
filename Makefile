@@ -17,7 +17,7 @@ include Makefiles/*
 # Specify targets that don't map to files
 .PHONY: build clean test test-emu test-asm test-server lint compiledb init source
 
-build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble 
+build: $(BUILD_DIR)/emulate/emulate $(BUILD_DIR)/assemble/assemble $(BUILD_DIR)/sudoku/sudoku
 
 clean:
 	@rm -rf $(BUILD_DIR)
