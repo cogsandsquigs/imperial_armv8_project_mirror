@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include "include/sudoku/helpers.h"
 #include "include/sudoku/puzzle.h"
 #include <stdarg.h>
