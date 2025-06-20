@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <time.h>
 
+/// Return the number of empty squares in the given puzzle.
 static int num_empty_squares(puzzle_t* puzzle) {
     int n = 0;
     for (size_t i = 0; i < puzzle->_squares_size; i++) {
@@ -17,6 +18,10 @@ static int num_empty_squares(puzzle_t* puzzle) {
 }
 
 /// Check puzzle difficulty based on average number of candidates in free cells.
+/// For smaller puzzles where a harder difficulty is physically impossible to
+/// generate, reassign the difficulty to a lower one which is possible.
+// yes magic numbers are used, but their values should be the same for any
+// given puzzle size, and it would be overkill to declare them all
 static bool matches_difficulty(puzzle_t* puzzle, difficulty_t difficulty) {
     float avg_candidates = 0;
     float total_empty    = 0;
@@ -128,6 +133,7 @@ puzzle_t initialise_puzzle(difficulty_t difficulty, size_t side_length) {
     return puzzle;
 }
 
+/// Insert puzzle->side_length random values into puzzle.
 static void insert_starting_values(puzzle_t* puzzle) {
     for (size_t i = 0; i < puzzle->side_length; i++) {
         int square = rand() % puzzle->_squares_size;
@@ -142,8 +148,6 @@ static void insert_starting_values(puzzle_t* puzzle) {
 }
 
 /// Use a WFC-style algorithm to generate a puzzle_t with the given properties.
-/// TODO: i have no idea how much we should worry ab realloc returning a null
-/// pointer, but i also have no idea how to deal with that case
 puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
 
     puzzle_t puzzle = initialise_puzzle(difficulty, side_length);
@@ -158,6 +162,8 @@ puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
         insert_starting_values(&puzzle);
         sols = solve_puzzle(&puzzle);
     }
+
+    // copy solution values into the puzzle (avoid having to malloc again)
     for (size_t i = 0; i < puzzle._squares_size; i++) {
         add_value(&puzzle, i, sols.solutions[0].squares[i].value);
     }
@@ -168,15 +174,16 @@ puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
         .children_size = 0
     };
     tree_node_t* current_node = &root;
+
+    // remove values until constraints met
     while (sols.solutions_size != 1 ||
            !matches_difficulty(&puzzle, difficulty)) {
+
+        // remove a value from a filled square which has not yet been tried
         int square = rand() % puzzle._squares_size;
         int val    = puzzle.squares[square].value;
-        while (
-            puzzle.squares[square].is_empty ||
-            move_exists_in_children(current_node, square, val)
-            /*|| !puzzle.squares[square].candidates[val - 1]*/
-        ) {
+        while (puzzle.squares[square].is_empty ||
+               move_exists_in_children(current_node, square, val)) {
             square = rand() % puzzle._squares_size;
             val    = puzzle.squares[square].value;
         }
@@ -200,8 +207,8 @@ puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
         // within the tree, move to that new child
         current_node = &current_node->children[current_node->children_size - 1];
 
-        // if no solutions, mark state as exhausted so that we don't continue
-        // from that state
+        // if there are now multiple solutions, mark state as exhausted so that
+        // we don't continue from that state
         sols = solve_puzzle(&puzzle);
         if (sols.solutions_size > 1) {
             current_node->exhausted = true;
@@ -216,6 +223,8 @@ puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
             }
         }
     }
+
+    // free memory used by tree and return
     clear_tree(&root);
     return puzzle;
 }
