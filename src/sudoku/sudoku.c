@@ -9,8 +9,8 @@
 
 int main(int argc, const char** argv) {
     if (argc > 1 && strcmp(argv[1], "generate") == 0) {
+        size_t side_length      = (size_t)strtol(argv[3], nullptr, 10);
         difficulty_t difficulty = EASY;
-
         if (strcmp(argv[2], "easy") == 0) {
             difficulty = EASY;
         } else if (strcmp(argv[2], "medium") == 0) {
@@ -25,7 +25,7 @@ int main(int argc, const char** argv) {
         }
 
         srand(time(nullptr));
-        puzzle_t puzzle = generate_puzzle(difficulty, 9);
+        puzzle_t puzzle = generate_puzzle(difficulty, side_length);
         print_state(&puzzle);
 
         // Free the puzzle
@@ -40,6 +40,7 @@ int main(int argc, const char** argv) {
         if (read_puzzle(argv[2], &puzzle) != 0) {
             return -1;
         }
+        print_state(&puzzle);
 
         puzzle_solutions_t sols = solve_puzzle(&puzzle);
         if (sols.solutions_size == 0) {

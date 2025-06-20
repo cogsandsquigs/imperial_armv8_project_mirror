@@ -1,30 +1,49 @@
 \documentclass[11pt]{article}
 
 \usepackage{fullpage}
+\usepackage{minted}
+\usepackage{dirtree}
+\usemintedstyle{vs}
 
 \begin{document}
 
-\title{ARM Checkpoint... }
-\author{TODO}
+\title{\vspace{-2cm}ARM Checkpoint}
+\author{Group 22 - Aurelia, Noah, Ian and Abbas}
 
 \maketitle
 
-\section{Group Organisation}
+\vspace{-1.5cm}
 
-Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
-nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-culpa qui officia deserunt mollit anim id est laborum.
+\section{Group Organization}
+\subsection{Splitting Work}
+
+Distribution of work on the emulator was primarily handled on a per-function basis, with each member being responsible for emulating one of the four main types of instructions. The rest of the functions required to make the emulator fully functional such as helpers and main were worked on as required by different group members, without much thought as to who was doing what. To coordinate our group we meet in person or on a call a few times a week and frequently exchange messages.
+
+\subsection{Group Reflection and Possible Changes}
+
+Overall we think the group has been working well so far. The work is split fairly evenly, and we are communicating with each other effectively and have a consistently clear plan. The one tactic that didn't work so well was when we each worked on shared functions, especially \texttt{main}. This proved to be less effective as there was some confusion about who had already done what, especially across branches, and we ran into numerous trivial but frustrating merge conflicts, so in the future we will compartmentalize the non-critical functions, as we did with the instruction handling. 
 
 \section{Implementation Strategies}
+\subsection{Emulator Implementation}
+The emulator is split into three main \texttt{.c} files, \texttt{emulate.c}, \texttt{cpu.c}, and \texttt{helper.c}, with the latter two having their own headers. \texttt{emulate.c} contains the main function, parsing arguments and dispatching the emulator. \texttt{cpu.c} contains the actual emulation logic on a per-instruction-variant basis. Its header contains a \texttt{cpu\_t} structure containing the complete state of a cpu, based loosely on Harvard architecture. \texttt{cpu.c} itself contains mostly \texttt{perform\_*} functions, which perform specific instructions (or families thereof), accepting a mutable reference to a \texttt{cpu\_t} and an instruction. It also has the main emulator loop within \texttt{emulate}, which reads the file all at once with a \texttt{fread} call. \texttt{helpers.c} contains various useful helper functions used within \texttt{cpu.c} that didn't feel inkeeping with the \texttt{perform} family therein, such as checking the variants of generic instructions, and register access in a zero-register-respecting manner.
 
-Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
-nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-culpa qui officia deserunt mollit anim id est laborum.
+There also exist files in \texttt{src/common} which are depended upon, most notably \texttt{instructions.h}. By using bit-packed structures and unions thereof as representations of the instructions, the actual underlying binary structure is exactly represented as the structure or union itself (with a little padding on occasion). This allows us to eliminate the cognitive overhead of manually bit-twiddling \texttt{uint32\_t}s, allowing us to write more concise and readable code, and reduce the possibility of bugs.
+We have also made use of C23's \texttt{\_BitInt} macro to define custom-bit-width integer and unsigned integer types (visible in \texttt{bitints.h}), allowing us to both more accurately write type signatures, and also assist with automated sign-extension - obtaining four bits from a masked larger type requires manual bitmasking to sign-extend, but casting a \texttt{int4\_t} to a \texttt{int64\_t} does this process automatically.
+
+\subsection{Tooling and File Structure}
+
+The structure of the project has each aspect (the emulator and the assembler) within their own subdirectories in \texttt{src}. An additional \texttt{common} subdirectory holds headers and code potentially useful across both the emulator and assembler, such as the binary representations of instructions.
+
+We initially used LLVM's Clang compiler, and adopted along with it the \texttt{clang-format} and \texttt{clang-tidy} code tools. CI/CD was thusly set up to enforce good practice. The \texttt{clang-tidy} configuration has been gradually made less restrictive over time, since many of the rules are designed for modern C++ codebases, with access to techniques and standard library functions unavailable from raw C.
+
+Initially, we used a simple fragmented Makefile for the project, since it was easy to set up, with sub-Makefiles in each \texttt{src} subdirectory. However, as the project grew and evolved, we found CMake to be more useful - particularly when trying to build Unity, the testing framework, in a platform-agnostic manner. Unity to link with LTO objects which causes compatibility issues with Clang, most notable across differing LLVM versions. Switching to CMake allowed us to use Unity's own \texttt{CMakeLists.txt}, enabling its adoption across our varied development and CI/CD environments.
+
+The current CMake build system is currently localized into a root-level \texttt{CMakeLists.txt} file, which coordinates building the two targets (\texttt{emulate} and \texttt{assemble}), a common shared library for utilities that are shared across targets, and which calls individual \texttt{CMakeLists.txt} for each suite of unit tests that we do (located in \texttt{test/emulate/CMakeLists.txt}, \texttt{test/assemble/CMakeLists.txt}, and \texttt{test/common/CMakeLists.txt} respectively).
+
+\subsection{Potential Future Challenges and Mitigations}
+
+The initial setup of compilation and testing tools proved rather challenging for the group to adapt to; it took us a while to get to the point where all members were able to compile and run the main program and the tests, especially since we are all developing from different platforms.
+
+Regarding the emulator itself, one potential issue may be high memory usage and slow startup times. Currently, the emulator reads the entire program at once (\texttt{fread}) and stores it as an \texttt{instruction\_t[]}. This is unproblematic at a small scale, but if we were to emulate a large real-world program, which could be gigabytes in size, then this would clearly take a significant toll on memory. Should this prove problematic, there exist alternate ways to handle the reading of instructions. One is to use a \texttt{FILE*}, using \texttt{getc} to read from memory, along with \texttt{fseek} to handle branching instructions, but this could potentially impact performance. Another solution would be to memory map the file to be emulated, which would allow us to keep the \texttt{instruction\_t[]} structure, but allows the kernel to use virtual memory to avoid loading the entire file at once. However, only our current solution is compatible with reading from \texttt{stdin}, which is useful during prototyping. We will have to consider all of these during development of the assembler, as while parsing the assembly is one-pass, making random-access edits to the middle of a file as required by the more memory-efficient one-pass assembler style is no trivial task without \texttt{mmap}.
 
 \end{document}

@@ -28,6 +28,7 @@
                     llvmPkgs.clang-tools # Tools, e.g. clang-format
                     bear # Creating compilation database
                     git # Obv.
+                    texliveFull
 
                     ###########################
                     # TEST SUITE DEPENDENCIES #
