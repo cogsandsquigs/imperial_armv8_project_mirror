@@ -55,17 +55,13 @@ bool intersects(puzzle_t* puzzle, size_t square1_idx, size_t square2_idx) {
     int row2 = square2_idx / puzzle->side_length;
     int col1 = square1_idx % puzzle->side_length;
     int col2 = square2_idx % puzzle->side_length;
-    return (row1 == row2) || (col1 == col2) ||
-           ( // calculating the box number
-               puzzle->side_length *
-                       (row1 / (puzzle->side_length / puzzle->box_height)) -
-                   (puzzle->side_length - 1) +
-                   (col1 / (puzzle->side_length / puzzle->box_width)) ==
-               puzzle->side_length *
-                       (row2 / (puzzle->side_length / puzzle->box_width)) -
-                   (puzzle->side_length - 1) +
-                   (col2 / (puzzle->side_length / puzzle->box_width))
-           );
+    int brow1 = row1 / puzzle->box_height;
+    int brow2 = row2 / puzzle->box_height;
+    int bcol1 = col1 / puzzle->box_width;
+    int bcol2 = col2 / puzzle->box_width;
+    return (row1 == row2) || (col1 == col2) || (
+        brow1 == brow2 && bcol1 == bcol2
+    );
 }
 
 void update_square_candidates(puzzle_t* puzzle, size_t square_idx) {

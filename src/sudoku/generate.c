@@ -2,8 +2,17 @@
 #include "include/sudoku/helpers.h"
 #include "include/sudoku/puzzle.h"
 #include "include/sudoku/solve.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+
+static int num_empty_squares(puzzle_t* puzzle) {
+    int n = 0;
+    for (size_t i = 0; i < puzzle->_squares_size; i++) {
+        if (puzzle->squares[i].is_empty) {n++;}
+    }
+    return n;
+}
 
 /// Check puzzle difficulty based on average number of candidates in free cells.
 static bool matches_difficulty(puzzle_t* puzzle, difficulty_t difficulty) {
@@ -22,7 +31,7 @@ static bool matches_difficulty(puzzle_t* puzzle, difficulty_t difficulty) {
     avg_candidates /= total_empty;
     switch (difficulty) {
         case EASY: {
-            return avg_candidates < 2.5;
+            return avg_candidates < 2.5 && num_empty_squares(puzzle) > 35;
         }
         case MEDIUM: {
             return 2.5 <= avg_candidates && avg_candidates < 3.5;
@@ -44,7 +53,7 @@ static bool matches_difficulty(puzzle_t* puzzle, difficulty_t difficulty) {
 /// Tries to keep the box as close to a geometric square as possible.
 static void calculate_box_size(puzzle_t* puzzle) {
     for (size_t box_height = (puzzle->side_length / 2) + 1; box_height > 0;
-         box_height++) {
+         box_height--) {
         if (puzzle->side_length % box_height == 0) {
             puzzle->box_height = box_height;
             puzzle->box_width  = puzzle->side_length / box_height;
@@ -93,7 +102,7 @@ static square_t initialise_square(size_t side_length) {
 }
 
 /// Create an empty puzzle_t of the given side length.
-static puzzle_t initialise_puzzle(difficulty_t difficulty, size_t side_length) {
+puzzle_t initialise_puzzle(difficulty_t difficulty, size_t side_length) {
     square_t* squares = malloc(side_length * side_length * sizeof(square_t));
     for (size_t s = 0; s < side_length * side_length; s++) {
         squares[s] = initialise_square(side_length);
@@ -102,42 +111,78 @@ static puzzle_t initialise_puzzle(difficulty_t difficulty, size_t side_length) {
         .difficulty    = difficulty,
         .squares       = squares,
         .side_length   = side_length,
-        ._squares_size = side_length * side_length
+        ._squares_size = side_length * side_length,
+        .box_height = 3,
+        .box_width = 3
     };
-    calculate_box_size(&puzzle);
+    //calculate_box_size(&puzzle);
     return puzzle;
+}
+
+static void insert_starting_values(puzzle_t* puzzle) {
+    for (size_t i = 0; i < puzzle->side_length; i++) {
+        int square = rand() % puzzle->_squares_size;
+        int val    = (rand() % puzzle->side_length) + 1;
+        while (
+            !puzzle->squares[square].is_empty 
+            || !puzzle->squares[square].candidates[val - 1]
+            )
+        {
+            square = rand() % puzzle->_squares_size;
+            val    = (rand() % puzzle->side_length) + 1;
+        }
+        add_value(puzzle, square, val);
+    }
 }
 
 /// Use a WFC-style algorithm to generate a puzzle_t with the given properties.
 /// TODO: i have no idea how much we should worry ab realloc returning a null
 /// pointer, but i also have no idea how to deal with that case
 puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
+
     puzzle_t puzzle         = initialise_puzzle(difficulty, side_length);
+    insert_starting_values(&puzzle);
+
+    // use solver to get a valid complete puzzle
     puzzle_solutions_t sols = solve_puzzle(&puzzle);
+    while (sols.solutions_size == 0) {
+        for (size_t i = 0; i < puzzle._squares_size; i++) {
+            remove_value(&puzzle, i);
+        }
+        insert_starting_values(&puzzle);
+        sols = solve_puzzle(&puzzle);
+    }
+    for (size_t i = 0; i < puzzle._squares_size; i++) {
+        add_value(&puzzle, i, sols.solutions[0].squares[i].value);
+    }
     tree_node_t root        = {
                .exhausted     = false,
-               .max_branches  = puzzle._squares_size * puzzle.side_length,
+               .max_branches  = puzzle._squares_size,
                .children      = malloc(sizeof(tree_node_t)),
                .children_size = 0
     };
     tree_node_t* current_node = &root;
-    while (sols.solutions_size != 1 &&
+    while (sols.solutions_size != 1 ||
            !matches_difficulty(&puzzle, difficulty)) {
         int square = rand() % puzzle._squares_size;
-        int val    = (rand() % puzzle.side_length) + 1;
-        while (!puzzle.squares[square].is_empty ||
-               move_exists_in_children(current_node, square, val)) {
+        int val    = puzzle.squares[square].value;
+        while (
+            puzzle.squares[square].is_empty 
+            || move_exists_in_children(current_node, square, val)
+            /*|| !puzzle.squares[square].candidates[val - 1]*/
+            )
+        {
             square = rand() % puzzle._squares_size;
-            val    = (rand() % puzzle.side_length) + 1;
+            val    = puzzle.squares[square].value;
         }
-        add_value(&puzzle, square, val);
+        remove_value(&puzzle, square);
 
         // add the move made to children of the current node
         current_node->children[current_node->children_size] =
             (tree_node_t){square,
                           val,
                           false,
-                          num_free_squares(&puzzle) * side_length,
+                          num_free_squares(&puzzle),
                           current_node,
                           malloc(sizeof(tree_node_t)),
                           0};
@@ -153,13 +198,13 @@ puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
         // if no solutions, mark state as exhausted so that we don't continue
         // from that state
         sols = solve_puzzle(&puzzle);
-        if (sols.solutions_size == 0) {
+        if (sols.solutions_size > 1) {
             current_node->exhausted = true;
         }
 
         // backtrack until we reach a state that is not exhausted
         while (current_node->exhausted) {
-            remove_value(&puzzle, current_node->square);
+            add_value(&puzzle, current_node->square, current_node->value);
             current_node = current_node->parent;
             if (current_node->children_size == current_node->max_branches) {
                 current_node->exhausted = true;

@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 /*
 /// TODO: free() all the mallocs used in puzzle_t generation
@@ -117,6 +118,7 @@ int main(int argc, const char** argv) {
             return 1;
         }
 
+        srand(time(nullptr));
         puzzle_t puzzle = generate_puzzle(difficulty, 9);
         print_state(&puzzle);
 
