@@ -29,9 +29,20 @@ static bool matches_difficulty(puzzle_t* puzzle, difficulty_t difficulty) {
         }
     }
     avg_candidates /= total_empty;
+
+    // harder puzzles cannot be generated for smaller sizes, so just generate
+    // an easier one to prevent stalling
+    if (puzzle->side_length <= 5) {
+        difficulty = EASY;
+    }
+    else if (puzzle->side_length <= 7 && difficulty > MEDIUM) {
+        difficulty = MEDIUM;
+    }
+
     switch (difficulty) {
         case EASY: {
-            return avg_candidates < 2.5 && num_empty_squares(puzzle) > 35;
+            return avg_candidates < 2.5 
+            && num_empty_squares(puzzle) > ((float)puzzle->_squares_size / 2.5);
         }
         case MEDIUM: {
             return 2.5 <= avg_candidates && avg_candidates < 3.5;
