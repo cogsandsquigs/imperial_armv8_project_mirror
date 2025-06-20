@@ -57,7 +57,7 @@ void print_state(puzzle_t* puzzle) {
     for (size_t i = 1; i <= puzzle->_squares_size; i++) {
         size_t padding = 0;
         if (puzzle->squares[i - 1].is_empty) {
-            printf(" .");
+            printf(" . ");
             padding = digits - 1;
         } else {
             size_t digits_curr =
@@ -65,7 +65,7 @@ void print_state(puzzle_t* puzzle) {
                     ? floor(log10((double)puzzle->squares[i - 1].value)) + 1
                     : 1;
             padding = digits - digits_curr;
-            printf(" %d", puzzle->squares[i - 1].value);
+            printf(" %d ", puzzle->squares[i - 1].value);
         }
         for (size_t j = 0; j < padding; j++) {
             printf(" ");
@@ -78,7 +78,7 @@ void print_state(puzzle_t* puzzle) {
             int is_divider = row_idx % puzzle->box_height == 0 &&
                              row_idx != (puzzle->side_length);
             for (size_t j = 1; j <= puzzle->side_length - 1; j++) {
-                for (size_t k = 0; k < digits + 1; k++) {
+                for (size_t k = 0; k < digits + 2; k++) {
                     printf(is_divider ? "─" : " ");
                 }
                 if (j % puzzle->box_width == 0) {
@@ -87,7 +87,7 @@ void print_state(puzzle_t* puzzle) {
                     printf(is_divider ? "─" : " ");
                 }
             }
-            for (size_t k = 0; k < digits + 1; k++) {
+            for (size_t k = 0; k < digits + 2; k++) {
                 printf(is_divider ? "─" : " ");
             }
             printf("\n");
@@ -122,6 +122,7 @@ int read_puzzle(const char* filename, puzzle_t* puzzle) {
         char* word = strtok(line, " \r\n");
         while (word != nullptr) {
             if (strcmp(word, "│") == 0) {
+                word = strtok(nullptr, " \r\n");
                 continue;
             }
             if (strcmp(word, ".") == 0) {
