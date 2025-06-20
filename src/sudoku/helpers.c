@@ -6,51 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// i dont really want to delete these rn, but i dont think we are gonna end up
-// using them
-
-/*// helper function
-size_t compute_index(puzzle_t* puzzle, size_t* indexes) {
-    size_t result = indexes[0];
-    for (size_t i = 1; i < puzzle->dimension; i++) {
-        result *= puzzle->_size;
-        result += indexes[i];
-    }
-    return result;
-}
-
-size_t get_position_along_dimension(
-    puzzle_t* puzzle,
-    size_t square_idx,
-    size_t dimension_idx
-) {
-    if (dimension_idx > puzzle->dimension) {
-        PANIC("function misused");
-    }
-    return (square_idx / spow(puzzle->_size, dimension_idx)) % puzzle->_size;
-}
-
-size_t get_box_position_along_dimension(
-    puzzle_t* puzzle,
-    size_t square_idx,
-    size_t dimension_idx
-) {
-    if (dimension_idx > puzzle->dimension) {
-        PANIC("function misused");
-    }
-    return get_position_along_dimension(puzzle, square_idx, dimension_idx) /
-           puzzle->side_lengths[dimension_idx];
-}
-
-size_t get_box_index(puzzle_t* puzzle, size_t square_idx) {
-    size_t result = get_box_position_along_dimension(puzzle, square_idx, 0);
-    for (size_t i = 1; i < puzzle->dimension; i++) {
-        result *= puzzle->side_lengths[i - 1];
-        result += get_box_position_along_dimension(puzzle, square_idx, i);
-    }
-    return result;
-}*/
-
 bool intersects(puzzle_t* puzzle, size_t square1_idx, size_t square2_idx) {
     int row1  = square1_idx / puzzle->side_length;
     int row2  = square2_idx / puzzle->side_length;
