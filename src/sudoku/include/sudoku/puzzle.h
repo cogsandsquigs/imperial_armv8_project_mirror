@@ -8,7 +8,6 @@ typedef enum difficulty {
     EASY   = 0,
     MEDIUM = 1,
     HARD   = 2,
-    EXPERT = 3,
 } difficulty_t;
 
 /// An individual square of a sudoku puzzle.

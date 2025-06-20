@@ -17,8 +17,6 @@ int main(int argc, const char** argv) {
             difficulty = MEDIUM;
         } else if (strcmp(argv[2], "hard") == 0) {
             difficulty = HARD;
-        } else if (strcmp(argv[2], "expert") == 0) {
-            difficulty = EXPERT;
         } else {
             fprintf(stderr, "Unknown difficulty: %s\n", argv[2]);
             return 1;
