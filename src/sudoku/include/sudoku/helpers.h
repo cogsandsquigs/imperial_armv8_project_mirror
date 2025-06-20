@@ -26,4 +26,6 @@ size_t get_position_along_dimension(
 
 void print_state(puzzle_t* puzzle);
 
+int read_puzzle(const char* filename, puzzle_t* puzzle);
+
 #endif // !HELPERS_H

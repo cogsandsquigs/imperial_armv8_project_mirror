@@ -51,17 +51,16 @@ size_t get_box_index(puzzle_t* puzzle, size_t square_idx) {
 }*/
 
 bool intersects(puzzle_t* puzzle, size_t square1_idx, size_t square2_idx) {
-    int row1 = square1_idx / puzzle->side_length;
-    int row2 = square2_idx / puzzle->side_length;
-    int col1 = square1_idx % puzzle->side_length;
-    int col2 = square2_idx % puzzle->side_length;
+    int row1  = square1_idx / puzzle->side_length;
+    int row2  = square2_idx / puzzle->side_length;
+    int col1  = square1_idx % puzzle->side_length;
+    int col2  = square2_idx % puzzle->side_length;
     int brow1 = row1 / puzzle->box_height;
     int brow2 = row2 / puzzle->box_height;
     int bcol1 = col1 / puzzle->box_width;
     int bcol2 = col2 / puzzle->box_width;
-    return (row1 == row2) || (col1 == col2) || (
-        brow1 == brow2 && bcol1 == bcol2
-    );
+    return (row1 == row2) || (col1 == col2) ||
+           (brow1 == brow2 && bcol1 == bcol2);
 }
 
 void update_square_candidates(puzzle_t* puzzle, size_t square_idx) {
@@ -107,4 +106,71 @@ void print_state(puzzle_t* puzzle) {
             printf("%d ", puzzle->squares[i].value);
         }
     }
+}
+
+int read_puzzle(const char* filename, puzzle_t* puzzle) {
+    // Open file
+    FILE* f = fopen(filename, "r");
+    if (f == NULL) {
+        fprintf(stderr, "Error opening file: %s\n", filename);
+        return -1;
+    }
+
+    // Read the puzzle
+    char c                 = (char)fgetc(f);
+    int i                  = 0;
+    bool did_guess_sidelen = false;
+    puzzle->difficulty     = EASY; // Default difficulty
+    puzzle->squares        = calloc(81, sizeof(square_t));
+    puzzle->side_length    = 9;
+    puzzle->_squares_size  = 81;
+    puzzle->box_width      = 3;
+    puzzle->box_height     = 3;
+
+    while (!(c == EOF || (size_t)i >= puzzle->_squares_size)) {
+        // If we encounter a newline, we might be at the end of a row
+        if (c == '\n' && !did_guess_sidelen) {
+            did_guess_sidelen = true; // Don't re-guess side length
+
+            void* tmp_ptr     = realloc(
+                puzzle->squares, (size_t)i * (size_t)i * sizeof(square_t)
+            );
+
+            if (tmp_ptr == nullptr) {
+                fprintf(stderr, "Memory allocation failed.\n");
+                return -1;
+            }
+
+            puzzle->squares       = tmp_ptr;
+            puzzle->side_length   = (size_t)i;
+            puzzle->_squares_size = (size_t)i * (size_t)i;
+        }
+
+        if (c == '\n' || c == ' ' || c == '\r') {
+            c = (char)fgetc(f);
+
+            continue; // Skip whitespace
+        }
+
+        if (c == '.') {
+            puzzle->squares[i].is_empty   = true; // Empty square
+            puzzle->squares[i].value      = 0;
+            puzzle->squares[i].candidates = calloc(9, sizeof(bool));
+            i++;
+        }
+
+        int val = c - '0';
+        if (val >= 1 && val <= 9) {
+            puzzle->squares[i].is_empty   = false; // Filled square
+            puzzle->squares[i].value      = val;   // Convert char to int
+            puzzle->squares[i].candidates = calloc(9, sizeof(bool));
+            i++;
+        }
+
+        c = (char)fgetc(f);
+    }
+
+    // Close file
+    fclose(f);
+    return 0;
 }
