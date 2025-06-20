@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include "include/sudoku/helpers.h"
+#include "include/sudoku/generate.h"
 #include "include/sudoku/puzzle.h"
 #include <math.h>
 #include <stdarg.h>
@@ -155,6 +156,7 @@ int read_puzzle(const char* filename, puzzle_t* puzzle) {
             puzzle->squares       = tmp_ptr;
             puzzle->side_length   = i;
             puzzle->_squares_size = i * i;
+            calculate_box_size(puzzle);
             for (size_t j = 0; j < 9; j++) {
                 puzzle->squares[j].candidates =
                     calloc(puzzle->side_length, sizeof(bool));

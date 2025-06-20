@@ -66,7 +66,7 @@ static bool matches_difficulty(puzzle_t* puzzle, difficulty_t difficulty) {
 /// Calculate a suitable box width & height given a puzzle's side length; update
 /// the puzzle to have said box dimensions.
 /// Tries to keep the box as close to a geometric square as possible.
-static void calculate_box_size(puzzle_t* puzzle) {
+void calculate_box_size(puzzle_t* puzzle) {
     for (size_t box_height = (puzzle->side_length / 2) + 1; box_height > 0;
          box_height--) {
         if (puzzle->side_length % box_height == 0) {

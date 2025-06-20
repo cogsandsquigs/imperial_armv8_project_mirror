@@ -10,4 +10,5 @@ puzzle_t initialise_puzzle(difficulty_t difficulty, size_t side_length);
 /// empty cell, with a lower average corresponding to a lower difficulty.
 puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length);
 
+void calculate_box_size(puzzle_t* puzzle);
 #endif // !GENERATE_H
