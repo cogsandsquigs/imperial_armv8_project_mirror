@@ -9,7 +9,9 @@
 static int num_empty_squares(puzzle_t* puzzle) {
     int n = 0;
     for (size_t i = 0; i < puzzle->_squares_size; i++) {
-        if (puzzle->squares[i].is_empty) {n++;}
+        if (puzzle->squares[i].is_empty) {
+            n++;
+        }
     }
     return n;
 }
@@ -34,24 +36,21 @@ static bool matches_difficulty(puzzle_t* puzzle, difficulty_t difficulty) {
     // an easier one to prevent stalling
     if (puzzle->side_length <= 5) {
         difficulty = EASY;
-    }
-    else if (puzzle->side_length <= 7 && difficulty > MEDIUM) {
+    } else if (puzzle->side_length <= 7 && difficulty > MEDIUM) {
         difficulty = MEDIUM;
     }
 
     switch (difficulty) {
         case EASY: {
-            return avg_candidates < 2.5 
-            && num_empty_squares(puzzle) > ((float)puzzle->_squares_size / 2.5);
+            return avg_candidates < 2.5 &&
+                   num_empty_squares(puzzle) >
+                       ((float)puzzle->_squares_size / 2.5);
         }
         case MEDIUM: {
             return 2.5 <= avg_candidates && avg_candidates < 3.5;
         }
         case HARD: {
             return 3.5 <= avg_candidates && avg_candidates < 5;
-        }
-        case EXPERT: {
-            return 5 <= avg_candidates;
         }
         default: {
             return false;
@@ -133,11 +132,8 @@ static void insert_starting_values(puzzle_t* puzzle) {
     for (size_t i = 0; i < puzzle->side_length; i++) {
         int square = rand() % puzzle->_squares_size;
         int val    = (rand() % puzzle->side_length) + 1;
-        while (
-            !puzzle->squares[square].is_empty 
-            || !puzzle->squares[square].candidates[val - 1]
-            )
-        {
+        while (!puzzle->squares[square].is_empty ||
+               !puzzle->squares[square].candidates[val - 1]) {
             square = rand() % puzzle->_squares_size;
             val    = (rand() % puzzle->side_length) + 1;
         }
@@ -150,7 +146,7 @@ static void insert_starting_values(puzzle_t* puzzle) {
 /// pointer, but i also have no idea how to deal with that case
 puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
 
-    puzzle_t puzzle         = initialise_puzzle(difficulty, side_length);
+    puzzle_t puzzle = initialise_puzzle(difficulty, side_length);
     insert_starting_values(&puzzle);
 
     // use solver to get a valid complete puzzle
@@ -165,11 +161,11 @@ puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
     for (size_t i = 0; i < puzzle._squares_size; i++) {
         add_value(&puzzle, i, sols.solutions[0].squares[i].value);
     }
-    tree_node_t root        = {
-               .exhausted     = false,
-               .max_branches  = puzzle._squares_size,
-               .children      = malloc(sizeof(tree_node_t)),
-               .children_size = 0
+    tree_node_t root = {
+        .exhausted     = false,
+        .max_branches  = puzzle._squares_size,
+        .children      = malloc(sizeof(tree_node_t)),
+        .children_size = 0
     };
     tree_node_t* current_node = &root;
     while (sols.solutions_size != 1 ||
@@ -177,11 +173,10 @@ puzzle_t generate_puzzle(difficulty_t difficulty, size_t side_length) {
         int square = rand() % puzzle._squares_size;
         int val    = puzzle.squares[square].value;
         while (
-            puzzle.squares[square].is_empty 
-            || move_exists_in_children(current_node, square, val)
+            puzzle.squares[square].is_empty ||
+            move_exists_in_children(current_node, square, val)
             /*|| !puzzle.squares[square].candidates[val - 1]*/
-            )
-        {
+        ) {
             square = rand() % puzzle._squares_size;
             val    = puzzle.squares[square].value;
         }

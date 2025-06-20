@@ -1,6 +1,5 @@
 #include "include/sudoku/helpers.h"
 #include "include/sudoku/puzzle.h"
-#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
