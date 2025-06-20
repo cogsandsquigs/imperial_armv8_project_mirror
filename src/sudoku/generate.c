@@ -57,6 +57,7 @@ static void calculate_box_size(puzzle_t* puzzle) {
         if (puzzle->side_length % box_height == 0) {
             puzzle->box_height = box_height;
             puzzle->box_width  = puzzle->side_length / box_height;
+            break;
         }
     }
 }
@@ -112,10 +113,8 @@ puzzle_t initialise_puzzle(difficulty_t difficulty, size_t side_length) {
         .squares       = squares,
         .side_length   = side_length,
         ._squares_size = side_length * side_length,
-        .box_height = 3,
-        .box_width = 3
     };
-    //calculate_box_size(&puzzle);
+    calculate_box_size(&puzzle);
     return puzzle;
 }
 
