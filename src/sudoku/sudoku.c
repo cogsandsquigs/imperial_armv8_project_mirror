@@ -68,6 +68,8 @@ int read_puzzle(const char* filename, puzzle_t* puzzle) {
     puzzle->squares       = calloc(81, sizeof(square_t));
     puzzle->side_length   = 9;
     puzzle->_squares_size = 81;
+    puzzle->box_width = 3;
+    puzzle->box_height = 3;
 
     while (!(c == EOF || i >= 81)) {
         if (c == '\n' || c == ' ' || c == '\r') {
