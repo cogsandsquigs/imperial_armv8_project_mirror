@@ -4,7 +4,7 @@ SHELL := $(shell which bash)
 CC := clang
 CFLAGS := -Wextra -Wpedantic -Wshadow -Wformat=2 -Wconversion -g -std=c23 -O0 -fstack-protector-all
 LD := $(CC)
-LFLAGS := -lc -O0 -fstack-protector-all
+LFLAGS := -lc -lm -O0 -fstack-protector-all
 
 BUILD_DIR := build
 SRC_DIR := src

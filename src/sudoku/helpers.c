@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include "include/sudoku/helpers.h"
 #include "include/sudoku/puzzle.h"
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -51,17 +52,49 @@ void remove_value(puzzle_t* puzzle, size_t square_idx) {
 }
 
 void print_state(puzzle_t* puzzle) {
-    for (size_t i = 0; i < puzzle->_squares_size; i++) {
-        if ((i % puzzle->side_length) == 0 && i != 0) {
-            printf("\n");
-        }
-
-        if (puzzle->squares[i].is_empty) {
-            printf(". ");
+    size_t digits = floor(log10((double)puzzle->side_length + (double)1)) + 1;
+    for (size_t i = 1; i <= puzzle->_squares_size; i++) {
+        size_t padding = 0;
+        if (puzzle->squares[i - 1].is_empty) {
+            printf(".");
+            padding = digits - 1;
         } else {
-            printf("%d ", puzzle->squares[i].value);
+            size_t digits_curr =
+                puzzle->squares[i - 1].value
+                    ? floor(log10((double)puzzle->squares[i - 1].value)) + 1
+                    : 1;
+            padding = digits - digits_curr;
+            printf("%d", puzzle->squares[i - 1].value);
+        }
+        for (size_t j = 0; j < padding; j++) {
+            printf(" ");
+        }
+        if (i % puzzle->box_width == 0 && i % puzzle->side_length != 0) {
+            printf("│");
+        } else if (i % puzzle->side_length == 0 && i != puzzle->_squares_size) {
+            printf("\n");
+            size_t row_idx = (i / puzzle->side_length);
+            int is_divider = row_idx % puzzle->box_height == 0 &&
+                             row_idx != (puzzle->side_length);
+            for (size_t j = 1; j <= puzzle->side_length - 1; j++) {
+                for (size_t k = 0; k < digits; k++) {
+                    printf(is_divider ? "─" : " ");
+                }
+                if (j % puzzle->box_width == 0) {
+                    printf(is_divider ? "┼" : "│");
+                } else {
+                    printf(is_divider ? "─" : " ");
+                }
+            }
+            for (size_t k = 0; k < digits; k++) {
+                printf(is_divider ? "─" : " ");
+            }
+            printf("\n");
+        } else {
+            printf(" ");
         }
     }
+    printf("\n");
 }
 
 int read_puzzle(const char* filename, puzzle_t* puzzle) {
@@ -87,6 +120,9 @@ int read_puzzle(const char* filename, puzzle_t* puzzle) {
     while (getline(&line, &line_size, f) != -1) {
         char* word = strtok(line, " \r\n");
         while (word != nullptr) {
+            if (strncmp("│", word, strlen("│")) == 0) {
+                word += strlen("│");
+            }
             if (strcmp(word, ".") == 0) {
                 puzzle->squares[i].is_empty = true; // Empty square
                 puzzle->squares[i].value    = 0;
@@ -124,6 +160,8 @@ int read_puzzle(const char* filename, puzzle_t* puzzle) {
                     calloc(puzzle->side_length, sizeof(bool));
             }
         }
+        // skip next "blank" line
+        getline(&line, &line_size, f);
     }
 
     // Close file
